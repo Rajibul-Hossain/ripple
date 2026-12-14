@@ -1,0 +1,24 @@
+export const window_cfg = {
+  canvas_w: 440,
+  canvas_h: 340,
+  top_offset: 8,
+};
+
+export const ipc = {
+  set_ignore_mouse: 'win:set-ignore-mouse',
+  toggle_window: 'win:toggle',
+  get_platform: 'app:get-platform',
+};
+
+export const tabs = [
+  { id: 'media', label: 'Now Playing' },
+  { id: 'dashboard', label: 'Dashboard' },
+  { id: 'launchers', label: 'Launchers' },
+  { id: 'search', label: 'Search' },
+  { id: 'ai', label: 'AI Assistant' },
+  { id: 'clipboard', label: 'Clipboard' },
+  { id: 'tasks', label: 'Tasks' },
+  { id: 'settings', label: 'Settings' },
+];
+
+export const default_tab_index = 1;

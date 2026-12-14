@@ -17,8 +17,15 @@ export function clamp_tab(index) {
   return Math.max(0, Math.min(tabs.length - 1, index));
 }
 
+export function wrap_tab(index) {
+  if (!Number.isInteger(index)) return default_tab_index;
+  const total = tabs.length;
+  return ((index % total) + total) % total;
+}
+
 export function get_island_dims({
   expanded,
+  peeked,
   active_tab,
   standby_mode,
   large_standby,
@@ -36,7 +43,7 @@ export function get_island_dims({
     return { width: 320, height: 46, radius: 23 };
   }
 
-  if (standby_mode) {
+  if (standby_mode || peeked) {
     return { width: 288, height: 36, radius: 18 };
   }
 
@@ -45,6 +52,7 @@ export function get_island_dims({
 
 export const use_app_store = create((set, get) => ({
   expanded: false,
+  peeked: false,
   hidden: false,
   active_tab: default_tab_index,
   default_tab: default_tab_index,
@@ -56,10 +64,21 @@ export const use_app_store = create((set, get) => ({
   set_expanded: (expanded) =>
     set((state) => ({
       expanded: Boolean(expanded),
+      peeked: expanded ? false : state.peeked,
       hidden: expanded ? false : state.hidden,
     })),
 
-  set_hidden: (hidden) => set({ hidden: Boolean(hidden) }),
+  set_peeked: (peeked) =>
+    set((state) => ({
+      peeked: state.expanded ? false : Boolean(peeked),
+      hidden: peeked ? false : state.hidden,
+    })),
+
+  set_hidden: (hidden) =>
+    set((state) => ({
+      hidden: state.expanded ? false : Boolean(hidden),
+      peeked: hidden ? false : state.peeked,
+    })),
 
   set_tab: (index) => {
     const next = clamp_tab(index);
@@ -68,8 +87,8 @@ export const use_app_store = create((set, get) => ({
   },
 
   step_tab: (delta) => {
-    const next = clamp_tab(get().active_tab + delta);
-    if (next === get().active_tab) return;
+    if (!Number.isInteger(delta) || delta === 0) return;
+    const next = wrap_tab(get().active_tab + delta);
     set({ active_tab: next });
   },
 

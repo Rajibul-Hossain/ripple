@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles/fonts.css';
 import './styles/base.css';
+import './styles/themes.css';
 import './styles/island.css';
 import App from './App.jsx';
 

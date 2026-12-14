@@ -4,6 +4,7 @@ import './styles/fonts.css';
 import './styles/base.css';
 import './styles/themes.css';
 import './styles/island.css';
+import './styles/settings.css';
 import App from './App.jsx';
 
 const root = document.getElementById('root');

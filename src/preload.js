@@ -8,5 +8,12 @@ contextBridge.exposeInMainWorld(
       ipcRenderer.send(ipc.set_ignore_mouse, Boolean(ignore)),
     toggle_window: () => ipcRenderer.invoke(ipc.toggle_window),
     get_platform: () => ipcRenderer.invoke(ipc.get_platform),
+    get_settings: () => ipcRenderer.invoke(ipc.get_settings),
+    update_settings: (patch) => ipcRenderer.invoke(ipc.update_settings, patch),
+    reset_settings: () => ipcRenderer.invoke(ipc.reset_settings),
+    set_api_key: (provider, key) =>
+      ipcRenderer.invoke(ipc.set_api_key, { provider, key }),
+    get_api_key_hint: (provider) =>
+      ipcRenderer.invoke(ipc.get_api_key_hint, provider),
   }),
 );

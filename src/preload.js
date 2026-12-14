@@ -1,3 +1,12 @@
-// oxlint-disable eslint-plugin-unicorn/no-empty-file
-// See the Electron documentation for details on how to use preload scripts:
-// https://www.electronjs.org/docs/latest/tutorial/process-model#preload-scripts
+import { contextBridge, ipcRenderer } from 'electron';
+import { ipc } from './shared/constants.js';
+
+contextBridge.exposeInMainWorld(
+  'ripple',
+  Object.freeze({
+    set_ignore_mouse: (ignore) =>
+      ipcRenderer.send(ipc.set_ignore_mouse, Boolean(ignore)),
+    toggle_window: () => ipcRenderer.invoke(ipc.toggle_window),
+    get_platform: () => ipcRenderer.invoke(ipc.get_platform),
+  }),
+);

@@ -7,6 +7,7 @@ export default function IslandShell({
   pill_left = '12:00',
   pill_right = '--°',
   standby_right = '--%',
+  show_border = false,
   render_tab,
 }) {
   const expanded = use_app_store((s) => s.expanded);
@@ -15,14 +16,17 @@ export default function IslandShell({
   const active_tab = use_app_store((s) => s.active_tab);
   const standby_mode = use_app_store((s) => s.standby_mode);
   const large_standby = use_app_store((s) => s.large_standby);
+  const hide_inactive = use_app_store((s) => s.hide_inactive);
 
   const set_expanded = use_app_store((s) => s.set_expanded);
   const set_peeked = use_app_store((s) => s.set_peeked);
+  const set_hidden = use_app_store((s) => s.set_hidden);
   const step_tab = use_app_store((s) => s.step_tab);
 
   const [blurring, set_blurring] = useState(false);
   const blur_timer = useRef(null);
   const leave_timer = useRef(null);
+  const idle_timer = useRef(null);
   const hovered_ref = useRef(false);
 
   const trigger_blur = useCallback(() => {
@@ -53,15 +57,39 @@ export default function IslandShell({
   });
 
   useEffect(() => {
+    clearTimeout(idle_timer.current);
+    if (!hide_inactive || expanded || peeked) {
+      set_hidden(false);
+      return;
+    }
+
+    idle_timer.current = setTimeout(() => {
+      if (!hovered_ref.current) {
+        set_hidden(true);
+      }
+    }, 4000);
+
+    return () => clearTimeout(idle_timer.current);
+  }, [hide_inactive, expanded, peeked, set_hidden]);
+
+  useEffect(() => {
+    if (!expanded) return;
+    window.addEventListener('blur', handle_collapse);
+    return () => window.removeEventListener('blur', handle_collapse);
+  }, [expanded, handle_collapse]);
+
+  useEffect(() => {
     return () => {
       clearTimeout(blur_timer.current);
       clearTimeout(leave_timer.current);
+      clearTimeout(idle_timer.current);
     };
   }, []);
 
   const on_mouse_enter = () => {
     hovered_ref.current = true;
     clearTimeout(leave_timer.current);
+    clearTimeout(idle_timer.current);
     window.ripple?.set_ignore_mouse(false);
     if (!expanded) {
       set_peeked(true);
@@ -70,7 +98,7 @@ export default function IslandShell({
 
   const on_mouse_leave = () => {
     hovered_ref.current = false;
-    if (dragging) return;
+    if (dragging || document.activeElement?.tagName === 'SELECT') return;
 
     clearTimeout(leave_timer.current);
     const delay = expanded ? 220 : 120;
@@ -90,6 +118,12 @@ export default function IslandShell({
     set_expanded(true);
   };
 
+  const on_change_capture = (e) => {
+    if (e.target?.tagName === 'SELECT') {
+      e.target.blur();
+    }
+  };
+
   const dims = get_island_dims({
     expanded,
     peeked,
@@ -100,19 +134,25 @@ export default function IslandShell({
 
   const show_pill_info = !expanded && (peeked || standby_mode);
   const right_text = peeked ? pill_right : standby_right;
+  const is_hidden = hidden && !expanded && !peeked;
 
   const box_classes = [
     'island_box',
     expanded ? 'is_expanded' : 'is_collapsed',
+    show_border ? 'has_border' : '',
     dragging ? 'is_dragging' : '',
-    hidden && !expanded && !peeked ? 'is_hidden' : '',
+    is_hidden ? 'is_hidden' : '',
   ]
     .filter(Boolean)
     .join(' ');
 
   return (
     <div className="island_stage">
-      <div className="island_hover_zone">
+      <div
+        className={`island_hover_zone${is_hidden ? ' is_wake_zone' : ''}`}
+        onMouseEnter={on_mouse_enter}
+        onMouseLeave={on_mouse_leave}
+      >
         <div
           className={box_classes}
           style={{
@@ -120,9 +160,8 @@ export default function IslandShell({
             height: dims.height,
             borderRadius: dims.radius,
           }}
-          onMouseEnter={on_mouse_enter}
-          onMouseLeave={on_mouse_leave}
           onClick={on_box_click}
+          onChangeCapture={on_change_capture}
           {...bind}
         >
           {expanded ? (

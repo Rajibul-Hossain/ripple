@@ -2,7 +2,7 @@ import { BrowserWindow, ipcMain } from 'electron';
 import { ipc } from '../shared/constants.js';
 import { toggle_island_window } from './window_mgr.js';
 
-export function register_ipc_handlers() {
+export function register_ipc_handlers({ store_svc, secret_svc }) {
   ipcMain.on(ipc.set_ignore_mouse, (event, ignore) => {
     if (typeof ignore !== 'boolean') return;
     const win = BrowserWindow.fromWebContents(event.sender);
@@ -12,4 +12,39 @@ export function register_ipc_handlers() {
 
   ipcMain.handle(ipc.toggle_window, () => toggle_island_window());
   ipcMain.handle(ipc.get_platform, () => process.platform);
+
+  ipcMain.handle(ipc.get_settings, () => store_svc.get_settings());
+
+  ipcMain.handle(ipc.update_settings, (_event, patch) => {
+    return store_svc.update_settings(patch);
+  });
+
+  ipcMain.handle(ipc.reset_settings, () => store_svc.reset_settings());
+
+  ipcMain.handle(ipc.set_api_key, async (_event, payload) => {
+    if (!payload || typeof payload !== 'object') {
+      return { ok: false, hint: '', error: 'Invalid API key payload' };
+    }
+    try {
+      const hint = await secret_svc.set_key(
+        payload.provider,
+        payload.key ?? '',
+      );
+      return { ok: true, hint, error: '' };
+    } catch (err) {
+      return {
+        ok: false,
+        hint: '',
+        error: err.message || 'Failed to save API key',
+      };
+    }
+  });
+
+  ipcMain.handle(ipc.get_api_key_hint, async (_event, provider) => {
+    try {
+      return await secret_svc.get_key_hint(provider);
+    } catch {
+      return '';
+    }
+  });
 }

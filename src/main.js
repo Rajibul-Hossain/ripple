@@ -1,9 +1,11 @@
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, safeStorage } from 'electron';
 import path from 'node:path';
 import started from 'electron-squirrel-startup';
 import { create_island_window, get_island_window } from './main/window_mgr.js';
 import { create_tray, destroy_tray } from './main/tray_mgr.js';
 import { register_ipc_handlers } from './main/ipc_handlers.js';
+import { create_store_svc } from './main/services/store_svc.js';
+import { create_secret_svc } from './main/services/secret_svc.js';
 
 if (started) {
   app.quit();
@@ -33,7 +35,11 @@ app.on('second-instance', () => {
 });
 
 app.whenReady().then(() => {
-  register_ipc_handlers();
+  const data_dir = app.getPath('userData');
+  const store_svc = create_store_svc(data_dir);
+  const secret_svc = create_secret_svc(data_dir, safeStorage);
+
+  register_ipc_handlers({ store_svc, secret_svc });
   init_window();
   create_tray(Boolean(MAIN_WINDOW_VITE_DEV_SERVER_URL));
 

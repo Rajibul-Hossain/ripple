@@ -1,58 +1,55 @@
 import { app, BrowserWindow } from 'electron';
 import path from 'node:path';
 import started from 'electron-squirrel-startup';
+import { create_island_window, get_island_window } from './main/window_mgr.js';
+import { create_tray, destroy_tray } from './main/tray_mgr.js';
+import { register_ipc_handlers } from './main/ipc_handlers.js';
 
-// Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (started) {
   app.quit();
 }
 
-const createWindow = () => {
-  // Create the browser window.
-  const mainWindow = new BrowserWindow({
-    width: 800,
-    height: 600,
-    webPreferences: {
-      preload: path.join(__dirname, 'preload.cjs'),
-    },
+const got_lock = app.requestSingleInstanceLock();
+if (!got_lock) {
+  app.quit();
+}
+
+function init_window() {
+  return create_island_window({
+    preload_path: path.join(__dirname, 'preload.cjs'),
+    dev_url: MAIN_WINDOW_VITE_DEV_SERVER_URL,
+    html_path: path.join(
+      __dirname,
+      `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`,
+    ),
   });
+}
 
-  // and load the index.html of the app.
-  if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
-    mainWindow.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
-  } else {
-    mainWindow.loadFile(
-      path.join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`),
-    );
+app.on('second-instance', () => {
+  const win = get_island_window();
+  if (win && !win.isDestroyed()) {
+    win.showInactive();
   }
+});
 
-  // Open the DevTools.
-  mainWindow.webContents.openDevTools();
-};
-
-// This method will be called when Electron has finished
-// initialization and is ready to create browser windows.
-// Some APIs can only be used after this event occurs.
 app.whenReady().then(() => {
-  createWindow();
+  register_ipc_handlers();
+  init_window();
+  create_tray(Boolean(MAIN_WINDOW_VITE_DEV_SERVER_URL));
 
-  // On OS X it's common to re-create a window in the app when the
-  // dock icon is clicked and there are no other windows open.
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
-      createWindow();
+      init_window();
     }
   });
 });
 
-// Quit when all windows are closed, except on macOS. There, it's common
-// for applications and their menu bar to stay active until the user quits
-// explicitly with Cmd + Q.
+app.on('before-quit', () => {
+  destroy_tray();
+});
+
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit();
   }
 });
-
-// In this file you can include the rest of your app's specific main process
-// code. You can also put them in separate files and import them here.

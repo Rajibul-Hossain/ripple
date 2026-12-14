@@ -1,0 +1,73 @@
+.island_box {
+  background-image: var(--island-bg-image, none);
+}
+
+[data-theme='default'] {
+  --island-bg: #000000;
+  --island-text: #fafafa;
+  --island-muted: rgba(250, 250, 250, 0.52);
+  --island-surface: rgba(255, 255, 255, 0.08);
+  --island-surface-hover: rgba(255, 255, 255, 0.14);
+  --island-border: rgba(255, 255, 255, 0.16);
+  --island-btn-bg: #fafafa;
+  --island-btn-text: #000000;
+  --island-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+}
+
+[data-theme='invisible'] {
+  --island-bg: rgba(15, 15, 18, 0.18);
+  --island-text: #fafafa;
+  --island-muted: rgba(250, 250, 250, 0.68);
+  --island-surface: rgba(255, 255, 255, 0.12);
+  --island-surface-hover: rgba(255, 255, 255, 0.2);
+  --island-border: rgba(255, 255, 255, 0.22);
+  --island-btn-bg: rgba(255, 255, 255, 0.9);
+  --island-btn-text: #000000;
+  --island-shadow: none;
+}
+
+[data-theme='invisible'] .island_box.is_collapsed {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+[data-theme='invisible'] .island_box.is_expanded {
+  backdrop-filter: blur(20px);
+  box-shadow: inset 0 0 0 1px var(--island-border);
+}
+
+[data-theme='sleek_black'] {
+  --island-bg: #050507;
+  --island-text: #ffffff;
+  --island-muted: rgba(255, 255, 255, 0.54);
+  --island-surface: rgba(255, 255, 255, 0.06);
+  --island-surface-hover: rgba(255, 255, 255, 0.12);
+  --island-border: rgba(255, 255, 255, 0.2);
+  --island-btn-bg: #ffffff;
+  --island-btn-text: #050507;
+  --island-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 34px rgba(0, 0, 0, 0.65);
+}
+
+[data-theme='win95'] {
+  --island-bg: #c0c0c0;
+  --island-text: #000000;
+  --island-muted: #404040;
+  --island-surface: #ffffff;
+  --island-surface-hover: #dfdfdf;
+  --island-border: #808080;
+  --island-btn-bg: #c0c0c0;
+  --island-btn-text: #000000;
+  --island-shadow:
+    inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080, inset 2px 2px 0 #dfdfdf,
+    inset -2px -2px 0 #000000;
+}
+
+[data-theme='win95'] .island_box {
+  border-radius: 0 !important;
+  font-family: 'MS Sans Serif', Tahoma, 'Segoe UI', sans-serif;
+}
+
+[data-theme='win95'] .island_box.has_border {
+  box-shadow: var(--island-shadow);
+}

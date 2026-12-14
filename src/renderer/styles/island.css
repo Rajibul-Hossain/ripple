@@ -142,3 +142,7 @@
   font-size: 12px;
   color: var(--island-muted);
 }
+.island_hover_zone.is_wake_zone {
+  min-width: 144px;
+  min-height: 22px;
+}

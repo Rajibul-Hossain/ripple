@@ -8,6 +8,11 @@ export const ipc = {
   set_ignore_mouse: 'win:set-ignore-mouse',
   toggle_window: 'win:toggle',
   get_platform: 'app:get-platform',
+  get_settings: 'settings:get',
+  update_settings: 'settings:update',
+  reset_settings: 'settings:reset',
+  set_api_key: 'secrets:set-key',
+  get_api_key_hint: 'secrets:get-hint',
 };
 
 export const tabs = [

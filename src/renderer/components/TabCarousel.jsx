@@ -31,15 +31,18 @@ export default function TabCarousel({
         className={`island_track${dragging ? ' is_dragging' : ''}`}
         style={track_style}
       >
-        {tabs.map((tab, index) => (
-          <section key={tab.id} className="island_slide" aria-label={tab.label}>
-            {render_tab ? (
-              render_tab(tab, index)
-            ) : (
-              <DefaultSlide tab={tab} index={index} />
-            )}
-          </section>
-        ))}
+        {tabs.map((tab, index) => {
+          const content = render_tab ? render_tab(tab, index) : null;
+          return (
+            <section
+              key={tab.id}
+              className="island_slide"
+              aria-label={tab.label}
+            >
+              {content ?? <DefaultSlide tab={tab} index={index} />}
+            </section>
+          );
+        })}
       </div>
     </div>
   );

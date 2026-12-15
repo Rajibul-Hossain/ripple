@@ -16,6 +16,18 @@ export const ipc = {
   get_weather: 'weather:get',
   get_media: 'media:get',
   control_media: 'media:control',
+  open_launcher: 'launcher:open-uri',
+  open_search: 'launcher:open-search',
+  get_clipboard: 'clipboard:get',
+  copy_clipboard: 'clipboard:copy',
+  remove_clipboard: 'clipboard:remove',
+  clear_clipboard: 'clipboard:clear',
+  clipboard_updated: 'clipboard:updated',
+  get_tasks: 'tasks:get',
+  add_task: 'tasks:add',
+  toggle_task: 'tasks:toggle',
+  remove_task: 'tasks:remove',
+  clear_done_tasks: 'tasks:clear-done',
 };
 
 export const tabs = [

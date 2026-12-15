@@ -30,6 +30,7 @@ describe('resolve_pill_activity', () => {
       mode: 'media',
       width: 216,
       wake: true,
+      glow: '',
       target_tab: 0,
       payload: { title: 'Shape of You', show_title: false, playing: true },
     });
@@ -70,6 +71,44 @@ describe('resolve_pill_activity', () => {
     expect(paused_standby.height).toBe(46);
   });
 
+  it('enables green border glow and widened pill for charging and full_charge events', () => {
+    const charging = resolve_pill_activity({
+      pill_event: {
+        kind: 'charging',
+        label: 'Charging',
+        detail: '64%',
+        level: 64,
+        tab_id: 'dashboard',
+      },
+    });
+    expect(charging).toMatchObject({
+      mode: 'toast',
+      width: 268,
+      wake: true,
+      glow: 'green',
+      target_tab: 1,
+      payload: { kind: 'charging', label: 'Charging', level: 64 },
+    });
+
+    const full = resolve_pill_activity({
+      pill_event: {
+        kind: 'full_charge',
+        label: 'Fully Charged',
+        detail: '100%',
+        level: 100,
+        tab_id: 'dashboard',
+      },
+    });
+    expect(full).toMatchObject({
+      mode: 'toast',
+      width: 284,
+      wake: true,
+      glow: 'green',
+      target_tab: 1,
+      payload: { kind: 'full_charge', label: 'Fully Charged', level: 100 },
+    });
+  });
+
   it('enforces priority order: alert > toast > ai_busy > media > peek > standby > idle', () => {
     const media = { active: true, playing: true, title: 'Track' };
     const toast = {
@@ -94,6 +133,7 @@ describe('resolve_pill_activity', () => {
       media,
     });
     expect(toast_res.mode).toBe('toast');
+    expect(toast_res.glow).toBe('');
     expect(toast_res.target_tab).toBe(5);
 
     const ai_res = resolve_pill_activity({ ai_busy: true, media });

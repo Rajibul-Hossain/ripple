@@ -20,6 +20,12 @@ contextBridge.exposeInMainWorld(
     control_media: (action) => ipcRenderer.invoke(ipc.control_media, action),
     open_launcher: (uri) => ipcRenderer.invoke(ipc.open_launcher, uri),
     open_search: (query) => ipcRenderer.invoke(ipc.open_search, query),
+    get_launchers: () => ipcRenderer.invoke(ipc.get_launchers),
+    add_launcher: (pin) => ipcRenderer.invoke(ipc.add_launcher, pin),
+    remove_launcher: (id) => ipcRenderer.invoke(ipc.remove_launcher, id),
+    move_launcher: (id, delta) =>
+      ipcRenderer.invoke(ipc.move_launcher, { id, delta }),
+    reset_launchers: () => ipcRenderer.invoke(ipc.reset_launchers),
     get_clipboard: () => ipcRenderer.invoke(ipc.get_clipboard),
     copy_clipboard: (text) => ipcRenderer.invoke(ipc.copy_clipboard, text),
     remove_clipboard: (id) => ipcRenderer.invoke(ipc.remove_clipboard, id),

@@ -11,12 +11,20 @@ export function resolve_pill_activity({
   pill_event = null,
   ai_busy = false,
   media = null,
+  battery = null,
   peeked = false,
   standby_mode = false,
   large_standby = false,
 } = {}) {
   const base_height = standby_mode && large_standby ? 46 : 36;
   const base_radius = Math.round(base_height / 2);
+  const is_charging = Boolean(
+    battery?.supported &&
+    battery?.charging &&
+    Number.isFinite(battery?.level) &&
+    battery.level < 100,
+  );
+  const charging_glow = is_charging ? 'green_loop' : '';
 
   if (alert_active) {
     return {
@@ -37,14 +45,14 @@ export function resolve_pill_activity({
     pill_event.label.trim()
   ) {
     const kind = typeof pill_event.kind === 'string' ? pill_event.kind : 'info';
-    const is_power = kind === 'charging' || kind === 'full_charge';
+    const is_full = kind === 'full_charge';
     return {
       mode: 'toast',
-      width: kind === 'full_charge' ? 284 : 268,
+      width: is_full ? 284 : 268,
       height: base_height,
       radius: base_radius,
       wake: true,
-      glow: is_power ? 'green' : '',
+      glow: is_full ? 'green_full' : charging_glow,
       target_tab: tab_index_by_id(pill_event.tab_id),
       payload: {
         label: pill_event.label.trim(),
@@ -63,7 +71,7 @@ export function resolve_pill_activity({
       height: base_height,
       radius: base_radius,
       wake: true,
-      glow: '',
+      glow: charging_glow,
       target_tab: tab_index_by_id('ai'),
       payload: { label: 'Thinking...' },
     };
@@ -77,7 +85,7 @@ export function resolve_pill_activity({
       height: base_height,
       radius: base_radius,
       wake: true,
-      glow: '',
+      glow: charging_glow,
       target_tab: tab_index_by_id('media'),
       payload: {
         title: media.title || media.artist || 'Playing',
@@ -96,9 +104,27 @@ export function resolve_pill_activity({
       height: base_height,
       radius: base_radius,
       wake: true,
-      glow: '',
+      glow: charging_glow,
       target_tab: null,
       payload: null,
+    };
+  }
+
+  if (is_charging) {
+    return {
+      mode: 'charging',
+      width: standby_mode && large_standby ? 320 : 268,
+      height: base_height,
+      radius: base_radius,
+      wake: true,
+      glow: 'green_loop',
+      target_tab: tab_index_by_id('dashboard'),
+      payload: {
+        kind: 'charging',
+        label: 'Charging',
+        detail: `${battery.level}%`,
+        level: battery.level,
+      },
     };
   }
 

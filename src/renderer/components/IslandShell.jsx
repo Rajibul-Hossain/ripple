@@ -1,7 +1,107 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { get_island_dims, use_app_store } from '../store/use_app_store.js';
 import { use_swipe } from '../hooks/use_swipe.js';
+import { resolve_pill_activity } from '../utils/pill_activity.js';
+import Equalizer from './Equalizer.jsx';
 import TabCarousel from './TabCarousel.jsx';
+
+function CollapsedPill({
+  activity,
+  pill_left,
+  pill_right,
+  standby_right,
+  is_large,
+  alert_node,
+}) {
+  if (activity.mode === 'alert') {
+    return alert_node;
+  }
+
+  if (activity.mode === 'toast') {
+    return (
+      <div className="pill_activity">
+        <div className="pill_status_left">
+          <span className="pill_status_dot" />
+          <span className="pill_status_label">{activity.payload.label}</span>
+        </div>
+        {activity.payload.detail && (
+          <span className="pill_status_detail">{activity.payload.detail}</span>
+        )}
+      </div>
+    );
+  }
+
+  if (activity.mode === 'ai_busy') {
+    return (
+      <div className="pill_activity">
+        <div className="pill_status_left">
+          <span className="pill_status_dot is_pulsing" />
+          <span className="pill_status_label">AI</span>
+        </div>
+        <span className="pill_status_detail">{activity.payload.label}</span>
+      </div>
+    );
+  }
+
+  if (activity.mode === 'media') {
+    return (
+      <div className="pill_activity">
+        {activity.payload.art ? (
+          <img
+            className="pill_media_art"
+            src={activity.payload.art}
+            alt=""
+            draggable={false}
+          />
+        ) : (
+          <span className="pill_media_fallback" aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M9 18V6.5l10-2V16"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle
+                cx="6.5"
+                cy="18"
+                r="2.5"
+                stroke="currentColor"
+                strokeWidth="2.2"
+              />
+              <circle
+                cx="16.5"
+                cy="16"
+                r="2.5"
+                stroke="currentColor"
+                strokeWidth="2.2"
+              />
+            </svg>
+          </span>
+        )}
+
+        {activity.payload.show_title && (
+          <span className="pill_media_title">{activity.payload.title}</span>
+        )}
+
+        <Equalizer playing={activity.payload.playing} size="sm" />
+      </div>
+    );
+  }
+
+  const show_info = activity.mode === 'peek' || activity.mode === 'standby';
+  const right_text = activity.mode === 'peek' ? pill_right : standby_right;
+
+  return (
+    <div
+      className={`island_pill_content${is_large ? ' is_large' : ''}${show_info ? ' is_visible' : ''}`}
+    >
+      <span>{pill_left}</span>
+      <span>{right_text}</span>
+    </div>
+  );
+}
 
 export default function IslandShell({
   pill_left = '12:00',
@@ -9,6 +109,9 @@ export default function IslandShell({
   standby_right = '--%',
   show_border = false,
   alert_node = null,
+  media = null,
+  pill_event = null,
+  ai_busy = false,
   render_tab,
 }) {
   const expanded = use_app_store((s) => s.expanded);
@@ -22,6 +125,7 @@ export default function IslandShell({
   const set_expanded = use_app_store((s) => s.set_expanded);
   const set_peeked = use_app_store((s) => s.set_peeked);
   const set_hidden = use_app_store((s) => s.set_hidden);
+  const set_tab = use_app_store((s) => s.set_tab);
   const step_tab = use_app_store((s) => s.step_tab);
 
   const [blurring, set_blurring] = useState(false);
@@ -29,6 +133,16 @@ export default function IslandShell({
   const leave_timer = useRef(null);
   const idle_timer = useRef(null);
   const hovered_ref = useRef(false);
+
+  const activity = resolve_pill_activity({
+    alert_active: Boolean(alert_node),
+    pill_event,
+    ai_busy,
+    media,
+    peeked,
+    standby_mode,
+    large_standby,
+  });
 
   const trigger_blur = useCallback(() => {
     set_blurring(true);
@@ -59,7 +173,7 @@ export default function IslandShell({
 
   useEffect(() => {
     clearTimeout(idle_timer.current);
-    if (!hide_inactive || expanded || peeked || alert_node) {
+    if (!hide_inactive || expanded || peeked || activity.wake) {
       set_hidden(false);
       return;
     }
@@ -71,7 +185,7 @@ export default function IslandShell({
     }, 4000);
 
     return () => clearTimeout(idle_timer.current);
-  }, [hide_inactive, expanded, peeked, alert_node, set_hidden]);
+  }, [hide_inactive, expanded, peeked, activity.wake, set_hidden]);
 
   useEffect(() => {
     if (!expanded) return;
@@ -115,6 +229,9 @@ export default function IslandShell({
   const on_box_click = () => {
     if (expanded) return;
     clearTimeout(leave_timer.current);
+    if (activity.target_tab !== null) {
+      set_tab(activity.target_tab);
+    }
     trigger_blur();
     set_expanded(true);
   };
@@ -125,19 +242,21 @@ export default function IslandShell({
     }
   };
 
-  const dims = get_island_dims({
-    expanded,
-    peeked,
-    active_tab,
-    standby_mode,
-    large_standby,
-  });
+  const dims = expanded
+    ? get_island_dims({
+        expanded: true,
+        peeked: false,
+        active_tab,
+        standby_mode,
+        large_standby,
+      })
+    : {
+        width: activity.width,
+        height: activity.height,
+        radius: activity.radius,
+      };
 
-  const show_alert_pill = !expanded && Boolean(alert_node);
-  const box_width = show_alert_pill ? Math.max(dims.width, 288) : dims.width;
-  const show_pill_info = !expanded && (peeked || standby_mode);
-  const right_text = peeked ? pill_right : standby_right;
-  const is_hidden = hidden && !expanded && !peeked && !show_alert_pill;
+  const is_hidden = hidden && !expanded && !peeked && !activity.wake;
 
   const box_classes = [
     'island_box',
@@ -159,7 +278,7 @@ export default function IslandShell({
         <div
           className={box_classes}
           style={{
-            width: box_width,
+            width: dims.width,
             height: dims.height,
             borderRadius: dims.radius,
           }}
@@ -176,15 +295,14 @@ export default function IslandShell({
               render_tab={render_tab}
             />
           ) : (
-            <>
-              <div
-                className={`island_pill_content${standby_mode && large_standby ? ' is_large' : ''}${show_pill_info ? ' is_visible' : ''}`}
-              >
-                <span>{pill_left}</span>
-                <span>{right_text}</span>
-              </div>
-              {show_alert_pill && alert_node}
-            </>
+            <CollapsedPill
+              activity={activity}
+              pill_left={pill_left}
+              pill_right={pill_right}
+              standby_right={standby_right}
+              is_large={standby_mode && large_standby}
+              alert_node={alert_node}
+            />
           )}
         </div>
       </div>

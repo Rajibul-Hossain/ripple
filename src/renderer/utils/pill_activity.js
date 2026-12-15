@@ -1,0 +1,118 @@
+import { tabs } from '../../shared/constants.js';
+
+export function tab_index_by_id(tab_id) {
+  if (typeof tab_id !== 'string') return null;
+  const idx = tabs.findIndex((t) => t.id === tab_id);
+  return idx >= 0 ? idx : null;
+}
+
+export function resolve_pill_activity({
+  alert_active = false,
+  pill_event = null,
+  ai_busy = false,
+  media = null,
+  peeked = false,
+  standby_mode = false,
+  large_standby = false,
+} = {}) {
+  const base_height = standby_mode && large_standby ? 46 : 36;
+  const base_radius = Math.round(base_height / 2);
+
+  if (alert_active) {
+    return {
+      mode: 'alert',
+      width: Math.max(288, standby_mode && large_standby ? 320 : 288),
+      height: base_height,
+      radius: base_radius,
+      wake: true,
+      target_tab: null,
+      payload: null,
+    };
+  }
+
+  if (
+    pill_event &&
+    typeof pill_event.label === 'string' &&
+    pill_event.label.trim()
+  ) {
+    return {
+      mode: 'toast',
+      width: 268,
+      height: base_height,
+      radius: base_radius,
+      wake: true,
+      target_tab: tab_index_by_id(pill_event.tab_id),
+      payload: {
+        label: pill_event.label.trim(),
+        detail:
+          typeof pill_event.detail === 'string' ? pill_event.detail.trim() : '',
+        kind: typeof pill_event.kind === 'string' ? pill_event.kind : 'info',
+      },
+    };
+  }
+
+  if (ai_busy) {
+    return {
+      mode: 'ai_busy',
+      width: 224,
+      height: base_height,
+      radius: base_radius,
+      wake: true,
+      target_tab: tab_index_by_id('ai'),
+      payload: { label: 'Thinking...' },
+    };
+  }
+
+  if (media?.active && media?.playing) {
+    const width = peeked ? 296 : standby_mode && large_standby ? 320 : 216;
+    return {
+      mode: 'media',
+      width,
+      height: base_height,
+      radius: base_radius,
+      wake: true,
+      target_tab: tab_index_by_id('media'),
+      payload: {
+        title: media.title || media.artist || 'Playing',
+        artist: media.artist || '',
+        art: media.art || '',
+        playing: true,
+        show_title: Boolean(peeked),
+      },
+    };
+  }
+
+  if (peeked) {
+    return {
+      mode: 'peek',
+      width: standby_mode && large_standby ? 320 : 288,
+      height: base_height,
+      radius: base_radius,
+      wake: true,
+      target_tab: null,
+      payload: null,
+    };
+  }
+
+  if (standby_mode) {
+    return {
+      mode: 'standby',
+      width: large_standby ? 320 : 288,
+      height: base_height,
+      radius: base_radius,
+      wake: false,
+      target_tab: null,
+      payload: null,
+    };
+  }
+
+  return {
+    mode: 'idle',
+    width: 144,
+    height: 36,
+    radius: 18,
+    wake: false,
+    target_tab: null,
+    payload: null,
+  };
+}

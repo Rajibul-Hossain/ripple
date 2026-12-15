@@ -7,6 +7,7 @@ import { register_ipc_handlers } from './main/ipc_handlers.js';
 import { create_store_svc } from './main/services/store_svc.js';
 import { create_secret_svc } from './main/services/secret_svc.js';
 import { create_weather_svc } from './main/services/weather_svc.js';
+import { create_platform_media } from './main/platform/index.js';
 
 if (started) {
   app.quit();
@@ -16,6 +17,8 @@ const got_lock = app.requestSingleInstanceLock();
 if (!got_lock) {
   app.quit();
 }
+
+let media_svc = null;
 
 function init_window() {
   return create_island_window({
@@ -40,8 +43,14 @@ app.whenReady().then(() => {
   const store_svc = create_store_svc(data_dir);
   const secret_svc = create_secret_svc(data_dir, safeStorage);
   const weather_svc = create_weather_svc();
+  media_svc = create_platform_media({
+    platform: process.platform,
+    is_packaged: app.isPackaged,
+    resources_path: process.resourcesPath,
+    cwd: app.getAppPath(),
+  });
 
-  register_ipc_handlers({ store_svc, secret_svc, weather_svc });
+  register_ipc_handlers({ store_svc, secret_svc, weather_svc, media_svc });
   init_window();
   create_tray(Boolean(MAIN_WINDOW_VITE_DEV_SERVER_URL));
 
@@ -53,6 +62,7 @@ app.whenReady().then(() => {
 });
 
 app.on('before-quit', () => {
+  media_svc?.dispose();
   destroy_tray();
 });
 

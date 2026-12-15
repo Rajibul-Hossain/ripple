@@ -9,6 +9,9 @@ export function register_ipc_handlers({
   secret_svc,
   weather_svc,
   media_svc,
+  launcher_svc,
+  clipboard_svc,
+  tasks_svc,
 }) {
   ipcMain.on(ipc.set_ignore_mouse, (event, ignore) => {
     if (typeof ignore !== 'boolean') return;
@@ -77,4 +80,40 @@ export function register_ipc_handlers({
     }
     return media_svc.control(action);
   });
+
+  ipcMain.handle(ipc.open_launcher, (_event, uri) => {
+    return launcher_svc.open_uri(typeof uri === 'string' ? uri : '');
+  });
+
+  ipcMain.handle(ipc.open_search, (_event, query) => {
+    return launcher_svc.open_search(typeof query === 'string' ? query : '');
+  });
+
+  ipcMain.handle(ipc.get_clipboard, () => clipboard_svc.get_history());
+
+  ipcMain.handle(ipc.copy_clipboard, (_event, text) => {
+    return clipboard_svc.copy_item(typeof text === 'string' ? text : '');
+  });
+
+  ipcMain.handle(ipc.remove_clipboard, (_event, id) => {
+    return clipboard_svc.remove_item(typeof id === 'string' ? id : '');
+  });
+
+  ipcMain.handle(ipc.clear_clipboard, () => clipboard_svc.clear());
+
+  ipcMain.handle(ipc.get_tasks, () => tasks_svc.get_tasks());
+
+  ipcMain.handle(ipc.add_task, (_event, text) => {
+    return tasks_svc.add_task(typeof text === 'string' ? text : '');
+  });
+
+  ipcMain.handle(ipc.toggle_task, (_event, id) => {
+    return tasks_svc.toggle_task(typeof id === 'string' ? id : '');
+  });
+
+  ipcMain.handle(ipc.remove_task, (_event, id) => {
+    return tasks_svc.remove_task(typeof id === 'string' ? id : '');
+  });
+
+  ipcMain.handle(ipc.clear_done_tasks, () => tasks_svc.clear_done());
 }

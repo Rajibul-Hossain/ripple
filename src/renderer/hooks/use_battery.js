@@ -68,21 +68,6 @@ export function detect_battery_event(prev, next, full_notified = false) {
     };
   }
 
-  if (!prev.charging && next.charging) {
-    return {
-      event: {
-        kind: 'charging',
-        label: 'Charging',
-        detail: format_battery_label(next),
-        level: next.level,
-        tab_id: 'dashboard',
-        duration_ms: 2800,
-      },
-      clear_event: false,
-      full_notified: false,
-    };
-  }
-
   return {
     event: null,
     clear_event: false,

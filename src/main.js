@@ -49,6 +49,7 @@ app.whenReady().then(() => {
   const secret_svc = create_secret_svc(data_dir, safeStorage);
   const weather_svc = create_weather_svc();
   const launcher_svc = create_launcher_svc({
+    data_dir,
     open_external_fn: (uri) => shell.openExternal(uri),
   });
   const tasks_svc = create_tasks_svc(data_dir);

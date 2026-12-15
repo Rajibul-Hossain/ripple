@@ -16,5 +16,7 @@ contextBridge.exposeInMainWorld(
     get_api_key_hint: (provider) =>
       ipcRenderer.invoke(ipc.get_api_key_hint, provider),
     get_weather: (opts) => ipcRenderer.invoke(ipc.get_weather, opts ?? {}),
+    get_media: () => ipcRenderer.invoke(ipc.get_media),
+    control_media: (action) => ipcRenderer.invoke(ipc.control_media, action),
   }),
 );

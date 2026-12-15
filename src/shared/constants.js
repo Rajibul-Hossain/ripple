@@ -13,6 +13,7 @@ export const ipc = {
   reset_settings: 'settings:reset',
   set_api_key: 'secrets:set-key',
   get_api_key_hint: 'secrets:get-hint',
+  get_weather: 'weather:get',
 };
 
 export const tabs = [

@@ -1,15 +1,21 @@
 import { useCallback, useEffect } from 'react';
 import IslandShell from './components/IslandShell.jsx';
 import BatteryAlert from './components/BatteryAlert.jsx';
+import MediaTab from './tabs/MediaTab.jsx';
 import DashboardTab from './tabs/DashboardTab.jsx';
 import SettingsTab from './tabs/SettingsTab.jsx';
+import { use_app_store } from './store/use_app_store.js';
 import { use_settings_store } from './store/use_settings_store.js';
 import { use_clock } from './hooks/use_clock.js';
 import { format_temp_badge, use_weather } from './hooks/use_weather.js';
 import { use_battery } from './hooks/use_battery.js';
+import { use_media } from './hooks/use_media.js';
 import { apply_theme_to_root } from './utils/theme_utils.js';
 
 export default function App() {
+  const expanded = use_app_store((s) => s.expanded);
+  const active_tab = use_app_store((s) => s.active_tab);
+
   const settings = use_settings_store((s) => s.settings);
   const loaded = use_settings_store((s) => s.loaded);
   const load_settings = use_settings_store((s) => s.load_settings);
@@ -47,8 +53,29 @@ export default function App() {
     low_battery_alerts: settings.low_battery_alerts,
   });
 
+  const {
+    media,
+    busy: media_busy,
+    app_label: media_app,
+    play_pause,
+    next_track,
+    prev_track,
+  } = use_media({ expanded, active_tab });
+
   const render_tab = useCallback(
     (tab) => {
+      if (tab.id === 'media') {
+        return (
+          <MediaTab
+            media={media}
+            app_label={media_app}
+            busy={media_busy}
+            on_play_pause={play_pause}
+            on_next={next_track}
+            on_prev={prev_track}
+          />
+        );
+      }
       if (tab.id === 'dashboard') {
         return (
           <DashboardTab
@@ -68,6 +95,12 @@ export default function App() {
       return null;
     },
     [
+      media,
+      media_app,
+      media_busy,
+      play_pause,
+      next_track,
+      prev_track,
       clock,
       weather,
       loading_weather,
@@ -89,6 +122,7 @@ export default function App() {
       standby_right={battery_label}
       show_border={settings.island_border}
       alert_node={alert_node}
+      media={media}
       render_tab={render_tab}
     />
   );

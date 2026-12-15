@@ -5,6 +5,8 @@ import MediaTab from './tabs/MediaTab.jsx';
 import DashboardTab from './tabs/DashboardTab.jsx';
 import LaunchersTab from './tabs/LaunchersTab.jsx';
 import SearchTab from './tabs/SearchTab.jsx';
+import ClipboardTab from './tabs/ClipboardTab.jsx';
+import TasksTab from './tabs/TasksTab.jsx';
 import SettingsTab from './tabs/SettingsTab.jsx';
 import { use_app_store } from './store/use_app_store.js';
 import { use_settings_store } from './store/use_settings_store.js';
@@ -12,6 +14,8 @@ import { use_clock } from './hooks/use_clock.js';
 import { format_temp_badge, use_weather } from './hooks/use_weather.js';
 import { use_battery } from './hooks/use_battery.js';
 import { use_media } from './hooks/use_media.js';
+import { use_clipboard } from './hooks/use_clipboard.js';
+import { use_tasks } from './hooks/use_tasks.js';
 import { apply_theme_to_root } from './utils/theme_utils.js';
 
 export default function App() {
@@ -77,6 +81,21 @@ export default function App() {
     [collapse_island, trigger_toast],
   );
 
+  const on_external_copy = useCallback(
+    (latest) => {
+      trigger_toast(
+        {
+          kind: 'clipboard',
+          label: 'Copied',
+          detail: latest.preview || latest.text,
+          tab_id: 'clipboard',
+        },
+        2200,
+      );
+    },
+    [trigger_toast],
+  );
+
   const {
     weather,
     loading: loading_weather,
@@ -111,6 +130,26 @@ export default function App() {
     next_track,
     prev_track,
   } = use_media({ expanded, active_tab });
+
+  const {
+    items: clip_items,
+    busy: clip_busy,
+    copy_item: copy_clip,
+    remove_item: remove_clip,
+    clear_all: clear_clips,
+  } = use_clipboard({ on_external_copy });
+
+  const {
+    tasks,
+    stats: task_stats,
+    busy: tasks_busy,
+    err: tasks_err,
+    set_err: set_tasks_err,
+    add_task,
+    toggle_task,
+    remove_task,
+    clear_done: clear_done_tasks,
+  } = use_tasks();
 
   const render_tab = useCallback(
     (tab) => {
@@ -155,6 +194,34 @@ export default function App() {
           />
         );
       }
+      if (tab.id === 'clipboard') {
+        return (
+          <ClipboardTab
+            items={clip_items}
+            busy={clip_busy}
+            is_active={expanded && active_tab === 5}
+            on_copy={copy_clip}
+            on_remove={remove_clip}
+            on_clear={clear_clips}
+          />
+        );
+      }
+      if (tab.id === 'tasks') {
+        return (
+          <TasksTab
+            tasks={tasks}
+            stats={task_stats}
+            busy={tasks_busy}
+            err={tasks_err}
+            is_active={expanded && active_tab === 6}
+            on_clear_err={() => set_tasks_err('')}
+            on_add={add_task}
+            on_toggle={toggle_task}
+            on_remove={remove_task}
+            on_clear_done={clear_done_tasks}
+          />
+        );
+      }
       if (tab.id === 'settings') {
         return <SettingsTab />;
       }
@@ -176,6 +243,20 @@ export default function App() {
       is_low_battery,
       on_launched,
       on_searched,
+      clip_items,
+      clip_busy,
+      copy_clip,
+      remove_clip,
+      clear_clips,
+      tasks,
+      task_stats,
+      tasks_busy,
+      tasks_err,
+      set_tasks_err,
+      add_task,
+      toggle_task,
+      remove_task,
+      clear_done_tasks,
       expanded,
       active_tab,
     ],

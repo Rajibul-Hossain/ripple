@@ -2,7 +2,14 @@ import { BrowserWindow, ipcMain } from 'electron';
 import { ipc } from '../shared/constants.js';
 import { toggle_island_window } from './window_mgr.js';
 
-export function register_ipc_handlers({ store_svc, secret_svc, weather_svc }) {
+const media_actions = new Set(['play_pause', 'next', 'prev']);
+
+export function register_ipc_handlers({
+  store_svc,
+  secret_svc,
+  weather_svc,
+  media_svc,
+}) {
   ipcMain.on(ipc.set_ignore_mouse, (event, ignore) => {
     if (typeof ignore !== 'boolean') return;
     const win = BrowserWindow.fromWebContents(event.sender);
@@ -60,5 +67,14 @@ export function register_ipc_handlers({ store_svc, secret_svc, weather_svc }) {
     const force = Boolean(opts.force);
 
     return weather_svc.get_weather({ location, unit, force });
+  });
+
+  ipcMain.handle(ipc.get_media, () => media_svc.get_state());
+
+  ipcMain.handle(ipc.control_media, (_event, action) => {
+    if (typeof action !== 'string' || !media_actions.has(action)) {
+      return media_svc.get_state();
+    }
+    return media_svc.control(action);
   });
 }

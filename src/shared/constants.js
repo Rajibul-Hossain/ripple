@@ -14,6 +14,8 @@ export const ipc = {
   set_api_key: 'secrets:set-key',
   get_api_key_hint: 'secrets:get-hint',
   get_weather: 'weather:get',
+  get_media: 'media:get',
+  control_media: 'media:control',
 };
 
 export const tabs = [

@@ -28,11 +28,7 @@ export default function App() {
     apply_theme_to_root(settings);
   }, [settings]);
 
-  const {
-    weather,
-    loading: loading_weather,
-    refresh: refresh_weather,
-  } = use_weather({
+  const { weather, loading: loading_weather, refresh: refresh_weather } = use_weather({
     location: settings.weather_location,
     unit: settings.weather_unit,
     enabled: loaded,
@@ -109,7 +105,7 @@ export default function App() {
       battery,
       battery_label,
       is_low_battery,
-    ],
+    ]
   );
 
   const alert_node = show_alert ? (
@@ -124,6 +120,7 @@ export default function App() {
       show_border={settings.island_border}
       alert_node={alert_node}
       media={media}
+      battery={battery}
       pill_event={power_event}
       render_tab={render_tab}
     />

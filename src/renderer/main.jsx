@@ -5,6 +5,7 @@ import './styles/base.css';
 import './styles/themes.css';
 import './styles/island.css';
 import './styles/battery.css';
+import './styles/media.css';
 import './styles/dashboard.css';
 import './styles/settings.css';
 import App from './App.jsx';

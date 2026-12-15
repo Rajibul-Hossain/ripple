@@ -18,5 +18,22 @@ contextBridge.exposeInMainWorld(
     get_weather: (opts) => ipcRenderer.invoke(ipc.get_weather, opts ?? {}),
     get_media: () => ipcRenderer.invoke(ipc.get_media),
     control_media: (action) => ipcRenderer.invoke(ipc.control_media, action),
+    open_launcher: (uri) => ipcRenderer.invoke(ipc.open_launcher, uri),
+    open_search: (query) => ipcRenderer.invoke(ipc.open_search, query),
+    get_clipboard: () => ipcRenderer.invoke(ipc.get_clipboard),
+    copy_clipboard: (text) => ipcRenderer.invoke(ipc.copy_clipboard, text),
+    remove_clipboard: (id) => ipcRenderer.invoke(ipc.remove_clipboard, id),
+    clear_clipboard: () => ipcRenderer.invoke(ipc.clear_clipboard),
+    on_clipboard_update: (cb) => {
+      if (typeof cb !== 'function') return () => {};
+      const listener = (_event, payload) => cb(payload);
+      ipcRenderer.on(ipc.clipboard_updated, listener);
+      return () => ipcRenderer.removeListener(ipc.clipboard_updated, listener);
+    },
+    get_tasks: () => ipcRenderer.invoke(ipc.get_tasks),
+    add_task: (text) => ipcRenderer.invoke(ipc.add_task, text),
+    toggle_task: (id) => ipcRenderer.invoke(ipc.toggle_task, id),
+    remove_task: (id) => ipcRenderer.invoke(ipc.remove_task, id),
+    clear_done_tasks: () => ipcRenderer.invoke(ipc.clear_done_tasks),
   }),
 );

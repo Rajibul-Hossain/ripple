@@ -5,6 +5,74 @@ import { resolve_pill_activity } from '../utils/pill_activity.js';
 import Equalizer from './Equalizer.jsx';
 import TabCarousel from './TabCarousel.jsx';
 
+function PowerPill({ payload }) {
+  const is_full = payload.kind === 'full_charge';
+  const level = Number.isFinite(payload.level)
+    ? payload.level
+    : is_full
+      ? 100
+      : 60;
+  const fill_w = Math.max(
+    2.2,
+    (Math.max(0, Math.min(100, level)) / 100) * 10.5,
+  );
+
+  return (
+    <div className="pill_power">
+      <div className="pill_power_left">
+        <svg
+          className="pill_power_icon"
+          width="18"
+          height="11"
+          viewBox="0 0 18 11"
+          fill="none"
+          aria-hidden="true"
+        >
+          <rect
+            x="0.75"
+            y="1"
+            width="14.5"
+            height="9"
+            rx="2"
+            stroke="currentColor"
+            strokeWidth="1.4"
+          />
+          <rect
+            className={`pill_power_fill${is_full ? '' : ' is_charging'}`}
+            x="2.6"
+            y="2.8"
+            width={is_full ? 10.5 : fill_w}
+            height="5.4"
+            rx="0.8"
+            fill="currentColor"
+          />
+          <path
+            d="M16.5 3.6v3.8"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+        </svg>
+        <span className="pill_power_label">{payload.label}</span>
+      </div>
+
+      <div className="pill_power_right">
+        <svg
+          className="pill_power_icon"
+          width="11"
+          height="13"
+          viewBox="0 0 12 14"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M7 0.8 1.6 8h3.7L4.8 13.2 10.4 6H6.7L7 0.8Z" />
+        </svg>
+        <span className="pill_power_pct">{payload.detail}</span>
+      </div>
+    </div>
+  );
+}
+
 function CollapsedPill({
   activity,
   pill_left,
@@ -18,6 +86,13 @@ function CollapsedPill({
   }
 
   if (activity.mode === 'toast') {
+    if (
+      activity.payload.kind === 'charging' ||
+      activity.payload.kind === 'full_charge'
+    ) {
+      return <PowerPill payload={activity.payload} />;
+    }
+
     return (
       <div className="pill_activity">
         <div className="pill_status_left">
@@ -257,11 +332,18 @@ export default function IslandShell({
       };
 
   const is_hidden = hidden && !expanded && !peeked && !activity.wake;
+  const glow_cls =
+    !expanded && activity.glow === 'green'
+      ? activity.payload?.kind === 'full_charge'
+        ? 'has_glow_full'
+        : 'has_glow_green'
+      : '';
 
   const box_classes = [
     'island_box',
     expanded ? 'is_expanded' : 'is_collapsed',
     show_border ? 'has_border' : '',
+    glow_cls,
     dragging ? 'is_dragging' : '',
     is_hidden ? 'is_hidden' : '',
   ]

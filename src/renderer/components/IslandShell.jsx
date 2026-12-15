@@ -179,6 +179,18 @@ function CollapsedPill({
   );
 }
 
+function is_form_control_focused() {
+  const el = document.activeElement;
+  if (!el) return false;
+  const tag = el.tagName;
+  return (
+    tag === 'INPUT' ||
+    tag === 'TEXTAREA' ||
+    tag === 'SELECT' ||
+    el.isContentEditable
+  );
+}
+
 export default function IslandShell({
   pill_left = '12:00',
   pill_right = '--°',
@@ -289,19 +301,28 @@ export default function IslandShell({
     }
   };
 
+  const schedule_leave_collapse = useCallback(
+    (delay) => {
+      clearTimeout(leave_timer.current);
+      leave_timer.current = setTimeout(() => {
+        if (hovered_ref.current || is_form_control_focused()) return;
+        set_expanded(false);
+        set_peeked(false);
+        window.ripple?.set_ignore_mouse(true);
+      }, delay);
+    },
+    [set_expanded, set_peeked],
+  );
+
   const on_mouse_leave = () => {
     hovered_ref.current = false;
-    if (dragging || document.activeElement?.tagName === 'SELECT') return;
+    if (dragging || is_form_control_focused()) return;
+    schedule_leave_collapse(expanded ? 220 : 120);
+  };
 
-    clearTimeout(leave_timer.current);
-    const delay = expanded ? 220 : 120;
-
-    leave_timer.current = setTimeout(() => {
-      if (hovered_ref.current) return;
-      set_expanded(false);
-      set_peeked(false);
-      window.ripple?.set_ignore_mouse(true);
-    }, delay);
+  const on_blur_capture = () => {
+    if (!expanded || hovered_ref.current) return;
+    schedule_leave_collapse(180);
   };
 
   const on_box_click = () => {
@@ -370,6 +391,7 @@ export default function IslandShell({
           }}
           onClick={on_box_click}
           onChangeCapture={on_change_capture}
+          onBlurCapture={on_blur_capture}
           {...bind}
         >
           {expanded ? (

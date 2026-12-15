@@ -1,12 +1,16 @@
-import { app, BrowserWindow, safeStorage } from 'electron';
+import { app, BrowserWindow, clipboard, safeStorage, shell } from 'electron';
 import path from 'node:path';
 import started from 'electron-squirrel-startup';
+import { ipc } from './shared/constants.js';
 import { create_island_window, get_island_window } from './main/window_mgr.js';
 import { create_tray, destroy_tray } from './main/tray_mgr.js';
 import { register_ipc_handlers } from './main/ipc_handlers.js';
 import { create_store_svc } from './main/services/store_svc.js';
 import { create_secret_svc } from './main/services/secret_svc.js';
 import { create_weather_svc } from './main/services/weather_svc.js';
+import { create_launcher_svc } from './main/services/launcher_svc.js';
+import { create_clipboard_svc } from './main/services/clipboard_svc.js';
+import { create_tasks_svc } from './main/services/tasks_svc.js';
 import { create_platform_media } from './main/platform/index.js';
 
 if (started) {
@@ -19,6 +23,7 @@ if (!got_lock) {
 }
 
 let media_svc = null;
+let clipboard_svc = null;
 
 function init_window() {
   return create_island_window({
@@ -43,6 +48,21 @@ app.whenReady().then(() => {
   const store_svc = create_store_svc(data_dir);
   const secret_svc = create_secret_svc(data_dir, safeStorage);
   const weather_svc = create_weather_svc();
+  const launcher_svc = create_launcher_svc({
+    open_external_fn: (uri) => shell.openExternal(uri),
+  });
+  const tasks_svc = create_tasks_svc(data_dir);
+
+  clipboard_svc = create_clipboard_svc({
+    clipboard_api: clipboard,
+    on_change: (payload) => {
+      const win = get_island_window();
+      if (win && !win.isDestroyed()) {
+        win.webContents.send(ipc.clipboard_updated, payload);
+      }
+    },
+  });
+
   media_svc = create_platform_media({
     platform: process.platform,
     is_packaged: app.isPackaged,
@@ -50,8 +70,17 @@ app.whenReady().then(() => {
     cwd: app.getAppPath(),
   });
 
-  register_ipc_handlers({ store_svc, secret_svc, weather_svc, media_svc });
+  register_ipc_handlers({
+    store_svc,
+    secret_svc,
+    weather_svc,
+    media_svc,
+    launcher_svc,
+    clipboard_svc,
+    tasks_svc,
+  });
   init_window();
+  clipboard_svc.start();
   create_tray(Boolean(MAIN_WINDOW_VITE_DEV_SERVER_URL));
 
   app.on('activate', () => {
@@ -62,6 +91,7 @@ app.whenReady().then(() => {
 });
 
 app.on('before-quit', () => {
+  clipboard_svc?.stop();
   media_svc?.dispose();
   destroy_tray();
 });

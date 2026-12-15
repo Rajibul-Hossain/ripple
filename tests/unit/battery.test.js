@@ -80,7 +80,7 @@ describe('low battery alert evaluation', () => {
 });
 
 describe('detect_battery_event', () => {
-  it('stays silent on initial startup reading and records full state', () => {
+  it('stays silent on startup and marks already-full batteries as notified', () => {
     const boot_charging = detect_battery_event(
       null,
       { supported: true, level: 72, charging: true },
@@ -104,17 +104,16 @@ describe('detect_battery_event', () => {
     });
   });
 
-  it('emits charging event on plug-in and stays silent across normal percentage ticks', () => {
+  it('does not emit one-shot toast while charging below 100 percent', () => {
     const plug_in = detect_battery_event(
       { supported: true, level: 64, charging: false },
       { supported: true, level: 64, charging: true },
       false,
     );
-    expect(plug_in.event).toMatchObject({
-      kind: 'charging',
-      label: 'Charging',
-      detail: '64%',
-      level: 64,
+    expect(plug_in).toEqual({
+      event: null,
+      clear_event: false,
+      full_notified: false,
     });
 
     const tick = detect_battery_event(
@@ -122,10 +121,14 @@ describe('detect_battery_event', () => {
       { supported: true, level: 65, charging: true },
       false,
     );
-    expect(tick.event).toBeNull();
+    expect(tick).toEqual({
+      event: null,
+      clear_event: false,
+      full_notified: false,
+    });
   });
 
-  it('emits full_charge strictly once per charge cycle and resets after unplug', () => {
+  it('emits full_charge strictly once at 100 percent and resets on unplug', () => {
     const hit_full = detect_battery_event(
       { supported: true, level: 99, charging: true },
       { supported: true, level: 100, charging: true },

@@ -1,8 +1,10 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import IslandShell from './components/IslandShell.jsx';
 import BatteryAlert from './components/BatteryAlert.jsx';
 import MediaTab from './tabs/MediaTab.jsx';
 import DashboardTab from './tabs/DashboardTab.jsx';
+import LaunchersTab from './tabs/LaunchersTab.jsx';
+import SearchTab from './tabs/SearchTab.jsx';
 import SettingsTab from './tabs/SettingsTab.jsx';
 import { use_app_store } from './store/use_app_store.js';
 import { use_settings_store } from './store/use_settings_store.js';
@@ -15,10 +17,15 @@ import { apply_theme_to_root } from './utils/theme_utils.js';
 export default function App() {
   const expanded = use_app_store((s) => s.expanded);
   const active_tab = use_app_store((s) => s.active_tab);
+  const set_expanded = use_app_store((s) => s.set_expanded);
+  const set_peeked = use_app_store((s) => s.set_peeked);
 
   const settings = use_settings_store((s) => s.settings);
   const loaded = use_settings_store((s) => s.loaded);
   const load_settings = use_settings_store((s) => s.load_settings);
+
+  const [pill_toast, set_pill_toast] = useState(null);
+  const toast_timer = useRef(null);
 
   useEffect(() => {
     load_settings();
@@ -28,7 +35,53 @@ export default function App() {
     apply_theme_to_root(settings);
   }, [settings]);
 
-  const { weather, loading: loading_weather, refresh: refresh_weather } = use_weather({
+  useEffect(() => {
+    return () => clearTimeout(toast_timer.current);
+  }, []);
+
+  const trigger_toast = useCallback((evt, duration_ms = 2400) => {
+    clearTimeout(toast_timer.current);
+    set_pill_toast({ ...evt, id: Date.now() });
+    toast_timer.current = setTimeout(() => set_pill_toast(null), duration_ms);
+  }, []);
+
+  const collapse_island = useCallback(() => {
+    set_expanded(false);
+    set_peeked(false);
+    window.ripple?.set_ignore_mouse(true);
+  }, [set_expanded, set_peeked]);
+
+  const on_launched = useCallback(
+    (label) => {
+      collapse_island();
+      trigger_toast({
+        kind: 'launcher',
+        label: 'Opened',
+        detail: label,
+        tab_id: 'launchers',
+      });
+    },
+    [collapse_island, trigger_toast],
+  );
+
+  const on_searched = useCallback(
+    (res) => {
+      collapse_island();
+      trigger_toast({
+        kind: 'search',
+        label: res.kind === 'url' ? 'Opened' : 'Searched',
+        detail: res.label,
+        tab_id: 'search',
+      });
+    },
+    [collapse_island, trigger_toast],
+  );
+
+  const {
+    weather,
+    loading: loading_weather,
+    refresh: refresh_weather,
+  } = use_weather({
     location: settings.weather_location,
     unit: settings.weather_unit,
     enabled: loaded,
@@ -86,6 +139,17 @@ export default function App() {
           />
         );
       }
+      if (tab.id === 'launchers') {
+        return <LaunchersTab on_launched={on_launched} />;
+      }
+      if (tab.id === 'search') {
+        return (
+          <SearchTab
+            is_active={expanded && active_tab === 3}
+            on_searched={on_searched}
+          />
+        );
+      }
       if (tab.id === 'settings') {
         return <SettingsTab />;
       }
@@ -105,7 +169,11 @@ export default function App() {
       battery,
       battery_label,
       is_low_battery,
-    ]
+      on_launched,
+      on_searched,
+      expanded,
+      active_tab,
+    ],
   );
 
   const alert_node = show_alert ? (
@@ -121,7 +189,7 @@ export default function App() {
       alert_node={alert_node}
       media={media}
       battery={battery}
-      pill_event={power_event}
+      pill_event={power_event || pill_toast}
       render_tab={render_tab}
     />
   );

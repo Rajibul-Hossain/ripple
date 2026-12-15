@@ -49,6 +49,7 @@ export default function App() {
     is_low: is_low_battery,
     show_alert,
     dismiss_alert,
+    power_event,
   } = use_battery({
     low_battery_alerts: settings.low_battery_alerts,
   });
@@ -123,6 +124,7 @@ export default function App() {
       show_border={settings.island_border}
       alert_node={alert_node}
       media={media}
+      pill_event={power_event}
       render_tab={render_tab}
     />
   );

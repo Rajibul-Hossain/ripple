@@ -140,7 +140,12 @@ export default function App() {
         );
       }
       if (tab.id === 'launchers') {
-        return <LaunchersTab on_launched={on_launched} />;
+        return (
+          <LaunchersTab
+            is_active={expanded && active_tab === 2}
+            on_launched={on_launched}
+          />
+        );
       }
       if (tab.id === 'search') {
         return (

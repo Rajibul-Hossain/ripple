@@ -85,11 +85,12 @@ function CollapsedPill({
     return alert_node;
   }
 
+  if (activity.mode === 'charging') {
+    return <PowerPill payload={activity.payload} />;
+  }
+
   if (activity.mode === 'toast') {
-    if (
-      activity.payload.kind === 'charging' ||
-      activity.payload.kind === 'full_charge'
-    ) {
+    if (activity.payload.kind === 'full_charge') {
       return <PowerPill payload={activity.payload} />;
     }
 
@@ -185,6 +186,7 @@ export default function IslandShell({
   show_border = false,
   alert_node = null,
   media = null,
+  battery = null,
   pill_event = null,
   ai_busy = false,
   render_tab,
@@ -214,6 +216,7 @@ export default function IslandShell({
     pill_event,
     ai_busy,
     media,
+    battery,
     peeked,
     standby_mode,
     large_standby,
@@ -332,12 +335,13 @@ export default function IslandShell({
       };
 
   const is_hidden = hidden && !expanded && !peeked && !activity.wake;
-  const glow_cls =
-    !expanded && activity.glow === 'green'
-      ? activity.payload?.kind === 'full_charge'
-        ? 'has_glow_full'
-        : 'has_glow_green'
-      : '';
+  const glow_cls = !expanded
+    ? activity.glow === 'green_full'
+      ? 'has_glow_full'
+      : activity.glow === 'green_loop'
+        ? 'has_glow_loop'
+        : ''
+    : '';
 
   const box_classes = [
     'island_box',

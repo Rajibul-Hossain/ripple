@@ -25,6 +25,7 @@ export function resolve_pill_activity({
       height: base_height,
       radius: base_radius,
       wake: true,
+      glow: '',
       target_tab: null,
       payload: null,
     };
@@ -35,18 +36,22 @@ export function resolve_pill_activity({
     typeof pill_event.label === 'string' &&
     pill_event.label.trim()
   ) {
+    const kind = typeof pill_event.kind === 'string' ? pill_event.kind : 'info';
+    const is_power = kind === 'charging' || kind === 'full_charge';
     return {
       mode: 'toast',
-      width: 268,
+      width: kind === 'full_charge' ? 284 : 268,
       height: base_height,
       radius: base_radius,
       wake: true,
+      glow: is_power ? 'green' : '',
       target_tab: tab_index_by_id(pill_event.tab_id),
       payload: {
         label: pill_event.label.trim(),
         detail:
           typeof pill_event.detail === 'string' ? pill_event.detail.trim() : '',
-        kind: typeof pill_event.kind === 'string' ? pill_event.kind : 'info',
+        kind,
+        level: Number.isFinite(pill_event.level) ? pill_event.level : null,
       },
     };
   }
@@ -58,6 +63,7 @@ export function resolve_pill_activity({
       height: base_height,
       radius: base_radius,
       wake: true,
+      glow: '',
       target_tab: tab_index_by_id('ai'),
       payload: { label: 'Thinking...' },
     };
@@ -71,6 +77,7 @@ export function resolve_pill_activity({
       height: base_height,
       radius: base_radius,
       wake: true,
+      glow: '',
       target_tab: tab_index_by_id('media'),
       payload: {
         title: media.title || media.artist || 'Playing',
@@ -89,6 +96,7 @@ export function resolve_pill_activity({
       height: base_height,
       radius: base_radius,
       wake: true,
+      glow: '',
       target_tab: null,
       payload: null,
     };
@@ -101,6 +109,7 @@ export function resolve_pill_activity({
       height: base_height,
       radius: base_radius,
       wake: false,
+      glow: '',
       target_tab: null,
       payload: null,
     };
@@ -112,6 +121,7 @@ export function resolve_pill_activity({
     height: 36,
     radius: 18,
     wake: false,
+    glow: '',
     target_tab: null,
     payload: null,
   };

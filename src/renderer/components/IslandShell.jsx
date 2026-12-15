@@ -8,6 +8,7 @@ export default function IslandShell({
   pill_right = '--°',
   standby_right = '--%',
   show_border = false,
+  alert_node = null,
   render_tab,
 }) {
   const expanded = use_app_store((s) => s.expanded);
@@ -58,7 +59,7 @@ export default function IslandShell({
 
   useEffect(() => {
     clearTimeout(idle_timer.current);
-    if (!hide_inactive || expanded || peeked) {
+    if (!hide_inactive || expanded || peeked || alert_node) {
       set_hidden(false);
       return;
     }
@@ -70,7 +71,7 @@ export default function IslandShell({
     }, 4000);
 
     return () => clearTimeout(idle_timer.current);
-  }, [hide_inactive, expanded, peeked, set_hidden]);
+  }, [hide_inactive, expanded, peeked, alert_node, set_hidden]);
 
   useEffect(() => {
     if (!expanded) return;
@@ -132,9 +133,11 @@ export default function IslandShell({
     large_standby,
   });
 
+  const show_alert_pill = !expanded && Boolean(alert_node);
+  const box_width = show_alert_pill ? Math.max(dims.width, 288) : dims.width;
   const show_pill_info = !expanded && (peeked || standby_mode);
   const right_text = peeked ? pill_right : standby_right;
-  const is_hidden = hidden && !expanded && !peeked;
+  const is_hidden = hidden && !expanded && !peeked && !show_alert_pill;
 
   const box_classes = [
     'island_box',
@@ -156,7 +159,7 @@ export default function IslandShell({
         <div
           className={box_classes}
           style={{
-            width: dims.width,
+            width: box_width,
             height: dims.height,
             borderRadius: dims.radius,
           }}
@@ -173,12 +176,15 @@ export default function IslandShell({
               render_tab={render_tab}
             />
           ) : (
-            <div
-              className={`island_pill_content${standby_mode && large_standby ? ' is_large' : ''}${show_pill_info ? ' is_visible' : ''}`}
-            >
-              <span>{pill_left}</span>
-              <span>{right_text}</span>
-            </div>
+            <>
+              <div
+                className={`island_pill_content${standby_mode && large_standby ? ' is_large' : ''}${show_pill_info ? ' is_visible' : ''}`}
+              >
+                <span>{pill_left}</span>
+                <span>{right_text}</span>
+              </div>
+              {show_alert_pill && alert_node}
+            </>
           )}
         </div>
       </div>

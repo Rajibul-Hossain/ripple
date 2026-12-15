@@ -89,6 +89,25 @@ export function register_ipc_handlers({
     return launcher_svc.open_search(typeof query === 'string' ? query : '');
   });
 
+  ipcMain.handle(ipc.get_launchers, () => launcher_svc.get_pins());
+
+  ipcMain.handle(ipc.add_launcher, (_event, payload) => {
+    return launcher_svc.add_pin(
+      payload && typeof payload === 'object' ? payload : {},
+    );
+  });
+
+  ipcMain.handle(ipc.remove_launcher, (_event, id) => {
+    return launcher_svc.remove_pin(typeof id === 'string' ? id : '');
+  });
+
+  ipcMain.handle(ipc.move_launcher, (_event, payload) => {
+    const opts = payload && typeof payload === 'object' ? payload : {};
+    return launcher_svc.move_pin(opts.id, opts.delta);
+  });
+
+  ipcMain.handle(ipc.reset_launchers, () => launcher_svc.reset_pins());
+
   ipcMain.handle(ipc.get_clipboard, () => clipboard_svc.get_history());
 
   ipcMain.handle(ipc.copy_clipboard, (_event, text) => {

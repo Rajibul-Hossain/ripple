@@ -11,14 +11,6 @@ const auth_hosts = new Set([
   'gemini.google.com',
 ]);
 
-export function build_clean_user_agent(raw_ua = '') {
-  return String(raw_ua)
-    .replace(/\s*Electron\/[^\s]+/gi, '')
-    .replace(/\s*ripple\/[^\s]+/gi, '')
-    .replace(/\s{2,}/g, ' ')
-    .trim();
-}
-
 export function is_auth_url(raw_url) {
   if (typeof raw_url !== 'string' || !raw_url) return false;
   try {
@@ -91,12 +83,6 @@ export function create_gemini_view_svc({
   function ensure_view() {
     if (view && !view.webContents?.isDestroyed?.()) return view;
 
-    const ses = session.fromPartition(gemini_partition);
-    const clean_ua = build_clean_user_agent(ses.getUserAgent?.() || '');
-    if (clean_ua) {
-      ses.setUserAgent?.(clean_ua);
-    }
-
     view = new WebContentsView({
       webPreferences: {
         partition: gemini_partition,
@@ -109,9 +95,6 @@ export function create_gemini_view_svc({
     view.setBackgroundColor?.('#131314');
 
     const wc = view.webContents;
-    if (clean_ua) {
-      wc.setUserAgent?.(clean_ua);
-    }
     wc.setZoomFactor?.(gemini_zoom);
 
     wc.setWindowOpenHandler?.(({ url }) => {
@@ -142,9 +125,6 @@ export function create_gemini_view_svc({
     wc.on?.('did-create-window', (child_win) => {
       auth_opening_until = 0;
       auth_windows.add(child_win);
-      if (clean_ua) {
-        child_win.webContents?.setUserAgent?.(clean_ua);
-      }
       child_win.on?.('closed', () => {
         auth_windows.delete(child_win);
       });

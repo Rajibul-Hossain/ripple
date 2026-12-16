@@ -26,9 +26,10 @@ export default function AITab({ is_active = false, is_dragging = false }) {
     }
 
     let cancelled = false;
+    let settled = false;
 
     const push_bounds = () => {
-      if (cancelled) return;
+      if (cancelled || !settled) return;
       const el = host_ref.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
@@ -51,7 +52,11 @@ export default function AITab({ is_active = false, is_dragging = false }) {
       });
     };
 
-    const settle_timer = setTimeout(push_bounds, 260);
+    const settle_timer = setTimeout(() => {
+      settled = true;
+      push_bounds();
+    }, 360);
+
     const observer =
       typeof ResizeObserver !== 'undefined' && host_ref.current
         ? new ResizeObserver(push_bounds)

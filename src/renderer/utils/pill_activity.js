@@ -6,6 +6,10 @@ export function tab_index_by_id(tab_id) {
   return idx >= 0 ? idx : null;
 }
 
+export function is_spotify_source(app = '') {
+  return typeof app === 'string' && /spotify/i.test(app);
+}
+
 export function resolve_pill_activity({
   alert_active = false,
   pill_event = null,
@@ -90,7 +94,8 @@ export function resolve_pill_activity({
       payload: {
         title: media.title || media.artist || 'Playing',
         artist: media.artist || '',
-        art: media.art || '',
+        art: media.art || media.artist_art || '',
+        is_spotify: is_spotify_source(media.app),
         playing: true,
         show_title: Boolean(peeked),
       },

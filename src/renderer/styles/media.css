@@ -28,7 +28,7 @@
 }
 
 .eq_bars.eq_sm {
-  height: 14px;
+  height: 12px;
 }
 
 .eq_bars.eq_md {
@@ -86,6 +86,13 @@
   letter-spacing: -0.01em;
 }
 
+.pill_media_thumb {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
 .pill_media_art,
 .pill_media_fallback {
   width: 22px;
@@ -107,6 +114,26 @@
   color: var(--island-text);
 }
 
+.pill_media_fallback.is_spotify {
+  background: rgba(29, 185, 84, 0.2);
+  color: #1db954;
+}
+
+.pill_spotify_badge {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: #0a0a0c;
+  color: #1db954;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7);
+}
+
 .pill_media_title {
   flex: 1;
   min-width: 0;
@@ -114,6 +141,13 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.pill_eq_spotify,
+.media_eq_spotify {
+  color: #1db954;
+  display: inline-flex;
+  align-items: center;
 }
 
 .pill_status_left {
@@ -155,27 +189,78 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  padding: 2px 4px 0;
 }
 
 .media_top {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 14px;
   min-width: 0;
+}
+
+.media_info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.media_app {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--island-muted);
+  margin-bottom: 1px;
+}
+
+.media_app.is_spotify {
+  color: #1db954;
+}
+
+.media_title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.media_artist {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--island-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.media_art_box {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  flex-shrink: 0;
 }
 
 .media_art,
 .media_art_fallback {
-  width: 56px;
-  height: 56px;
-  border-radius: 14px;
+  width: 66px;
+  height: 66px;
+  border-radius: 12px;
   flex-shrink: 0;
 }
 
 .media_art {
   object-fit: cover;
   display: block;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
 }
 
 .media_art_fallback {
@@ -186,47 +271,31 @@
   color: var(--island-muted);
 }
 
-.media_info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.media_art_fallback.is_spotify {
+  background: rgba(29, 185, 84, 0.16);
+  color: #1db954;
 }
 
-.media_title {
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.media_artist {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--island-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.media_app {
-  margin-top: 2px;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--island-muted);
-  opacity: 0.8;
+.media_spotify_badge {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #0a0a0c;
+  color: #1db954;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
 }
 
 .media_controls {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 22px;
   padding-bottom: 2px;
 }
 
@@ -236,7 +305,7 @@
   padding: 0;
   border: none;
   border-radius: 999px;
-  background: var(--island-surface);
+  background: transparent;
   color: var(--island-text);
   display: inline-flex;
   align-items: center;
@@ -249,11 +318,11 @@
 }
 
 .media_ctrl_btn:hover:not(:disabled) {
-  background: var(--island-surface-hover);
+  background: var(--island-surface);
 }
 
 .media_ctrl_btn:active:not(:disabled) {
-  transform: scale(0.93);
+  transform: scale(0.92);
 }
 
 .media_ctrl_btn:disabled {
@@ -262,14 +331,14 @@
 }
 
 .media_ctrl_btn.is_primary {
-  width: 44px;
-  height: 44px;
-  background: var(--island-btn-bg);
-  color: var(--island-btn-text);
+  width: 40px;
+  height: 40px;
+  background: var(--island-surface);
+  color: var(--island-text);
 }
 
 .media_ctrl_btn.is_primary:hover:not(:disabled) {
-  opacity: 0.9;
+  background: var(--island-surface-hover);
 }
 
 .media_empty {
@@ -307,8 +376,10 @@
 
 [data-theme='win95'] .pill_media_art,
 [data-theme='win95'] .pill_media_fallback,
+[data-theme='win95'] .pill_spotify_badge,
 [data-theme='win95'] .media_art,
 [data-theme='win95'] .media_art_fallback,
+[data-theme='win95'] .media_spotify_badge,
 [data-theme='win95'] .media_ctrl_btn,
 [data-theme='win95'] .media_empty_icon,
 [data-theme='win95'] .eq_bar {

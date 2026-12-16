@@ -1,6 +1,6 @@
 import { BrowserWindow, ipcMain } from 'electron';
 import { ipc } from '../shared/constants.js';
-import { toggle_island_window } from './window_mgr.js';
+import { set_island_height, toggle_island_window } from './window_mgr.js';
 
 const media_actions = new Set(['play_pause', 'next', 'prev']);
 const gemini_actions = new Set([
@@ -25,6 +25,10 @@ export function register_ipc_handlers({
     const win = BrowserWindow.fromWebContents(event.sender);
     if (!win || win.isDestroyed()) return;
     win.setIgnoreMouseEvents(ignore, { forward: true });
+  });
+
+  ipcMain.handle(ipc.set_window_height, (_event, height) => {
+    return set_island_height(height);
   });
 
   ipcMain.handle(ipc.toggle_window, () => toggle_island_window());

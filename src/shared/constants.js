@@ -1,11 +1,13 @@
 export const window_cfg = {
   canvas_w: 440,
   canvas_h: 340,
+  canvas_h_tall: 592,
   top_offset: 8,
 };
 
 export const ipc = {
   set_ignore_mouse: 'win:set-ignore-mouse',
+  set_window_height: 'win:set-height',
   toggle_window: 'win:toggle',
   window_blurred: 'win:blurred',
   get_platform: 'app:get-platform',

@@ -6,6 +6,8 @@ contextBridge.exposeInMainWorld(
   Object.freeze({
     set_ignore_mouse: (ignore) =>
       ipcRenderer.send(ipc.set_ignore_mouse, Boolean(ignore)),
+    set_window_height: (height) =>
+      ipcRenderer.invoke(ipc.set_window_height, height),
     toggle_window: () => ipcRenderer.invoke(ipc.toggle_window),
     on_window_blur: (cb) => {
       if (typeof cb !== 'function') return () => {};

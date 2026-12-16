@@ -3,19 +3,50 @@ import { window_cfg } from '../shared/constants.js';
 import { get_primary_pos } from './platform/win32/window_pos.js';
 
 let island_win = null;
+let current_h = window_cfg.canvas_h;
+
+function clamp_window_height(raw_h) {
+  const display = screen.getPrimaryDisplay();
+  const max_h = Math.max(
+    window_cfg.canvas_h,
+    display.workArea.height - window_cfg.top_offset,
+  );
+  const parsed = Math.round(Number(raw_h));
+  if (!Number.isFinite(parsed)) return window_cfg.canvas_h;
+  return Math.max(
+    window_cfg.canvas_h,
+    Math.min(window_cfg.canvas_h_tall, max_h, parsed),
+  );
+}
 
 export function get_island_window() {
   return island_win;
 }
 
-export function reposition_island() {
-  if (!island_win || island_win.isDestroyed()) return;
+export function set_island_height(raw_h) {
+  const next_h = clamp_window_height(raw_h);
+  if (next_h === current_h) return current_h;
+  current_h = next_h;
+  if (!island_win || island_win.isDestroyed()) return current_h;
   const { x, y } = get_primary_pos(screen, window_cfg.canvas_w);
   island_win.setBounds({
     x,
     y,
     width: window_cfg.canvas_w,
-    height: window_cfg.canvas_h,
+    height: current_h,
+  });
+  return current_h;
+}
+
+export function reposition_island() {
+  if (!island_win || island_win.isDestroyed()) return;
+  current_h = clamp_window_height(current_h);
+  const { x, y } = get_primary_pos(screen, window_cfg.canvas_w);
+  island_win.setBounds({
+    x,
+    y,
+    width: window_cfg.canvas_w,
+    height: current_h,
   });
 }
 
@@ -31,13 +62,14 @@ export function toggle_island_window() {
 }
 
 export function create_island_window({ preload_path, dev_url, html_path }) {
+  current_h = window_cfg.canvas_h;
   const { x, y } = get_primary_pos(screen, window_cfg.canvas_w);
 
   island_win = new BrowserWindow({
     x,
     y,
     width: window_cfg.canvas_w,
-    height: window_cfg.canvas_h,
+    height: current_h,
     frame: false,
     transparent: true,
     backgroundColor: '#00000000',
@@ -76,6 +108,7 @@ export function create_island_window({ preload_path, dev_url, html_path }) {
     screen.removeListener('display-added', on_display_change);
     screen.removeListener('display-removed', on_display_change);
     island_win = null;
+    current_h = window_cfg.canvas_h;
   });
 
   if (dev_url) {

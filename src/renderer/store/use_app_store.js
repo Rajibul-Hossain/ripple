@@ -6,10 +6,14 @@ const tab_heights = {
   dashboard: 176,
   launchers: 176,
   search: 176,
-  ai: 176,
+  ai: 560,
   clipboard: 176,
   tasks: 236,
   settings: 300,
+};
+
+const tab_widths = {
+  ai: 400,
 };
 
 export function clamp_tab(index) {
@@ -33,7 +37,7 @@ export function get_island_dims({
   if (expanded) {
     const tab = tabs[clamp_tab(active_tab)];
     return {
-      width: 376,
+      width: tab_widths[tab.id] ?? 376,
       height: tab_heights[tab.id] ?? 176,
       radius: 32,
     };

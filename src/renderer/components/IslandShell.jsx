@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { window_cfg } from '../../shared/constants.js';
 import { get_island_dims, use_app_store } from '../store/use_app_store.js';
 import { use_swipe } from '../hooks/use_swipe.js';
 import { resolve_pill_activity } from '../utils/pill_activity.js';
@@ -223,6 +224,8 @@ export default function IslandShell({
   const blur_timer = useRef(null);
   const leave_timer = useRef(null);
   const idle_timer = useRef(null);
+  const resize_timer = useRef(null);
+  const last_win_h = useRef(window_cfg.canvas_h);
   const hovered_ref = useRef(false);
   const ai_busy_ref = useRef(ai_busy);
   const web_view_ref = useRef(web_view_active);
@@ -245,6 +248,43 @@ export default function IslandShell({
     standby_mode,
     large_standby,
   });
+
+  const dims = expanded
+    ? get_island_dims({
+        expanded: true,
+        peeked: false,
+        active_tab,
+        standby_mode,
+        large_standby,
+      })
+    : {
+        width: activity.width,
+        height: activity.height,
+        radius: activity.radius,
+      };
+
+  const target_win_h =
+    expanded && dims.height > 300
+      ? window_cfg.canvas_h_tall
+      : window_cfg.canvas_h;
+
+  useEffect(() => {
+    clearTimeout(resize_timer.current);
+    if (target_win_h === last_win_h.current) return undefined;
+
+    if (target_win_h > last_win_h.current) {
+      last_win_h.current = target_win_h;
+      window.ripple?.set_window_height?.(target_win_h);
+      return undefined;
+    }
+
+    resize_timer.current = setTimeout(() => {
+      last_win_h.current = target_win_h;
+      window.ripple?.set_window_height?.(target_win_h);
+    }, 340);
+
+    return () => clearTimeout(resize_timer.current);
+  }, [target_win_h]);
 
   const trigger_blur = useCallback(() => {
     set_blurring(true);
@@ -311,6 +351,7 @@ export default function IslandShell({
       clearTimeout(blur_timer.current);
       clearTimeout(leave_timer.current);
       clearTimeout(idle_timer.current);
+      clearTimeout(resize_timer.current);
     };
   }, []);
 
@@ -384,20 +425,6 @@ export default function IslandShell({
       e.target.blur();
     }
   };
-
-  const dims = expanded
-    ? get_island_dims({
-        expanded: true,
-        peeked: false,
-        active_tab,
-        standby_mode,
-        large_standby,
-      })
-    : {
-        width: activity.width,
-        height: activity.height,
-        radius: activity.radius,
-      };
 
   const is_hidden = hidden && !expanded && !peeked && !activity.wake;
   const glow_cls = !expanded

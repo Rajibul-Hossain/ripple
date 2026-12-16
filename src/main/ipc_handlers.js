@@ -12,6 +12,8 @@ export function register_ipc_handlers({
   launcher_svc,
   clipboard_svc,
   tasks_svc,
+  ai_svc,
+  ai_key_svc,
 }) {
   ipcMain.on(ipc.set_ignore_mouse, (event, ignore) => {
     if (typeof ignore !== 'boolean') return;
@@ -135,4 +137,47 @@ export function register_ipc_handlers({
   });
 
   ipcMain.handle(ipc.clear_done_tasks, () => tasks_svc.clear_done());
+
+  ipcMain.handle(ipc.send_ai_message, (_event, payload) => {
+    const opts = payload && typeof payload === 'object' ? payload : {};
+    return ai_svc?.send_message(opts);
+  });
+
+  ipcMain.handle(ipc.cancel_ai_stream, () => Boolean(ai_svc?.cancel()));
+
+  ipcMain.handle(ipc.get_ai_key_status, async () => {
+    const status = (await ai_key_svc?.get_status()) || {};
+    if (typeof secret_svc?.get_key_hint === 'function') {
+      for (const id of Object.keys(status)) {
+        if (!status[id].has_key) {
+          try {
+            const hint = await secret_svc.get_key_hint(id);
+            if (hint) {
+              status[id] = { ...status[id], has_key: true };
+            }
+          } catch {
+            // Provider not tracked in secret_svc
+          }
+        }
+      }
+    }
+    return status;
+  });
+
+  ipcMain.handle(ipc.set_ai_key, (_event, payload) => {
+    const opts = payload && typeof payload === 'object' ? payload : {};
+    return ai_key_svc?.set_key(opts.provider_id, opts.key);
+  });
+
+  ipcMain.handle(ipc.delete_ai_key, async (_event, provider_id) => {
+    const res = await ai_key_svc?.delete_key(provider_id);
+    if (typeof secret_svc?.set_key === 'function') {
+      try {
+        await secret_svc.set_key(provider_id, '');
+      } catch {
+        // Provider not tracked in secret_svc
+      }
+    }
+    return res;
+  });
 }

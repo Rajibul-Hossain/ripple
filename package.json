@@ -1,9 +1,9 @@
 {
   "name": "ripple",
   "productName": "ripple",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "My Electron application description",
+  "description": "Windows desktop dynamic island overlay with media controls, embedded Gemini Web, clipboard history, tasks, and quick launchers",
   "keywords": [],
   "license": "MIT",
   "author": {

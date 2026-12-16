@@ -8,6 +8,7 @@ export const empty_media = Object.freeze({
   album: '',
   app: '',
   art: '',
+  artist_art: '',
 });
 
 const known_apps = [
@@ -49,6 +50,7 @@ export function normalize_client_media(raw) {
     album: typeof raw.album === 'string' ? raw.album : '',
     app: typeof raw.app === 'string' ? raw.app : '',
     art: typeof raw.art === 'string' ? raw.art : '',
+    artist_art: typeof raw.artist_art === 'string' ? raw.artist_art : '',
   };
 }
 
@@ -105,7 +107,8 @@ export function use_media({ expanded = false, active_tab = 1 } = {}) {
         prev.artist === next.artist &&
         prev.album === next.album &&
         prev.app === next.app &&
-        prev.art === next.art
+        prev.art === next.art &&
+        prev.artist_art === next.artist_art
       ) {
         return prev;
       }

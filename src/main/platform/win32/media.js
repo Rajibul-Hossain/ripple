@@ -1,7 +1,11 @@
 import { spawn } from 'node:child_process';
 
 const valid_actions = new Set(['play_pause', 'next', 'prev']);
+const cold_timeout_ms = 6500;
 const request_timeout_ms = 2500;
+const artist_cache_ttl_ms = 30 * 60 * 1000;
+const artist_miss_ttl_ms = 5 * 60 * 1000;
+const max_artist_cache = 100;
 
 export const empty_media = Object.freeze({
   active: false,
@@ -12,6 +16,14 @@ export const empty_media = Object.freeze({
   app: '',
   art: '',
 });
+
+export function extract_primary_artist(raw_artist) {
+  if (typeof raw_artist !== 'string') return '';
+  const cleaned = raw_artist
+    .split(/\s*(?:,|&|;|feat\.|ft\.|featuring|\bx\b)\s*/i)[0]
+    .trim();
+  return cleaned.slice(0, 80);
+}
 
 export function normalize_media_state(raw) {
   if (!raw || typeof raw !== 'object' || !raw.active) {
@@ -56,12 +68,84 @@ export function parse_media_line(line) {
   }
 }
 
-export function create_win_media({ script_path, spawn_fn = spawn } = {}) {
+export function create_win_media({
+  script_path,
+  spawn_fn = spawn,
+  fetch_fn = globalThis.fetch,
+} = {}) {
   let proc = null;
+  let warm = false;
   let buffer = '';
   let disposed = false;
   let pending = null;
   let queue = Promise.resolve();
+
+  const artist_cache = new Map();
+  const inflight_artists = new Set();
+
+  function lookup_artist_art(raw_artist) {
+    const primary = extract_primary_artist(raw_artist);
+    if (!primary || typeof fetch_fn !== 'function') return '';
+    const key = primary.toLowerCase();
+    const now = Date.now();
+    const cached = artist_cache.get(key);
+
+    if (cached && now < cached.expires_at) {
+      return cached.url;
+    }
+
+    if (!inflight_artists.has(key)) {
+      inflight_artists.add(key);
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 2500);
+
+      Promise.resolve()
+        .then(() =>
+          fetch_fn(
+            `https://api.deezer.com/search/artist?q=${encodeURIComponent(primary)}&limit=1`,
+            { signal: ctrl.signal },
+          ),
+        )
+        .then((res) => (res?.ok ? res.json() : null))
+        .then((json) => {
+          const hit = Array.isArray(json?.data) ? json.data[0] : null;
+          const candidate =
+            hit?.picture_medium || hit?.picture_big || hit?.picture || '';
+          const safe_url =
+            typeof candidate === 'string' && candidate.startsWith('https://')
+              ? candidate
+              : '';
+          if (artist_cache.size >= max_artist_cache) {
+            const oldest = artist_cache.keys().next().value;
+            if (oldest !== undefined) artist_cache.delete(oldest);
+          }
+          artist_cache.set(key, {
+            url: safe_url,
+            expires_at:
+              Date.now() +
+              (safe_url ? artist_cache_ttl_ms : artist_miss_ttl_ms),
+          });
+        })
+        .catch(() => {
+          artist_cache.set(key, {
+            url: '',
+            expires_at: Date.now() + artist_miss_ttl_ms,
+          });
+        })
+        .finally(() => {
+          clearTimeout(timer);
+          inflight_artists.delete(key);
+        });
+    }
+
+    return cached?.url || '';
+  }
+
+  function enrich_state(state) {
+    if (!state?.active) return state;
+    const artist_art = lookup_artist_art(state.artist);
+    return artist_art ? { ...state, artist_art } : state;
+  }
 
   function settle_pending(val) {
     if (!pending) return;
@@ -73,6 +157,7 @@ export function create_win_media({ script_path, spawn_fn = spawn } = {}) {
 
   function cleanup_proc() {
     proc = null;
+    warm = false;
     buffer = '';
     settle_pending({ ...empty_media });
   }
@@ -98,6 +183,7 @@ export function create_win_media({ script_path, spawn_fn = spawn } = {}) {
     );
 
     proc = child;
+    warm = false;
     buffer = '';
 
     child.stdout.setEncoding('utf8');
@@ -108,7 +194,8 @@ export function create_win_media({ script_path, spawn_fn = spawn } = {}) {
         const line = buffer.slice(0, idx);
         buffer = buffer.slice(idx + 1);
         if (line.trim()) {
-          settle_pending(parse_media_line(line));
+          warm = true;
+          settle_pending(enrich_state(parse_media_line(line)));
         }
         idx = buffer.indexOf('\n');
       }
@@ -131,9 +218,10 @@ export function create_win_media({ script_path, spawn_fn = spawn } = {}) {
           return;
         }
 
+        const timeout = warm ? request_timeout_ms : cold_timeout_ms;
         const timer = setTimeout(() => {
           settle_pending({ ...empty_media });
-        }, request_timeout_ms);
+        }, timeout);
 
         pending = { resolve, timer };
 
@@ -164,6 +252,7 @@ export function create_win_media({ script_path, spawn_fn = spawn } = {}) {
     disposed = true;
     const child = proc;
     proc = null;
+    warm = false;
     settle_pending({ ...empty_media });
 
     if (!child || child.killed) return;

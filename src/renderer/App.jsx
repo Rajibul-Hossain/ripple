@@ -283,6 +283,7 @@ export default function App() {
       pill_right={format_temp_badge(weather)}
       standby_right={battery_label}
       show_border={settings.island_border}
+      border_style={settings.border_style}
       alert_node={alert_node}
       media={media}
       battery={battery}

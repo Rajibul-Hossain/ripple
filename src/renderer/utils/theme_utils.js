@@ -8,7 +8,15 @@ const managed_vars = [
   '--island-btn-bg',
   '--island-btn-text',
   '--island-bg-image',
+  '--border-accent',
+  '--border-speed',
 ];
+
+const speed_map = {
+  slow: '5.5s',
+  normal: '3s',
+  fast: '1.4s',
+};
 
 export function resolve_theme_name(theme) {
   return valid_themes.includes(theme) ? theme : 'default';
@@ -47,6 +55,23 @@ export function build_theme_overrides(settings = {}) {
       vars['--island-bg-image'] =
         `linear-gradient(rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0.32)), url("${safe_href}")`;
     }
+  }
+
+  if (
+    typeof settings.border_color === 'string' &&
+    settings.border_color.trim()
+  ) {
+    const bc = settings.border_color.trim();
+    if (is_valid_color(bc)) {
+      vars['--border-accent'] = bc;
+    }
+  }
+
+  if (
+    typeof settings.border_speed === 'string' &&
+    speed_map[settings.border_speed]
+  ) {
+    vars['--border-speed'] = speed_map[settings.border_speed];
   }
 
   return vars;

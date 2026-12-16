@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { tabs } from '../../shared/constants.js';
+import { border_color_presets } from '../../shared/defaults.js';
 import { is_safe_https_url, is_valid_color } from '../../shared/validators.js';
 import { use_settings_store } from '../store/use_settings_store.js';
 
@@ -10,20 +11,34 @@ const theme_options = [
   { value: 'win95', label: 'Windows 95' },
 ];
 
+const border_style_options = [
+  { value: 'off', label: 'Off' },
+  { value: 'solid', label: 'Solid' },
+  { value: 'orbit', label: 'Orbit Glow' },
+  { value: 'rainbow', label: 'Rainbow' },
+  { value: 'pulse', label: 'Pulse' },
+];
+
+const border_speed_options = [
+  { value: 'slow', label: 'Slow' },
+  { value: 'normal', label: 'Normal' },
+  { value: 'fast', label: 'Fast' },
+];
+
 const provider_options = [
   { value: 'groq', label: 'Groq', default_model: 'llama-3.3-70b-versatile' },
   { value: 'openai', label: 'OpenAI', default_model: 'gpt-4o-mini' },
   { value: 'gemini', label: 'Gemini', default_model: 'gemini-2.5-flash' },
-  { value: 'ollama', label: 'Ollama (Local)', default_model: 'llama3.2' },
+  { value: 'ollama', label: 'Ollama', default_model: 'llama3.2' },
 ];
 
-function Toggle({ checked, label, on_change }) {
+function Toggle({ label, checked, on_change }) {
   return (
     <button
       type="button"
       role="switch"
-      aria-checked={checked}
       aria-label={label}
+      aria-checked={checked}
       className={`settings_toggle${checked ? ' is_on' : ''}`}
       onClick={() => on_change(!checked)}
     />
@@ -40,6 +55,7 @@ export default function SettingsTab() {
 
   const [island_color, set_island_color] = useState(settings.island_color);
   const [text_color, set_text_color] = useState(settings.text_color);
+  const [border_color, set_border_color] = useState(settings.border_color);
   const [bg_url, set_bg_url] = useState(settings.bg_image_url);
   const [location, set_location] = useState(settings.weather_location);
   const [ai_model, set_ai_model] = useState(settings.ai_model);
@@ -49,12 +65,14 @@ export default function SettingsTab() {
   useEffect(() => {
     set_island_color(settings.island_color);
     set_text_color(settings.text_color);
+    set_border_color(settings.border_color);
     set_bg_url(settings.bg_image_url);
     set_location(settings.weather_location);
     set_ai_model(settings.ai_model);
   }, [
     settings.island_color,
     settings.text_color,
+    settings.border_color,
     settings.bg_image_url,
     settings.weather_location,
     settings.ai_model,
@@ -120,6 +138,13 @@ export default function SettingsTab() {
     if (e.key === 'Enter') e.currentTarget.blur();
   };
 
+  const border_on = settings.border_style !== 'off';
+  const border_animated =
+    settings.border_style === 'orbit' ||
+    settings.border_style === 'rainbow' ||
+    settings.border_style === 'pulse';
+  const show_border_color = border_on && settings.border_style !== 'rainbow';
+
   return (
     <div className="settings_wrap">
       <div className="settings_group">
@@ -184,13 +209,71 @@ export default function SettingsTab() {
         </div>
 
         <div className="settings_row">
-          <span className="settings_label">Island Border</span>
-          <Toggle
-            label="Island Border"
-            checked={settings.island_border}
-            on_change={(val) => update_setting({ island_border: val })}
-          />
+          <span className="settings_label">Border Animation</span>
+          <select
+            aria-label="Border Animation"
+            className="settings_select"
+            value={settings.border_style}
+            onChange={(e) => update_setting({ border_style: e.target.value })}
+          >
+            {border_style_options.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
         </div>
+
+        {show_border_color && (
+          <div className="settings_row">
+            <span className="settings_label">Border Color</span>
+            <div className="settings_color_stack" data-no-swipe="true">
+              <div className="settings_swatches">
+                {border_color_presets.map((hex) => (
+                  <button
+                    key={hex}
+                    type="button"
+                    aria-label={`Border color ${hex}`}
+                    className={`settings_swatch${settings.border_color.toLowerCase() === hex ? ' is_active' : ''}`}
+                    style={{ backgroundColor: hex }}
+                    onClick={() => update_setting({ border_color: hex })}
+                  />
+                ))}
+              </div>
+              <input
+                aria-label="Border Color"
+                className="settings_input settings_color_input"
+                value={border_color}
+                placeholder="#38bdf8"
+                onChange={(e) =>
+                  on_color_change(
+                    'border_color',
+                    e.target.value,
+                    set_border_color,
+                  )
+                }
+              />
+            </div>
+          </div>
+        )}
+
+        {border_animated && (
+          <div className="settings_row">
+            <span className="settings_label">Border Speed</span>
+            <div className="settings_segmented">
+              {border_speed_options.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  className={`settings_seg_btn${settings.border_speed === opt.value ? ' is_active' : ''}`}
+                  onClick={() => update_setting({ border_speed: opt.value })}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="settings_row">
           <span className="settings_label">Hide When Inactive</span>

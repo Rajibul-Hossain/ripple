@@ -69,6 +69,46 @@
   color: #fafafa;
 }
 
+.settings_color_stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.settings_swatches {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.settings_swatch {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition:
+    transform 140ms ease,
+    border-color 140ms ease;
+}
+
+.settings_swatch:hover {
+  transform: scale(1.12);
+}
+
+.settings_swatch.is_active {
+  border-color: var(--island-text);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+}
+
+.settings_color_input {
+  width: 138px;
+  height: 24px;
+  font-size: 11px;
+}
+
 .settings_segmented {
   display: inline-flex;
   padding: 2px;
@@ -79,7 +119,7 @@
 
 .settings_seg_btn {
   height: 22px;
-  padding: 0 10px;
+  padding: 0 9px;
   border: none;
   border-radius: 6px;
   background: transparent;
@@ -207,6 +247,7 @@
 [data-theme='win95'] .settings_segmented,
 [data-theme='win95'] .settings_seg_btn,
 [data-theme='win95'] .settings_toggle,
+[data-theme='win95'] .settings_swatch,
 [data-theme='win95'] .settings_btn,
 [data-theme='win95'] .settings_btn_ghost {
   border-radius: 0;

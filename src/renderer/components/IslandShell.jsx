@@ -6,6 +6,20 @@ import { resolve_pill_activity } from '../utils/pill_activity.js';
 import Equalizer from './Equalizer.jsx';
 import TabCarousel from './TabCarousel.jsx';
 
+function PillSpotifyGlyph({ size = 12 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.58 14.42a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.15a.75.75 0 1 1-.34-1.46c4.58-1.05 8.5-.6 11.67 1.33.36.22.47.68.25 1.03Zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.99-8.15-2.56-11.97-1.4a.94.94 0 0 1-.55-1.8c4.36-1.32 9.79-.68 13.5 1.6.44.27.58.85.31 1.29Zm.13-3.4c-3.87-2.3-10.26-2.51-13.96-1.39a1.12 1.12 0 1 1-.65-2.15c4.24-1.29 11.3-1.04 15.75 1.6a1.12 1.12 0 0 1-1.14 1.94Z" />
+    </svg>
+  );
+}
+
 function PowerPill({ payload }) {
   const is_full = payload.kind === 'full_charge';
   const level = Number.isFinite(payload.level)
@@ -121,48 +135,66 @@ function CollapsedPill({
   }
 
   if (activity.mode === 'media') {
+    const is_spotify = Boolean(activity.payload.is_spotify);
     return (
       <div className="pill_activity">
-        {activity.payload.art ? (
-          <img
-            className="pill_media_art"
-            src={activity.payload.art}
-            alt=""
-            draggable={false}
-          />
-        ) : (
-          <span className="pill_media_fallback" aria-hidden="true">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M9 18V6.5l10-2V16"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <circle
-                cx="6.5"
-                cy="18"
-                r="2.5"
-                stroke="currentColor"
-                strokeWidth="2.2"
-              />
-              <circle
-                cx="16.5"
-                cy="16"
-                r="2.5"
-                stroke="currentColor"
-                strokeWidth="2.2"
-              />
-            </svg>
-          </span>
-        )}
+        <div className="pill_media_thumb">
+          {activity.payload.art ? (
+            <img
+              className="pill_media_art"
+              src={activity.payload.art}
+              alt=""
+              draggable={false}
+            />
+          ) : (
+            <span
+              className={`pill_media_fallback${is_spotify ? ' is_spotify' : ''}`}
+              aria-hidden="true"
+            >
+              {is_spotify ? (
+                <PillSpotifyGlyph size={14} />
+              ) : (
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M9 18V6.5l10-2V16"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <circle
+                    cx="6.5"
+                    cy="18"
+                    r="2.5"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                  />
+                  <circle
+                    cx="16.5"
+                    cy="16"
+                    r="2.5"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                  />
+                </svg>
+              )}
+            </span>
+          )}
+
+          {is_spotify && activity.payload.art && (
+            <span className="pill_spotify_badge" aria-hidden="true">
+              <PillSpotifyGlyph size={9} />
+            </span>
+          )}
+        </div>
 
         {activity.payload.show_title && (
           <span className="pill_media_title">{activity.payload.title}</span>
         )}
 
-        <Equalizer playing={activity.payload.playing} size="sm" />
+        <div className={is_spotify ? 'pill_eq_spotify' : ''}>
+          <Equalizer playing={activity.payload.playing} size="sm" />
+        </div>
       </div>
     );
   }
@@ -197,6 +229,7 @@ export default function IslandShell({
   pill_right = '--°',
   standby_right = '--%',
   show_border = false,
+  border_style,
   alert_node = null,
   media = null,
   battery = null,
@@ -435,10 +468,13 @@ export default function IslandShell({
         : ''
     : '';
 
+  const active_border =
+    border_style !== undefined ? border_style : show_border ? 'solid' : 'off';
+
   const box_classes = [
     'island_box',
     expanded ? 'is_expanded' : 'is_collapsed',
-    show_border ? 'has_border' : '',
+    show_border && active_border === 'off' ? 'has_border' : '',
     glow_cls,
     dragging ? 'is_dragging' : '',
     is_hidden ? 'is_hidden' : '',
@@ -465,6 +501,13 @@ export default function IslandShell({
           onBlurCapture={on_blur_capture}
           {...bind}
         >
+          {active_border !== 'off' && (
+            <span
+              className={`island_anim_border is_${active_border}`}
+              aria-hidden="true"
+            />
+          )}
+
           {expanded ? (
             <TabCarousel
               active_tab={active_tab}

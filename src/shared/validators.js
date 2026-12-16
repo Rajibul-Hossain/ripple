@@ -2,6 +2,8 @@ import { tabs } from './constants.js';
 import {
   default_settings,
   valid_ai_providers,
+  valid_border_speeds,
+  valid_border_styles,
   valid_themes,
   valid_time_formats,
   valid_weather_units,
@@ -78,7 +80,6 @@ export function sanitize_settings(patch, base = default_settings) {
   }
 
   for (const key of [
-    'island_border',
     'hide_inactive',
     'low_battery_alerts',
     'standby_mode',
@@ -87,6 +88,27 @@ export function sanitize_settings(patch, base = default_settings) {
     if (typeof patch[key] === 'boolean') {
       next[key] = patch[key];
     }
+  }
+
+  if (valid_border_styles.includes(patch.border_style)) {
+    next.border_style = patch.border_style;
+    next.island_border = patch.border_style !== 'off';
+  } else if (typeof patch.island_border === 'boolean') {
+    next.island_border = patch.island_border;
+    if (!patch.island_border) {
+      next.border_style = 'off';
+    } else if (next.border_style === 'off') {
+      next.border_style = 'solid';
+    }
+  }
+
+  if (is_valid_color(patch.border_color)) {
+    const color = patch.border_color.trim();
+    next.border_color = color || default_settings.border_color;
+  }
+
+  if (valid_border_speeds.includes(patch.border_speed)) {
+    next.border_speed = patch.border_speed;
   }
 
   if (is_valid_color(patch.island_color)) {

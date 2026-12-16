@@ -2,12 +2,32 @@ export const valid_themes = ['default', 'invisible', 'sleek_black', 'win95'];
 export const valid_time_formats = ['12h', '24h'];
 export const valid_weather_units = ['C', 'F'];
 export const valid_ai_providers = ['groq', 'openai', 'gemini', 'ollama'];
+export const valid_border_styles = [
+  'off',
+  'solid',
+  'orbit',
+  'rainbow',
+  'pulse',
+];
+export const valid_border_speeds = ['slow', 'normal', 'fast'];
+
+export const border_color_presets = Object.freeze([
+  '#38bdf8',
+  '#a855f7',
+  '#1db954',
+  '#f43f5e',
+  '#f59e0b',
+  '#fafafa',
+]);
 
 export const default_settings = Object.freeze({
   time_format: '12h',
   default_tab: 1,
   theme: 'default',
   island_border: false,
+  border_style: 'off',
+  border_color: '#38bdf8',
+  border_speed: 'normal',
   hide_inactive: false,
   island_color: '',
   text_color: '',

@@ -33,6 +33,12 @@ export const ipc = {
   toggle_task: 'tasks:toggle',
   remove_task: 'tasks:remove',
   clear_done_tasks: 'tasks:clear-done',
+  send_ai_message: 'ai:send',
+  cancel_ai_stream: 'ai:cancel',
+  ai_stream: 'ai:stream',
+  get_ai_key_status: 'ai:get-key-status',
+  set_ai_key: 'ai:set-key',
+  delete_ai_key: 'ai:delete-key',
 };
 
 export const tabs = [

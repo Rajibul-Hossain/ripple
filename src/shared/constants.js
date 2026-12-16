@@ -7,6 +7,7 @@ export const window_cfg = {
 export const ipc = {
   set_ignore_mouse: 'win:set-ignore-mouse',
   toggle_window: 'win:toggle',
+  window_blurred: 'win:blurred',
   get_platform: 'app:get-platform',
   get_settings: 'settings:get',
   update_settings: 'settings:update',
@@ -33,12 +34,9 @@ export const ipc = {
   toggle_task: 'tasks:toggle',
   remove_task: 'tasks:remove',
   clear_done_tasks: 'tasks:clear-done',
-  send_ai_message: 'ai:send',
-  cancel_ai_stream: 'ai:cancel',
-  ai_stream: 'ai:stream',
-  get_ai_key_status: 'ai:get-key-status',
-  set_ai_key: 'ai:set-key',
-  delete_ai_key: 'ai:delete-key',
+  gemini_sync: 'gemini:sync',
+  gemini_action: 'gemini:action',
+  gemini_state: 'gemini:state',
 };
 
 export const tabs = [
@@ -46,7 +44,7 @@ export const tabs = [
   { id: 'dashboard', label: 'Dashboard' },
   { id: 'launchers', label: 'Launchers' },
   { id: 'search', label: 'Search' },
-  { id: 'ai', label: 'AI Assistant' },
+  { id: 'ai', label: 'Gemini' },
   { id: 'clipboard', label: 'Clipboard' },
   { id: 'tasks', label: 'Tasks' },
   { id: 'settings', label: 'Settings' },

@@ -5,6 +5,7 @@ import MediaTab from './tabs/MediaTab.jsx';
 import DashboardTab from './tabs/DashboardTab.jsx';
 import LaunchersTab from './tabs/LaunchersTab.jsx';
 import SearchTab from './tabs/SearchTab.jsx';
+import AITab from './tabs/AITab.jsx';
 import ClipboardTab from './tabs/ClipboardTab.jsx';
 import TasksTab from './tabs/TasksTab.jsx';
 import SettingsTab from './tabs/SettingsTab.jsx';
@@ -29,6 +30,7 @@ export default function App() {
   const load_settings = use_settings_store((s) => s.load_settings);
 
   const [pill_toast, set_pill_toast] = useState(null);
+  const [carousel_dragging, set_carousel_dragging] = useState(false);
   const toast_timer = useRef(null);
 
   useEffect(() => {
@@ -194,6 +196,14 @@ export default function App() {
           />
         );
       }
+      if (tab.id === 'ai') {
+        return (
+          <AITab
+            is_active={expanded && active_tab === 4}
+            is_dragging={carousel_dragging}
+          />
+        );
+      }
       if (tab.id === 'clipboard') {
         return (
           <ClipboardTab
@@ -243,6 +253,7 @@ export default function App() {
       is_low_battery,
       on_launched,
       on_searched,
+      carousel_dragging,
       clip_items,
       clip_busy,
       copy_clip,
@@ -276,6 +287,8 @@ export default function App() {
       media={media}
       battery={battery}
       pill_event={power_event || pill_toast}
+      web_view_active={expanded && active_tab === 4}
+      on_dragging_change={set_carousel_dragging}
       render_tab={render_tab}
     />
   );

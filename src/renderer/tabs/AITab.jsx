@@ -1,284 +1,141 @@
 import { useEffect, useRef, useState } from 'react';
-import { ai_providers } from '../../shared/ai_providers.js';
 
-const provider_list = Object.values(ai_providers);
-
-export default function AITab({
-  provider = 'gemini',
-  provider_spec = ai_providers.gemini,
-  model = '',
-  messages = [],
-  streaming = false,
-  has_active_key = false,
-  err = '',
-  is_active = false,
-  on_select_provider,
-  on_change_model,
-  on_send,
-  on_cancel,
-  on_save_key,
-  on_remove_key,
-  on_clear,
-  on_clear_err,
-  on_copy_reply,
-}) {
-  const [prompt, set_prompt] = useState('');
-  const [show_cfg, set_show_cfg] = useState(false);
-  const [key_draft, set_key_draft] = useState('');
-  const [saving_key, set_saving_key] = useState(false);
-  const [copied_id, set_copied_id] = useState('');
-
-  const list_ref = useRef(null);
-  const input_ref = useRef(null);
-  const key_ref = useRef(null);
-  const copy_timer = useRef(null);
+export default function AITab({ is_active = false, is_dragging = false }) {
+  const [view_state, set_view_state] = useState({
+    loading: false,
+    ready: false,
+    can_go_back: false,
+    error: '',
+  });
+  const host_ref = useRef(null);
 
   useEffect(() => {
-    if (!is_active) {
-      input_ref.current?.blur();
-      key_ref.current?.blur();
-    }
-  }, [is_active]);
-
-  useEffect(() => {
-    const el = list_ref.current;
-    if (el) {
-      el.scrollTop = el.scrollHeight;
-    }
-  }, [messages, streaming]);
-
-  useEffect(() => {
-    set_key_draft('');
-  }, [provider]);
-
-  useEffect(() => {
-    return () => clearTimeout(copy_timer.current);
+    const unsub = window.ripple?.on_gemini_state?.((next) => {
+      if (next && typeof next === 'object') {
+        set_view_state((prev) => ({ ...prev, ...next }));
+      }
+    });
+    return () => unsub?.();
   }, []);
 
-  const handle_submit = async (e) => {
-    e.preventDefault();
-    if (streaming) {
-      on_cancel?.();
-      input_ref.current?.focus();
-      return;
+  useEffect(() => {
+    const should_show = is_active && !is_dragging;
+    if (!should_show) {
+      window.ripple?.sync_gemini_view?.({ visible: false });
+      return undefined;
     }
-    const text = prompt.trim();
-    if (!text) return;
-    if (provider_spec.requires_key && !has_active_key) {
-      set_show_cfg(true);
-      return;
-    }
-    set_prompt('');
-    input_ref.current?.focus();
-    const res = await on_send?.(text);
-    if (!res?.ok) {
-      set_prompt(text);
-    }
-  };
 
-  const handle_save_key = async (e) => {
-    e.preventDefault();
-    const val = key_draft.trim();
-    if (!val || saving_key) return;
-    set_saving_key(true);
-    const ok = await on_save_key?.(provider, val);
-    set_saving_key(false);
-    if (ok) {
-      set_key_draft('');
-      set_show_cfg(false);
+    let cancelled = false;
+
+    const push_bounds = () => {
+      if (cancelled) return;
+      const el = host_ref.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      if (
+        rect.width < 80 ||
+        rect.height < 80 ||
+        rect.left < 0 ||
+        rect.top < 0
+      ) {
+        return;
+      }
+      window.ripple?.sync_gemini_view?.({
+        visible: true,
+        bounds: {
+          x: rect.left,
+          y: rect.top,
+          width: rect.width,
+          height: rect.height,
+        },
+      });
+    };
+
+    const settle_timer = setTimeout(push_bounds, 260);
+    const observer =
+      typeof ResizeObserver !== 'undefined' && host_ref.current
+        ? new ResizeObserver(push_bounds)
+        : null;
+
+    if (observer && host_ref.current) {
+      observer.observe(host_ref.current);
     }
-  };
 
-  const handle_remove_key = async () => {
-    if (saving_key) return;
-    set_saving_key(true);
-    await on_remove_key?.(provider);
-    set_saving_key(false);
-  };
+    return () => {
+      cancelled = true;
+      clearTimeout(settle_timer);
+      observer?.disconnect();
+    };
+  }, [is_active, is_dragging]);
 
-  const handle_copy = (msg) => {
-    if (!msg.content) return;
-    on_copy_reply?.(msg.content);
-    set_copied_id(msg.id);
-    clearTimeout(copy_timer.current);
-    copy_timer.current = setTimeout(() => set_copied_id(''), 1400);
-  };
+  useEffect(() => {
+    return () => {
+      window.ripple?.sync_gemini_view?.({ visible: false });
+    };
+  }, []);
+
+  const dot_cls = view_state.error
+    ? ' is_err'
+    : view_state.loading
+      ? ' is_loading'
+      : '';
 
   return (
     <div className="ai_wrap">
       <div className="ai_head">
-        <div className="ai_head_left" data-no-swipe="true">
-          <select
-            className="ai_select"
-            aria-label="AI provider"
-            value={provider}
-            disabled={streaming}
-            onChange={(e) => on_select_provider?.(e.target.value)}
-          >
-            {provider_list.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
-              </option>
-            ))}
-          </select>
+        <div className="ai_head_left">
+          <span className={`ai_status_dot${dot_cls}`} />
+          <span className="ai_title">Gemini Web</span>
         </div>
 
         <div className="ai_head_actions" data-no-swipe="true">
           <button
             type="button"
             className="ai_pill_btn"
-            onClick={() => set_show_cfg((v) => !v)}
+            aria-label="Back"
+            disabled={!view_state.can_go_back}
+            onClick={() => window.ripple?.gemini_action?.('back')}
           >
-            <span
-              className={`ai_key_dot${has_active_key ? ' is_ready' : ''}`}
-            />
-            {show_cfg ? 'Done' : provider_spec.requires_key ? 'Key' : 'Model'}
+            Back
           </button>
           <button
             type="button"
             className="ai_pill_btn"
-            disabled={streaming || messages.length === 0}
-            onClick={() => on_clear?.()}
+            aria-label="Reload Gemini"
+            onClick={() => window.ripple?.gemini_action?.('reload')}
           >
-            Clear
+            Reload
+          </button>
+          <button
+            type="button"
+            className="ai_pill_btn"
+            aria-label="Open in browser"
+            onClick={() => window.ripple?.gemini_action?.('open_external')}
+          >
+            Browser
+          </button>
+          <button
+            type="button"
+            className="ai_pill_btn"
+            aria-label="Reset Gemini login session"
+            onClick={() => window.ripple?.gemini_action?.('reset_session')}
+          >
+            Sign out
           </button>
         </div>
       </div>
 
-      {show_cfg && (
-        <div className="ai_cfg_panel" data-no-swipe="true">
-          {provider_spec.requires_key ? (
-            <form className="ai_cfg_row" onSubmit={handle_save_key}>
-              <input
-                ref={key_ref}
-                type="password"
-                className="ai_cfg_input"
-                aria-label={`${provider_spec.label} API key`}
-                value={key_draft}
-                placeholder={
-                  has_active_key
-                    ? 'Key saved (paste to replace)'
-                    : provider_spec.placeholder
-                }
-                onChange={(e) => set_key_draft(e.target.value)}
-              />
-              <button
-                type="submit"
-                className="ai_cfg_btn"
-                disabled={saving_key || !key_draft.trim()}
-              >
-                Save
-              </button>
-              {has_active_key && (
-                <button
-                  type="button"
-                  className="ai_cfg_del"
-                  disabled={saving_key}
-                  onClick={handle_remove_key}
-                >
-                  Del
-                </button>
-              )}
-            </form>
-          ) : (
-            <div className="ai_cfg_note">
-              Local Ollama at 127.0.0.1:11434 — no API key needed
-            </div>
-          )}
+      <div ref={host_ref} className="ai_web_host" data-no-swipe="true">
+        <span className="ai_web_placeholder">
+          {view_state.error
+            ? view_state.error
+            : is_dragging
+              ? 'Gemini Web'
+              : 'Loading Gemini...'}
+        </span>
+      </div>
 
-          <div className="ai_cfg_row">
-            <input
-              type="text"
-              className="ai_cfg_input"
-              aria-label="Custom model override"
-              value={model}
-              placeholder={`Model (default: ${provider_spec.default_model})`}
-              onChange={(e) => on_change_model?.(e.target.value)}
-            />
-          </div>
-        </div>
-      )}
-
-      {messages.length === 0 ? (
-        <div className="ai_empty">
-          <span>
-            {has_active_key
-              ? `Ask ${provider_spec.label} anything`
-              : `Add your ${provider_spec.label} API key to start`}
-          </span>
-          {!has_active_key && provider_spec.requires_key && !show_cfg && (
-            <button
-              type="button"
-              className="ai_setup_btn"
-              data-no-swipe="true"
-              onClick={() => set_show_cfg(true)}
-            >
-              Set API Key
-            </button>
-          )}
-        </div>
-      ) : (
-        <div ref={list_ref} className="ai_messages">
-          {messages.map((msg) => (
-            <div
-              key={msg.id}
-              className={`ai_msg ${msg.role === 'user' ? 'is_user' : 'is_assistant'}`}
-            >
-              <div className="ai_bubble">
-                {msg.content ||
-                  (streaming && msg.role === 'assistant' ? 'Thinking...' : '')}
-              </div>
-              {msg.role === 'assistant' && msg.content && !streaming && (
-                <div className="ai_msg_foot">
-                  <button
-                    type="button"
-                    className="ai_copy_btn"
-                    data-no-swipe="true"
-                    onClick={() => handle_copy(msg)}
-                  >
-                    {copied_id === msg.id ? 'Copied' : 'Copy'}
-                  </button>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {err && <div className="ai_err">{err}</div>}
-
-      <form className="ai_form" onSubmit={handle_submit} data-no-swipe="true">
-        <input
-          ref={input_ref}
-          type="text"
-          aria-label="Ask AI"
-          className="ai_input"
-          value={prompt}
-          maxLength={2000}
-          placeholder={
-            streaming ? 'Generating reply...' : `Ask ${provider_spec.label}...`
-          }
-          readOnly={streaming}
-          onChange={(e) => {
-            if (streaming) return;
-            set_prompt(e.target.value);
-            if (err) on_clear_err?.();
-          }}
-        />
-        {streaming ? (
-          <button type="submit" className="ai_send_btn is_stop">
-            Stop
-          </button>
-        ) : (
-          <button
-            type="submit"
-            className="ai_send_btn"
-            disabled={!prompt.trim()}
-          >
-            Send
-          </button>
-        )}
-      </form>
+      {view_state.error && <div className="ai_err">{view_state.error}</div>}
     </div>
   );
 }

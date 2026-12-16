@@ -1,4 +1,12 @@
-import { app, BrowserWindow, clipboard, safeStorage, shell } from 'electron';
+import {
+  app,
+  BrowserWindow,
+  clipboard,
+  safeStorage,
+  session,
+  shell,
+  WebContentsView,
+} from 'electron';
 import path from 'node:path';
 import started from 'electron-squirrel-startup';
 import { ipc } from './shared/constants.js';
@@ -11,8 +19,7 @@ import { create_weather_svc } from './main/services/weather_svc.js';
 import { create_launcher_svc } from './main/services/launcher_svc.js';
 import { create_clipboard_svc } from './main/services/clipboard_svc.js';
 import { create_tasks_svc } from './main/services/tasks_svc.js';
-import { create_ai_key_svc } from './main/services/ai_key_svc.js';
-import { create_ai_svc } from './main/services/ai_svc.js';
+import { create_gemini_view_svc } from './main/services/gemini_view_svc.js';
 import { create_platform_media } from './main/platform/index.js';
 
 if (started) {
@@ -26,10 +33,10 @@ if (!got_lock) {
 
 let media_svc = null;
 let clipboard_svc = null;
-let ai_svc = null;
+let gemini_view_svc = null;
 
 function init_window() {
-  return create_island_window({
+  const win = create_island_window({
     preload_path: path.join(__dirname, 'preload.cjs'),
     dev_url: MAIN_WINDOW_VITE_DEV_SERVER_URL,
     html_path: path.join(
@@ -37,6 +44,16 @@ function init_window() {
       `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`,
     ),
   });
+
+  win.on('blur', () => {
+    if (gemini_view_svc?.is_auth_open()) return;
+    gemini_view_svc?.hide();
+    if (!win.isDestroyed()) {
+      win.webContents.send(ipc.window_blurred);
+    }
+  });
+
+  return win;
 }
 
 app.on('second-instance', () => {
@@ -56,29 +73,22 @@ app.whenReady().then(() => {
     open_external_fn: (uri) => shell.openExternal(uri),
   });
   const tasks_svc = create_tasks_svc(data_dir);
-  const ai_key_svc = create_ai_key_svc({
-    file_path: path.join(data_dir, 'ai_keys.json'),
-    safe_storage: safeStorage,
-  });
 
-  ai_svc = create_ai_svc({
-    get_api_key: async (provider_id) => {
-      const key = await ai_key_svc.get_key(provider_id);
-      if (key) return key;
-      if (typeof secret_svc.get_key === 'function') {
-        try {
-          return (await secret_svc.get_key(provider_id)) || '';
-        } catch {
-          return '';
-        }
-      }
-      return '';
-    },
-    get_config: () => store_svc.get_settings(),
-    on_stream_event: (evt) => {
+  gemini_view_svc = create_gemini_view_svc({
+    WebContentsView,
+    session,
+    shell,
+    get_window: get_island_window,
+    on_state: (state) => {
       const win = get_island_window();
       if (win && !win.isDestroyed()) {
-        win.webContents.send(ipc.ai_stream, evt);
+        win.webContents.send(ipc.gemini_state, state);
+      }
+    },
+    on_escape: () => {
+      const win = get_island_window();
+      if (win && !win.isDestroyed()) {
+        win.webContents.send(ipc.window_blurred);
       }
     },
   });
@@ -108,8 +118,7 @@ app.whenReady().then(() => {
     launcher_svc,
     clipboard_svc,
     tasks_svc,
-    ai_svc,
-    ai_key_svc,
+    gemini_view_svc,
   });
   init_window();
   clipboard_svc.start();
@@ -123,7 +132,7 @@ app.whenReady().then(() => {
 });
 
 app.on('before-quit', () => {
-  ai_svc?.cancel();
+  gemini_view_svc?.dispose();
   clipboard_svc?.stop();
   media_svc?.dispose();
   destroy_tray();

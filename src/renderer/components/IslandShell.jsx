@@ -201,6 +201,8 @@ export default function IslandShell({
   battery = null,
   pill_event = null,
   ai_busy = false,
+  web_view_active = false,
+  on_dragging_change = null,
   render_tab,
 }) {
   const expanded = use_app_store((s) => s.expanded);
@@ -223,10 +225,15 @@ export default function IslandShell({
   const idle_timer = useRef(null);
   const hovered_ref = useRef(false);
   const ai_busy_ref = useRef(ai_busy);
+  const web_view_ref = useRef(web_view_active);
 
   useEffect(() => {
     ai_busy_ref.current = ai_busy;
   }, [ai_busy]);
+
+  useEffect(() => {
+    web_view_ref.current = web_view_active;
+  }, [web_view_active]);
 
   const activity = resolve_pill_activity({
     alert_active: Boolean(alert_node),
@@ -267,6 +274,10 @@ export default function IslandShell({
   });
 
   useEffect(() => {
+    on_dragging_change?.(dragging);
+  }, [dragging, on_dragging_change]);
+
+  useEffect(() => {
     clearTimeout(idle_timer.current);
     if (!hide_inactive || expanded || peeked || activity.wake) {
       set_hidden(false);
@@ -283,10 +294,17 @@ export default function IslandShell({
   }, [hide_inactive, expanded, peeked, activity.wake, set_hidden]);
 
   useEffect(() => {
-    if (!expanded) return;
+    if (!expanded) return undefined;
+    const unsub_win_blur = window.ripple?.on_window_blur?.(handle_collapse);
+    if (web_view_active) {
+      return () => unsub_win_blur?.();
+    }
     window.addEventListener('blur', handle_collapse);
-    return () => window.removeEventListener('blur', handle_collapse);
-  }, [expanded, handle_collapse]);
+    return () => {
+      window.removeEventListener('blur', handle_collapse);
+      unsub_win_blur?.();
+    };
+  }, [expanded, web_view_active, handle_collapse]);
 
   useEffect(() => {
     return () => {
@@ -313,7 +331,8 @@ export default function IslandShell({
         if (
           hovered_ref.current ||
           is_form_control_focused() ||
-          ai_busy_ref.current
+          ai_busy_ref.current ||
+          web_view_ref.current
         ) {
           return;
         }
@@ -327,12 +346,26 @@ export default function IslandShell({
 
   const on_mouse_leave = () => {
     hovered_ref.current = false;
-    if (dragging || is_form_control_focused() || ai_busy_ref.current) return;
+    if (
+      dragging ||
+      is_form_control_focused() ||
+      ai_busy_ref.current ||
+      web_view_ref.current
+    ) {
+      return;
+    }
     schedule_leave_collapse(expanded ? 220 : 120);
   };
 
   const on_blur_capture = () => {
-    if (!expanded || hovered_ref.current || ai_busy_ref.current) return;
+    if (
+      !expanded ||
+      hovered_ref.current ||
+      ai_busy_ref.current ||
+      web_view_ref.current
+    ) {
+      return;
+    }
     schedule_leave_collapse(180);
   };
 

@@ -1,0 +1,127 @@
+.ai_wrap {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+
+.ai_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-shrink: 0;
+  cursor: grab;
+}
+
+.ai_head_left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ai_title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--island-text);
+  letter-spacing: 0.01em;
+}
+
+.ai_status_dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #4ade80;
+  flex-shrink: 0;
+}
+
+.ai_status_dot.is_loading {
+  background: #60a5fa;
+  animation: ai_pulse 1.1s ease-in-out infinite;
+}
+
+.ai_status_dot.is_err {
+  background: #f87171;
+}
+
+@keyframes ai_pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.ai_head_actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.ai_pill_btn {
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid var(--island-border);
+  border-radius: 999px;
+  background: var(--island-surface);
+  color: var(--island-text);
+  font-size: 10px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    opacity 150ms ease;
+}
+
+.ai_pill_btn:hover:not(:disabled) {
+  background: var(--island-surface-hover);
+}
+
+.ai_pill_btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ai_web_host {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--island-border);
+  background: #131314;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.ai_web_placeholder {
+  font-size: 11px;
+  color: var(--island-muted);
+  text-align: center;
+  padding: 0 12px;
+}
+
+.ai_err {
+  font-size: 10.5px;
+  color: #f87171;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+
+[data-theme='win95'] .ai_pill_btn,
+[data-theme='win95'] .ai_web_host {
+  border-radius: 0;
+}

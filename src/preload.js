@@ -7,6 +7,12 @@ contextBridge.exposeInMainWorld(
     set_ignore_mouse: (ignore) =>
       ipcRenderer.send(ipc.set_ignore_mouse, Boolean(ignore)),
     toggle_window: () => ipcRenderer.invoke(ipc.toggle_window),
+    on_window_blur: (cb) => {
+      if (typeof cb !== 'function') return () => {};
+      const listener = () => cb();
+      ipcRenderer.on(ipc.window_blurred, listener);
+      return () => ipcRenderer.removeListener(ipc.window_blurred, listener);
+    },
     get_platform: () => ipcRenderer.invoke(ipc.get_platform),
     get_settings: () => ipcRenderer.invoke(ipc.get_settings),
     update_settings: (patch) => ipcRenderer.invoke(ipc.update_settings, patch),
@@ -41,19 +47,14 @@ contextBridge.exposeInMainWorld(
     toggle_task: (id) => ipcRenderer.invoke(ipc.toggle_task, id),
     remove_task: (id) => ipcRenderer.invoke(ipc.remove_task, id),
     clear_done_tasks: () => ipcRenderer.invoke(ipc.clear_done_tasks),
-    send_ai_message: (payload) =>
-      ipcRenderer.invoke(ipc.send_ai_message, payload ?? {}),
-    cancel_ai_stream: () => ipcRenderer.invoke(ipc.cancel_ai_stream),
-    get_ai_key_status: () => ipcRenderer.invoke(ipc.get_ai_key_status),
-    set_ai_key: (provider_id, key) =>
-      ipcRenderer.invoke(ipc.set_ai_key, { provider_id, key }),
-    delete_ai_key: (provider_id) =>
-      ipcRenderer.invoke(ipc.delete_ai_key, provider_id),
-    on_ai_stream: (cb) => {
+    sync_gemini_view: (payload) =>
+      ipcRenderer.invoke(ipc.gemini_sync, payload ?? {}),
+    gemini_action: (action) => ipcRenderer.invoke(ipc.gemini_action, action),
+    on_gemini_state: (cb) => {
       if (typeof cb !== 'function') return () => {};
       const listener = (_event, payload) => cb(payload);
-      ipcRenderer.on(ipc.ai_stream, listener);
-      return () => ipcRenderer.removeListener(ipc.ai_stream, listener);
+      ipcRenderer.on(ipc.gemini_state, listener);
+      return () => ipcRenderer.removeListener(ipc.gemini_state, listener);
     },
   }),
 );

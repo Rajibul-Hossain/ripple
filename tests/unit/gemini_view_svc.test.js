@@ -1,21 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  build_clean_user_agent,
   create_gemini_view_svc,
   is_auth_url,
   normalize_view_bounds,
 } from '../../src/main/services/gemini_view_svc.js';
 
 describe('gemini_view_svc helpers', () => {
-  it('strips Electron and ripple tokens from the User-Agent string', () => {
-    const raw =
-      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) ripple/0.1.0 Chrome/136.0.0.0 Electron/44.0.0 Safari/537.36';
-    const clean = build_clean_user_agent(raw);
-    expect(clean).not.toContain('Electron/');
-    expect(clean).not.toContain('ripple/');
-    expect(clean).toContain('Chrome/136.0.0.0');
-  });
-
   it('allows Google auth hosts and blocks unrelated external links', () => {
     expect(is_auth_url('https://accounts.google.com/v3/signin')).toBe(true);
     expect(is_auth_url('https://gemini.google.com/app')).toBe(true);
@@ -42,9 +32,10 @@ describe('gemini_view_svc helpers', () => {
 });
 
 describe('create_gemini_view_svc', () => {
-  it('lazy-loads Gemini on first show, updates bounds, and detaches on hide', () => {
+  it('lazy-loads Gemini without overriding User-Agent, updates bounds, and detaches on hide', () => {
     const load_url = vi.fn();
     const set_bounds = vi.fn();
+    const set_ua = vi.fn();
     const add_child = vi.fn();
     const remove_child = vi.fn();
 
@@ -54,7 +45,7 @@ describe('create_gemini_view_svc', () => {
         this.setBackgroundColor = vi.fn();
         this.webContents = {
           isDestroyed: () => false,
-          setUserAgent: vi.fn(),
+          setUserAgent: set_ua,
           setZoomFactor: vi.fn(),
           setWindowOpenHandler: vi.fn(),
           on: vi.fn(),
@@ -66,8 +57,7 @@ describe('create_gemini_view_svc', () => {
 
     const fake_session = {
       fromPartition: () => ({
-        getUserAgent: () => 'Chrome/136.0.0.0 Electron/44.0.0',
-        setUserAgent: vi.fn(),
+        setUserAgent: set_ua,
         clearStorageData: vi.fn(),
       }),
     };
@@ -97,6 +87,7 @@ describe('create_gemini_view_svc', () => {
       width: 400,
       height: 220,
     });
+    expect(set_ua).not.toHaveBeenCalled();
 
     svc.sync({ visible: false });
     expect(remove_child).toHaveBeenCalledTimes(1);

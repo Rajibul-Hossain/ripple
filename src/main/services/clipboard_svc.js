@@ -20,11 +20,13 @@ export function create_clipboard_svc({
   let last_text = '';
   let timer = null;
   let seq = 0;
+  let op_seq = 0;
+  let polling = false;
 
-  function read_os_text() {
+  async function read_os_text() {
     if (typeof clipboard_api?.readText !== 'function') return '';
     try {
-      const raw = clipboard_api.readText();
+      const raw = await clipboard_api.readText();
       return typeof raw === 'string' ? raw.slice(0, max_text_len) : '';
     } catch {
       return '';
@@ -59,20 +61,31 @@ export function create_clipboard_svc({
     return { ...entry };
   }
 
-  function poll_once({ notify = true } = {}) {
-    const cur = read_os_text();
-    if (!cur.trim() || cur === last_text) return null;
+  async function poll_once({ notify = true } = {}) {
+    if (polling) return null;
+    polling = true;
+    const run_seq = op_seq;
 
-    last_text = cur;
-    const latest = upsert_entry(cur);
-    on_change?.({ items: get_history(), latest, notify });
-    return latest;
+    try {
+      const cur = await read_os_text();
+      if (run_seq !== op_seq) return null;
+      if (!cur.trim() || cur === last_text) return null;
+
+      last_text = cur;
+      const latest = upsert_entry(cur);
+      on_change?.({ items: get_history(), latest, notify });
+      return latest;
+    } finally {
+      polling = false;
+    }
   }
 
   function start() {
     if (timer) return;
     poll_once({ notify: false });
-    timer = setInterval(() => poll_once({ notify: true }), poll_ms);
+    timer = setInterval(() => {
+      poll_once({ notify: true });
+    }, poll_ms);
   }
 
   function stop() {
@@ -81,14 +94,15 @@ export function create_clipboard_svc({
     timer = null;
   }
 
-  function copy_item(raw_text) {
+  async function copy_item(raw_text) {
     if (typeof raw_text !== 'string') return get_history();
     const text = raw_text.slice(0, max_text_len);
     if (!text.trim()) return get_history();
 
+    op_seq += 1;
     last_text = text;
     try {
-      clipboard_api?.writeText?.(text);
+      await clipboard_api?.writeText?.(text);
     } catch {
       // Clipboard write unavailable
     }
@@ -100,15 +114,20 @@ export function create_clipboard_svc({
 
   function remove_item(id) {
     if (typeof id !== 'string') return get_history();
+    op_seq += 1;
     items = items.filter((entry) => entry.id !== id);
     on_change?.({ items: get_history(), latest: null, notify: false });
     return get_history();
   }
 
-  function clear() {
+  async function clear() {
+    op_seq += 1;
+    const run_seq = op_seq;
     items = [];
-    const cur = read_os_text();
-    if (cur) last_text = cur;
+    const cur = await read_os_text();
+    if (run_seq === op_seq && cur) {
+      last_text = cur;
+    }
     on_change?.({ items: [], latest: null, notify: false });
     return [];
   }

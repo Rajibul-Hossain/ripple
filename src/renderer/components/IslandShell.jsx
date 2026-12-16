@@ -222,6 +222,11 @@ export default function IslandShell({
   const leave_timer = useRef(null);
   const idle_timer = useRef(null);
   const hovered_ref = useRef(false);
+  const ai_busy_ref = useRef(ai_busy);
+
+  useEffect(() => {
+    ai_busy_ref.current = ai_busy;
+  }, [ai_busy]);
 
   const activity = resolve_pill_activity({
     alert_active: Boolean(alert_node),
@@ -305,7 +310,13 @@ export default function IslandShell({
     (delay) => {
       clearTimeout(leave_timer.current);
       leave_timer.current = setTimeout(() => {
-        if (hovered_ref.current || is_form_control_focused()) return;
+        if (
+          hovered_ref.current ||
+          is_form_control_focused() ||
+          ai_busy_ref.current
+        ) {
+          return;
+        }
         set_expanded(false);
         set_peeked(false);
         window.ripple?.set_ignore_mouse(true);
@@ -316,12 +327,12 @@ export default function IslandShell({
 
   const on_mouse_leave = () => {
     hovered_ref.current = false;
-    if (dragging || is_form_control_focused()) return;
+    if (dragging || is_form_control_focused() || ai_busy_ref.current) return;
     schedule_leave_collapse(expanded ? 220 : 120);
   };
 
   const on_blur_capture = () => {
-    if (!expanded || hovered_ref.current) return;
+    if (!expanded || hovered_ref.current || ai_busy_ref.current) return;
     schedule_leave_collapse(180);
   };
 

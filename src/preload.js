@@ -9,13 +9,24 @@ contextBridge.exposeInMainWorld(
     set_window_height: (height) =>
       ipcRenderer.invoke(ipc.set_window_height, height),
     toggle_window: () => ipcRenderer.invoke(ipc.toggle_window),
+    focus_window: () => ipcRenderer.invoke(ipc.focus_window),
     on_window_blur: (cb) => {
       if (typeof cb !== 'function') return () => {};
       const listener = () => cb();
       ipcRenderer.on(ipc.window_blurred, listener);
       return () => ipcRenderer.removeListener(ipc.window_blurred, listener);
     },
+    on_shortcut_toggle: (cb) => {
+      if (typeof cb !== 'function') return () => {};
+      const listener = () => cb();
+      ipcRenderer.on(ipc.shortcut_toggle, listener);
+      return () => ipcRenderer.removeListener(ipc.shortcut_toggle, listener);
+    },
     get_platform: () => ipcRenderer.invoke(ipc.get_platform),
+    get_app_version: () => ipcRenderer.invoke(ipc.get_app_version),
+    check_updates: () => ipcRenderer.invoke(ipc.check_updates),
+    get_displays: () => ipcRenderer.invoke(ipc.get_displays),
+    get_shortcut_status: () => ipcRenderer.invoke(ipc.get_shortcut_status),
     get_settings: () => ipcRenderer.invoke(ipc.get_settings),
     update_settings: (patch) => ipcRenderer.invoke(ipc.update_settings, patch),
     reset_settings: () => ipcRenderer.invoke(ipc.reset_settings),

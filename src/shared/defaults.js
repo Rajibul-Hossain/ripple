@@ -10,6 +10,13 @@ export const valid_border_styles = [
   'pulse',
 ];
 export const valid_border_speeds = ['slow', 'normal', 'fast'];
+export const valid_shortcuts = [
+  'off',
+  'CommandOrControl+Shift+Space',
+  'Alt+Space',
+  'Alt+R',
+  'CommandOrControl+Alt+R',
+];
 
 export const border_color_presets = Object.freeze([
   '#38bdf8',
@@ -24,6 +31,10 @@ export const default_settings = Object.freeze({
   time_format: '12h',
   default_tab: 1,
   auto_start: false,
+  global_shortcut: 'CommandOrControl+Shift+Space',
+  display_mode: 'primary',
+  hide_fullscreen: true,
+  track_peek: true,
   theme: 'default',
   island_border: false,
   border_style: 'off',

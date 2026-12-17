@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { Menu, Tray, app, nativeImage } from 'electron';
 import {
   get_island_window,
@@ -7,7 +8,7 @@ import {
 
 let tray = null;
 
-function create_tray_icon() {
+function create_fallback_icon() {
   const size = 16;
   const buf = Buffer.alloc(size * size * 4);
 
@@ -34,12 +35,23 @@ function create_tray_icon() {
   return nativeImage.createFromBitmap(buf, { width: size, height: size });
 }
 
+function load_tray_icon(icon_path) {
+  if (typeof icon_path === 'string' && icon_path && fs.existsSync(icon_path)) {
+    const img = nativeImage.createFromPath(icon_path);
+    if (!img.isEmpty()) {
+      return img.resize({ width: 16, height: 16, quality: 'best' });
+    }
+  }
+  return create_fallback_icon();
+}
+
 export function create_tray({
   is_dev = false,
+  icon_path = '',
   on_check_updates = null,
   on_quit = null,
 } = {}) {
-  tray = new Tray(create_tray_icon());
+  tray = new Tray(load_tray_icon(icon_path));
   tray.setToolTip(`Ripple v${app.getVersion()}`);
 
   const items = [

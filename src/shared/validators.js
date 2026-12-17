@@ -4,6 +4,7 @@ import {
   valid_ai_providers,
   valid_border_speeds,
   valid_border_styles,
+  valid_shortcuts,
   valid_themes,
   valid_time_formats,
   valid_weather_units,
@@ -12,6 +13,7 @@ import {
 const hex_re = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
 const named_color_re = /^[a-zA-Z]{3,24}$/;
 const rgb_hsl_re = /^(rgb|rgba|hsl|hsla)\(\s*[0-9.,%\s/+-]+\)$/;
+const display_id_re = /^\d{1,24}$/;
 
 const allowed_launcher_protocols = new Set([
   'https:',
@@ -59,6 +61,14 @@ export function is_allowed_launcher_uri(val) {
   }
 }
 
+export function is_valid_display_mode(val) {
+  if (typeof val !== 'string') return false;
+  const trimmed = val.trim();
+  return (
+    trimmed === 'primary' || trimmed === 'cursor' || display_id_re.test(trimmed)
+  );
+}
+
 export function sanitize_settings(patch, base = default_settings) {
   const next = { ...default_settings, ...base };
   if (!patch || typeof patch !== 'object') return next;
@@ -79,8 +89,18 @@ export function sanitize_settings(patch, base = default_settings) {
     next.theme = patch.theme;
   }
 
+  if (valid_shortcuts.includes(patch.global_shortcut)) {
+    next.global_shortcut = patch.global_shortcut;
+  }
+
+  if (is_valid_display_mode(patch.display_mode)) {
+    next.display_mode = patch.display_mode.trim();
+  }
+
   for (const key of [
     'auto_start',
+    'hide_fullscreen',
+    'track_peek',
     'hide_inactive',
     'low_battery_alerts',
     'standby_mode',

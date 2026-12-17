@@ -32,6 +32,7 @@ export default function App() {
   const [pill_toast, set_pill_toast] = useState(null);
   const [carousel_dragging, set_carousel_dragging] = useState(false);
   const toast_timer = useRef(null);
+  const last_track_ref = useRef(null);
 
   useEffect(() => {
     load_settings();
@@ -132,6 +133,46 @@ export default function App() {
     next_track,
     prev_track,
   } = use_media({ expanded, active_tab });
+
+  useEffect(() => {
+    const title = media?.title?.trim() || '';
+    const artist = media?.artist?.trim() || '';
+    const key = title ? `${title}::${artist}` : '';
+
+    if (last_track_ref.current === null) {
+      last_track_ref.current = key;
+      return;
+    }
+
+    if (key === last_track_ref.current) return;
+    last_track_ref.current = key;
+
+    if (!key || !media?.playing || expanded || !settings.track_peek) return;
+
+    const is_spotify = /spotify/i.test(media?.app || media_app || '');
+    trigger_toast(
+      {
+        kind: 'track_peek',
+        label: title,
+        detail: artist,
+        art: media?.thumbnail || '',
+        playing: Boolean(media?.playing),
+        is_spotify,
+        tab_id: 'media',
+      },
+      3000,
+    );
+  }, [
+    media?.title,
+    media?.artist,
+    media?.playing,
+    media?.thumbnail,
+    media?.app,
+    media_app,
+    expanded,
+    settings.track_peek,
+    trigger_toast,
+  ]);
 
   const {
     items: clip_items,

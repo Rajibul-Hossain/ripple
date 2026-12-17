@@ -4,6 +4,7 @@ import {
   BrowserWindow,
   clipboard,
   dialog,
+  globalShortcut,
   safeStorage,
   session,
   shell,
@@ -12,7 +13,12 @@ import {
 import path from 'node:path';
 import started from 'electron-squirrel-startup';
 import { ipc } from './shared/constants.js';
-import { create_island_window, get_island_window } from './main/window_mgr.js';
+import {
+  create_island_window,
+  get_island_hwnd,
+  get_island_window,
+  set_fullscreen_hidden,
+} from './main/window_mgr.js';
 import { create_tray, destroy_tray } from './main/tray_mgr.js';
 import { register_ipc_handlers } from './main/ipc_handlers.js';
 import { create_store_svc } from './main/services/store_svc.js';
@@ -24,6 +30,8 @@ import { create_tasks_svc } from './main/services/tasks_svc.js';
 import { create_gemini_view_svc } from './main/services/gemini_view_svc.js';
 import { create_startup_svc } from './main/services/startup_svc.js';
 import { create_updater_svc } from './main/services/updater_svc.js';
+import { create_shortcut_svc } from './main/services/shortcut_svc.js';
+import { create_fullscreen_svc } from './main/services/fullscreen_svc.js';
 import { create_platform_media } from './main/platform/index.js';
 
 if (started) {
@@ -40,8 +48,17 @@ let media_svc = null;
 let clipboard_svc = null;
 let gemini_view_svc = null;
 let updater_svc = null;
+let shortcut_svc = null;
+let fullscreen_svc = null;
 
-function init_window() {
+function resolve_tray_icon_path() {
+  if (app.isPackaged) {
+    return path.join(process.resourcesPath, 'icon.ico');
+  }
+  return path.join(app.getAppPath(), 'src', 'renderer', 'assets', 'icon.ico');
+}
+
+function init_window(initial_display_mode = 'primary') {
   const win = create_island_window({
     preload_path: path.join(__dirname, 'preload.cjs'),
     dev_url: MAIN_WINDOW_VITE_DEV_SERVER_URL,
@@ -49,6 +66,7 @@ function init_window() {
       __dirname,
       `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`,
     ),
+    initial_display_mode,
   });
 
   win.webContents.on('before-input-event', (event, input) => {
@@ -72,6 +90,9 @@ function init_window() {
     gemini_view_svc?.hide();
     if (!win.isDestroyed()) {
       win.webContents.send(ipc.window_blurred);
+    }
+    if (fullscreen_svc?.get_state().is_fullscreen) {
+      set_fullscreen_hidden(true);
     }
   });
 
@@ -103,6 +124,27 @@ app.whenReady().then(async () => {
     app_api: app,
     on_before_quit_for_update: () => {
       is_quitting = true;
+    },
+  });
+
+  shortcut_svc = create_shortcut_svc({
+    global_shortcut: globalShortcut,
+    on_trigger: () => {
+      const win = get_island_window();
+      if (!win || win.isDestroyed()) return;
+      win.webContents.send(ipc.shortcut_toggle);
+    },
+  });
+
+  fullscreen_svc = create_fullscreen_svc({
+    platform: process.platform,
+    is_packaged: app.isPackaged,
+    resources_path: process.resourcesPath,
+    cwd: app.getAppPath(),
+    pid: process.pid,
+    get_hwnd: get_island_hwnd,
+    on_change: (is_fs) => {
+      set_fullscreen_hidden(is_fs);
     },
   });
 
@@ -155,13 +197,20 @@ app.whenReady().then(async () => {
     tasks_svc,
     gemini_view_svc,
     startup_svc,
+    shortcut_svc,
+    fullscreen_svc,
+    updater_svc,
   });
 
-  init_window();
+  init_window(saved_settings.display_mode);
+  shortcut_svc.apply(saved_settings.global_shortcut);
+  fullscreen_svc.set_enabled(saved_settings.hide_fullscreen);
   clipboard_svc.start();
   updater_svc.start();
+
   create_tray({
     is_dev: Boolean(MAIN_WINDOW_VITE_DEV_SERVER_URL),
+    icon_path: resolve_tray_icon_path(),
     on_check_updates: () => updater_svc?.check_for_updates(),
     on_quit: () => {
       is_quitting = true;
@@ -171,13 +220,20 @@ app.whenReady().then(async () => {
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
-      init_window();
+      init_window(saved_settings.display_mode);
     }
   });
 });
 
+app.on('will-quit', () => {
+  shortcut_svc?.dispose();
+  globalShortcut.unregisterAll();
+});
+
 app.on('before-quit', () => {
   is_quitting = true;
+  shortcut_svc?.dispose();
+  fullscreen_svc?.dispose();
   updater_svc?.dispose();
   gemini_view_svc?.dispose();
   clipboard_svc?.stop();

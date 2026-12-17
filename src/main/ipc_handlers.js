@@ -1,6 +1,12 @@
-import { BrowserWindow, ipcMain } from 'electron';
+import { app, BrowserWindow, ipcMain } from 'electron';
 import { ipc } from '../shared/constants.js';
-import { set_island_height, toggle_island_window } from './window_mgr.js';
+import {
+  focus_island_window,
+  get_connected_displays,
+  set_display_mode,
+  set_island_height,
+  toggle_island_window,
+} from './window_mgr.js';
 
 const media_actions = new Set(['play_pause', 'next', 'prev']);
 const gemini_actions = new Set([
@@ -20,6 +26,9 @@ export function register_ipc_handlers({
   tasks_svc,
   gemini_view_svc,
   startup_svc,
+  shortcut_svc,
+  fullscreen_svc,
+  updater_svc,
 }) {
   ipcMain.on(ipc.set_ignore_mouse, (event, ignore) => {
     if (typeof ignore !== 'boolean') return;
@@ -33,7 +42,22 @@ export function register_ipc_handlers({
   });
 
   ipcMain.handle(ipc.toggle_window, () => toggle_island_window());
+  ipcMain.handle(ipc.focus_window, () => focus_island_window());
   ipcMain.handle(ipc.get_platform, () => process.platform);
+  ipcMain.handle(ipc.get_app_version, () => app.getVersion());
+  ipcMain.handle(ipc.check_updates, () => {
+    return Boolean(updater_svc?.check_for_updates());
+  });
+  ipcMain.handle(ipc.get_displays, () => get_connected_displays());
+  ipcMain.handle(ipc.get_shortcut_status, () => {
+    return (
+      shortcut_svc?.get_status() ?? {
+        accelerator: 'off',
+        registered: false,
+        error: '',
+      }
+    );
+  });
 
   ipcMain.handle(ipc.get_settings, () => store_svc.get_settings());
 
@@ -42,12 +66,24 @@ export function register_ipc_handlers({
     if (patch && typeof patch.auto_start === 'boolean') {
       startup_svc?.apply(saved.auto_start);
     }
+    if (patch && typeof patch.global_shortcut === 'string') {
+      shortcut_svc?.apply(saved.global_shortcut);
+    }
+    if (patch && typeof patch.display_mode === 'string') {
+      set_display_mode(saved.display_mode);
+    }
+    if (patch && typeof patch.hide_fullscreen === 'boolean') {
+      fullscreen_svc?.set_enabled(saved.hide_fullscreen);
+    }
     return saved;
   });
 
   ipcMain.handle(ipc.reset_settings, async () => {
     const saved = await store_svc.reset_settings();
     startup_svc?.apply(saved.auto_start);
+    shortcut_svc?.apply(saved.global_shortcut);
+    set_display_mode(saved.display_mode);
+    fullscreen_svc?.set_enabled(saved.hide_fullscreen);
     return saved;
   });
 

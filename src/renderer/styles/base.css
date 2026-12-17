@@ -10,7 +10,34 @@
   --island-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
   --island-font:
     'Product Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: linear(
+    0,
+    0.075 5%,
+    0.245 10%,
+    0.443 15%,
+    0.63 20%,
+    0.813 26%,
+    0.952 33%,
+    1.026 40%,
+    1.054 50%,
+    1.036 62%,
+    1.013 74%,
+    1 86%,
+    1
+  );
+  --ease-spring-soft: linear(
+    0,
+    0.09 5%,
+    0.28 11%,
+    0.5 17%,
+    0.72 24%,
+    0.89 32%,
+    0.99 41%,
+    1.032 52%,
+    1.018 66%,
+    1.004 80%,
+    1
+  );
 }
 
 *,

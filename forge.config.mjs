@@ -10,7 +10,11 @@ const config = {
   packagerConfig: {
     asar: true,
     icon: './src/renderer/assets/icon',
-    extraResource: ['./scripts/win_media.ps1'],
+    extraResource: [
+      './scripts/win_media.ps1',
+      './scripts/win_fullscreen.ps1',
+      './src/renderer/assets/icon.ico',
+    ],
   },
   rebuildConfig: {},
   makers: [

@@ -25,11 +25,12 @@ const border_speed_options = [
   { value: 'fast', label: 'Fast' },
 ];
 
-const provider_options = [
-  { value: 'groq', label: 'Groq', default_model: 'llama-3.3-70b-versatile' },
-  { value: 'openai', label: 'OpenAI', default_model: 'gpt-4o-mini' },
-  { value: 'gemini', label: 'Gemini', default_model: 'gemini-2.5-flash' },
-  { value: 'ollama', label: 'Ollama', default_model: 'llama3.2' },
+const shortcut_options = [
+  { value: 'off', label: 'Off' },
+  { value: 'CommandOrControl+Shift+Space', label: 'Ctrl + Shift + Space' },
+  { value: 'Alt+Space', label: 'Alt + Space' },
+  { value: 'Alt+R', label: 'Alt + R' },
+  { value: 'CommandOrControl+Alt+R', label: 'Ctrl + Alt + R' },
 ];
 
 function Toggle({ label, checked, on_change }) {
@@ -47,19 +48,18 @@ function Toggle({ label, checked, on_change }) {
 
 export default function SettingsTab() {
   const settings = use_settings_store((s) => s.settings);
-  const api_key_hint = use_settings_store((s) => s.api_key_hint);
   const error = use_settings_store((s) => s.error);
   const update_setting = use_settings_store((s) => s.update_setting);
   const reset_settings = use_settings_store((s) => s.reset_settings);
-  const save_api_key = use_settings_store((s) => s.save_api_key);
 
   const [island_color, set_island_color] = useState(settings.island_color);
   const [text_color, set_text_color] = useState(settings.text_color);
   const [border_color, set_border_color] = useState(settings.border_color);
   const [bg_url, set_bg_url] = useState(settings.bg_image_url);
   const [location, set_location] = useState(settings.weather_location);
-  const [ai_model, set_ai_model] = useState(settings.ai_model);
-  const [api_key, set_api_key] = useState('');
+  const [displays, set_displays] = useState([]);
+  const [app_version, set_app_version] = useState('');
+  const [shortcut_err, set_shortcut_err] = useState('');
   const [notice, set_notice] = useState('');
 
   useEffect(() => {
@@ -68,15 +68,37 @@ export default function SettingsTab() {
     set_border_color(settings.border_color);
     set_bg_url(settings.bg_image_url);
     set_location(settings.weather_location);
-    set_ai_model(settings.ai_model);
   }, [
     settings.island_color,
     settings.text_color,
     settings.border_color,
     settings.bg_image_url,
     settings.weather_location,
-    settings.ai_model,
   ]);
+
+  useEffect(() => {
+    let active = true;
+    window.ripple?.get_app_version?.().then((ver) => {
+      if (active && typeof ver === 'string') set_app_version(ver);
+    });
+    window.ripple?.get_displays?.().then((list) => {
+      if (active && Array.isArray(list)) set_displays(list);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    window.ripple?.get_shortcut_status?.().then((st) => {
+      if (!active || !st) return;
+      set_shortcut_err(st.error || '');
+    });
+    return () => {
+      active = false;
+    };
+  }, [settings.global_shortcut]);
 
   const on_color_change = (field, raw, set_local) => {
     set_local(raw);
@@ -104,33 +126,22 @@ export default function SettingsTab() {
     }
   };
 
-  const commit_model = () => {
-    const trimmed = ai_model.trim();
-    if (trimmed && trimmed !== settings.ai_model) {
-      update_setting({ ai_model: trimmed });
-    }
-  };
-
-  const on_provider_change = (provider) => {
-    const preset = provider_options.find((p) => p.value === provider);
-    update_setting({
-      ai_provider: provider,
-      ai_model: preset ? preset.default_model : settings.ai_model,
-    });
-    set_api_key('');
+  const on_shortcut_change = async (val) => {
     set_notice('');
+    await update_setting({ global_shortcut: val });
+    const st = await window.ripple?.get_shortcut_status?.();
+    set_shortcut_err(st?.error || '');
   };
 
-  const on_save_key = async () => {
-    const res = await save_api_key(api_key);
-    if (res.ok) {
-      set_api_key('');
-      set_notice(res.hint ? 'API key encrypted and saved' : 'API key cleared');
-    }
+  const on_check_updates = async () => {
+    set_notice('Checking for updates...');
+    await window.ripple?.check_updates?.();
   };
 
   const on_reset = async () => {
     await reset_settings();
+    const st = await window.ripple?.get_shortcut_status?.();
+    set_shortcut_err(st?.error || '');
     set_notice('Settings reset to defaults');
   };
 
@@ -144,6 +155,7 @@ export default function SettingsTab() {
     settings.border_style === 'rainbow' ||
     settings.border_style === 'pulse';
   const show_border_color = border_on && settings.border_style !== 'rainbow';
+  const status_err = error || shortcut_err;
 
   return (
     <div className="settings_wrap">
@@ -183,6 +195,40 @@ export default function SettingsTab() {
             {tabs.map((tab, idx) => (
               <option key={tab.id} value={idx}>
                 {idx + 1}. {tab.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="settings_row">
+          <span className="settings_label">Global Shortcut</span>
+          <select
+            aria-label="Global Shortcut"
+            className="settings_select"
+            value={settings.global_shortcut}
+            onChange={(e) => on_shortcut_change(e.target.value)}
+          >
+            {shortcut_options.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="settings_row">
+          <span className="settings_label">Display</span>
+          <select
+            aria-label="Display"
+            className="settings_select"
+            value={settings.display_mode}
+            onChange={(e) => update_setting({ display_mode: e.target.value })}
+          >
+            <option value="primary">Primary Monitor</option>
+            <option value="cursor">Follow Cursor</option>
+            {displays.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.label}
               </option>
             ))}
           </select>
@@ -341,6 +387,24 @@ export default function SettingsTab() {
         <h3 className="settings_group_title">Features</h3>
 
         <div className="settings_row">
+          <span className="settings_label">Hide in Fullscreen</span>
+          <Toggle
+            label="Hide in Fullscreen"
+            checked={settings.hide_fullscreen}
+            on_change={(val) => update_setting({ hide_fullscreen: val })}
+          />
+        </div>
+
+        <div className="settings_row">
+          <span className="settings_label">Track-Change Peek</span>
+          <Toggle
+            label="Track-Change Peek"
+            checked={settings.track_peek}
+            on_change={(val) => update_setting({ track_peek: val })}
+          />
+        </div>
+
+        <div className="settings_row">
           <span className="settings_label">Low Battery Alerts</span>
           <Toggle
             label="Low Battery Alerts"
@@ -406,65 +470,25 @@ export default function SettingsTab() {
       </div>
 
       <div className="settings_group">
-        <h3 className="settings_group_title">Integrations</h3>
+        <h3 className="settings_group_title">About &amp; Updates</h3>
 
         <div className="settings_row">
-          <span className="settings_label">AI Provider</span>
-          <select
-            aria-label="AI Provider"
-            className="settings_select"
-            value={settings.ai_provider}
-            onChange={(e) => on_provider_change(e.target.value)}
+          <span className="settings_label">
+            Ripple {app_version ? `v${app_version}` : ''}
+          </span>
+          <button
+            type="button"
+            className="settings_btn_ghost"
+            onClick={on_check_updates}
           >
-            {provider_options.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="settings_row">
-          <span className="settings_label">AI Model</span>
-          <input
-            aria-label="AI Model"
-            className="settings_input"
-            value={ai_model}
-            placeholder="llama-3.3-70b-versatile"
-            onChange={(e) => set_ai_model(e.target.value)}
-            onBlur={commit_model}
-            onKeyDown={on_enter_blur}
-          />
-        </div>
-
-        <div className="settings_row">
-          <span className="settings_label">API Key</span>
-          <div className="settings_key_row">
-            <input
-              type="password"
-              aria-label="API Key"
-              className="settings_input"
-              value={api_key}
-              placeholder={api_key_hint || 'Paste API key'}
-              onChange={(e) => set_api_key(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') on_save_key();
-              }}
-            />
-            <button
-              type="button"
-              className="settings_btn"
-              onClick={on_save_key}
-            >
-              {api_key ? 'Save' : 'Clear'}
-            </button>
-          </div>
+            Check for Updates
+          </button>
         </div>
       </div>
 
       <div className="settings_footer">
-        <span className={`settings_status${error ? ' is_err' : ''}`}>
-          {error || notice || 'Changes save automatically'}
+        <span className={`settings_status${status_err ? ' is_err' : ''}`}>
+          {status_err || notice || 'Changes save automatically'}
         </span>
         <button type="button" className="settings_btn_ghost" onClick={on_reset}>
           Reset

@@ -20,6 +20,63 @@ function PillSpotifyGlyph({ size = 12 }) {
   );
 }
 
+function MediaPillRow({ art, is_spotify, title, show_title, playing }) {
+  return (
+    <div className="pill_activity">
+      <div className="pill_media_thumb">
+        {art ? (
+          <img className="pill_media_art" src={art} alt="" draggable={false} />
+        ) : (
+          <span
+            className={`pill_media_fallback${is_spotify ? ' is_spotify' : ''}`}
+            aria-hidden="true"
+          >
+            {is_spotify ? (
+              <PillSpotifyGlyph size={14} />
+            ) : (
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M9 18V6.5l10-2V16"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle
+                  cx="6.5"
+                  cy="18"
+                  r="2.5"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                />
+                <circle
+                  cx="16.5"
+                  cy="16"
+                  r="2.5"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                />
+              </svg>
+            )}
+          </span>
+        )}
+
+        {is_spotify && art && (
+          <span className="pill_spotify_badge" aria-hidden="true">
+            <PillSpotifyGlyph size={9} />
+          </span>
+        )}
+      </div>
+
+      {show_title && <span className="pill_media_title">{title}</span>}
+
+      <div className={is_spotify ? 'pill_eq_spotify' : ''}>
+        <Equalizer playing={playing} size="sm" />
+      </div>
+    </div>
+  );
+}
+
 function PowerPill({ payload }) {
   const is_full = payload.kind === 'full_charge';
   const level = Number.isFinite(payload.level)
@@ -109,6 +166,21 @@ function CollapsedPill({
       return <PowerPill payload={activity.payload} />;
     }
 
+    if (activity.payload.kind === 'track_peek') {
+      const display_title = activity.payload.detail
+        ? `${activity.payload.label} · ${activity.payload.detail}`
+        : activity.payload.label;
+      return (
+        <MediaPillRow
+          art={activity.payload.art}
+          is_spotify={Boolean(activity.payload.is_spotify)}
+          title={display_title}
+          show_title
+          playing={Boolean(activity.payload.playing)}
+        />
+      );
+    }
+
     return (
       <div className="pill_activity">
         <div className="pill_status_left">
@@ -135,67 +207,14 @@ function CollapsedPill({
   }
 
   if (activity.mode === 'media') {
-    const is_spotify = Boolean(activity.payload.is_spotify);
     return (
-      <div className="pill_activity">
-        <div className="pill_media_thumb">
-          {activity.payload.art ? (
-            <img
-              className="pill_media_art"
-              src={activity.payload.art}
-              alt=""
-              draggable={false}
-            />
-          ) : (
-            <span
-              className={`pill_media_fallback${is_spotify ? ' is_spotify' : ''}`}
-              aria-hidden="true"
-            >
-              {is_spotify ? (
-                <PillSpotifyGlyph size={14} />
-              ) : (
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
-                  <path
-                    d="M9 18V6.5l10-2V16"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <circle
-                    cx="6.5"
-                    cy="18"
-                    r="2.5"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                  />
-                  <circle
-                    cx="16.5"
-                    cy="16"
-                    r="2.5"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                  />
-                </svg>
-              )}
-            </span>
-          )}
-
-          {is_spotify && activity.payload.art && (
-            <span className="pill_spotify_badge" aria-hidden="true">
-              <PillSpotifyGlyph size={9} />
-            </span>
-          )}
-        </div>
-
-        {activity.payload.show_title && (
-          <span className="pill_media_title">{activity.payload.title}</span>
-        )}
-
-        <div className={is_spotify ? 'pill_eq_spotify' : ''}>
-          <Equalizer playing={activity.payload.playing} size="sm" />
-        </div>
-      </div>
+      <MediaPillRow
+        art={activity.payload.art}
+        is_spotify={Boolean(activity.payload.is_spotify)}
+        title={activity.payload.title}
+        show_title={Boolean(activity.payload.show_title)}
+        playing={Boolean(activity.payload.playing)}
+      />
     );
   }
 
@@ -262,6 +281,7 @@ export default function IslandShell({
   const hovered_ref = useRef(false);
   const ai_busy_ref = useRef(ai_busy);
   const web_view_ref = useRef(web_view_active);
+  const expanded_ref = useRef(expanded);
 
   useEffect(() => {
     ai_busy_ref.current = ai_busy;
@@ -270,6 +290,10 @@ export default function IslandShell({
   useEffect(() => {
     web_view_ref.current = web_view_active;
   }, [web_view_active]);
+
+  useEffect(() => {
+    expanded_ref.current = expanded;
+  }, [expanded]);
 
   const activity = resolve_pill_activity({
     alert_active: Boolean(alert_node),
@@ -314,7 +338,7 @@ export default function IslandShell({
     resize_timer.current = setTimeout(() => {
       last_win_h.current = target_win_h;
       window.ripple?.set_window_height?.(target_win_h);
-    }, 340);
+    }, 460);
 
     return () => clearTimeout(resize_timer.current);
   }, [target_win_h]);
@@ -339,6 +363,21 @@ export default function IslandShell({
     set_peeked(false);
     window.ripple?.set_ignore_mouse(true);
   }, [set_expanded, set_peeked]);
+
+  useEffect(() => {
+    const unsub = window.ripple?.on_shortcut_toggle?.(() => {
+      clearTimeout(leave_timer.current);
+      if (expanded_ref.current) {
+        handle_collapse();
+        return;
+      }
+      window.ripple?.set_ignore_mouse(false);
+      window.ripple?.focus_window?.();
+      trigger_blur();
+      set_expanded(true);
+    });
+    return () => unsub?.();
+  }, [handle_collapse, trigger_blur, set_expanded]);
 
   const { drag_x, dragging, bind } = use_swipe({
     enabled: expanded,

@@ -17,9 +17,6 @@ const config = {
     new MakerSquirrel({
       name: 'ripple',
       authors: 'Rajibul Hossain',
-      setupIcon: './src/renderer/assets/icon.ico',
-      iconUrl:
-        'https://raw.githubusercontent.com/Rajibul-Hossain/ripple/main/src/renderer/assets/icon.ico',
     }),
     new MakerZIP({}, ['darwin']),
     new MakerRpm({}),

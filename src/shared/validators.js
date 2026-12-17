@@ -80,6 +80,7 @@ export function sanitize_settings(patch, base = default_settings) {
   }
 
   for (const key of [
+    'auto_start',
     'hide_inactive',
     'low_battery_alerts',
     'standby_mode',

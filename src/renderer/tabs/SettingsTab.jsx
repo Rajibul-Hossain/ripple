@@ -187,6 +187,15 @@ export default function SettingsTab() {
             ))}
           </select>
         </div>
+
+        <div className="settings_row">
+          <span className="settings_label">Launch at Startup</span>
+          <Toggle
+            label="Launch at Startup"
+            checked={settings.auto_start}
+            on_change={(val) => update_setting({ auto_start: val })}
+          />
+        </div>
       </div>
 
       <div className="settings_group">

@@ -34,14 +34,25 @@ function create_tray_icon() {
   return nativeImage.createFromBitmap(buf, { width: size, height: size });
 }
 
-export function create_tray(is_dev = false) {
+export function create_tray({
+  is_dev = false,
+  on_check_updates = null,
+  on_quit = null,
+} = {}) {
   tray = new Tray(create_tray_icon());
-  tray.setToolTip('Ripple');
+  tray.setToolTip(`Ripple v${app.getVersion()}`);
 
   const items = [
     { label: 'Show / Hide Ripple', click: () => toggle_island_window() },
     { label: 'Reset Position', click: () => reposition_island() },
   ];
+
+  if (typeof on_check_updates === 'function') {
+    items.push({
+      label: 'Check for Updates',
+      click: () => on_check_updates(),
+    });
+  }
 
   if (is_dev) {
     items.push({
@@ -60,7 +71,16 @@ export function create_tray(is_dev = false) {
 
   items.push(
     { type: 'separator' },
-    { label: 'Quit Ripple', click: () => app.quit() },
+    {
+      label: 'Quit Ripple',
+      click: () => {
+        if (typeof on_quit === 'function') {
+          on_quit();
+        } else {
+          app.quit();
+        }
+      },
+    },
   );
 
   tray.setContextMenu(Menu.buildFromTemplate(items));

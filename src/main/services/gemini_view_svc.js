@@ -130,7 +130,15 @@ export function create_gemini_view_svc({
       });
     });
 
-    wc.on?.('before-input-event', (_event, input) => {
+    wc.on?.('before-input-event', (event, input) => {
+      if (
+        input?.type === 'keyDown' &&
+        input?.alt &&
+        (input?.key === 'F4' || input?.code === 'F4')
+      ) {
+        event.preventDefault();
+        return;
+      }
       if (input?.type === 'keyDown' && input?.key === 'Escape') {
         hide();
         on_escape?.();

@@ -19,6 +19,7 @@ export function register_ipc_handlers({
   clipboard_svc,
   tasks_svc,
   gemini_view_svc,
+  startup_svc,
 }) {
   ipcMain.on(ipc.set_ignore_mouse, (event, ignore) => {
     if (typeof ignore !== 'boolean') return;
@@ -36,11 +37,19 @@ export function register_ipc_handlers({
 
   ipcMain.handle(ipc.get_settings, () => store_svc.get_settings());
 
-  ipcMain.handle(ipc.update_settings, (_event, patch) => {
-    return store_svc.update_settings(patch);
+  ipcMain.handle(ipc.update_settings, async (_event, patch) => {
+    const saved = await store_svc.update_settings(patch);
+    if (patch && typeof patch.auto_start === 'boolean') {
+      startup_svc?.apply(saved.auto_start);
+    }
+    return saved;
   });
 
-  ipcMain.handle(ipc.reset_settings, () => store_svc.reset_settings());
+  ipcMain.handle(ipc.reset_settings, async () => {
+    const saved = await store_svc.reset_settings();
+    startup_svc?.apply(saved.auto_start);
+    return saved;
+  });
 
   ipcMain.handle(ipc.set_api_key, async (_event, payload) => {
     if (!payload || typeof payload !== 'object') {

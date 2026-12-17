@@ -9,11 +9,18 @@ import { FuseV1Options, FuseVersion } from '@electron/fuses';
 const config = {
   packagerConfig: {
     asar: true,
+    icon: './src/renderer/assets/icon',
     extraResource: ['./scripts/win_media.ps1'],
   },
   rebuildConfig: {},
   makers: [
-    new MakerSquirrel({}),
+    new MakerSquirrel({
+      name: 'ripple',
+      authors: 'Rajibul Hossain',
+      setupIcon: './src/renderer/assets/icon.ico',
+      iconUrl:
+        'https://raw.githubusercontent.com/Rajibul-Hossain/ripple/main/src/renderer/assets/icon.ico',
+    }),
     new MakerZIP({}, ['darwin']),
     new MakerRpm({}),
     new MakerDeb({}),

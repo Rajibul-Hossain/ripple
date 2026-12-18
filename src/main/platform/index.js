@@ -18,11 +18,15 @@ export function create_noop_media() {
 
 export function create_platform_media({
   platform = process.platform,
+  helper_client = null,
   is_packaged = false,
   resources_path = process.resourcesPath,
   cwd = process.cwd(),
 } = {}) {
   if (platform === 'win32') {
+    if (helper_client) {
+      return create_win_media({ helper_client });
+    }
     const script_path = resolve_win_media_script({
       is_packaged,
       resources_path,

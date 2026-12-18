@@ -11,8 +11,7 @@ const config = {
     asar: true,
     icon: './src/renderer/assets/icon',
     extraResource: [
-      './scripts/win_media.ps1',
-      './scripts/win_fullscreen.ps1',
+      './build/win32/ripple_helper.exe',
       './src/renderer/assets/icon.ico',
     ],
   },

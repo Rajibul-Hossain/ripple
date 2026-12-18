@@ -22,6 +22,7 @@ export function resolve_fullscreen_script({
 
 export function create_fullscreen_svc({
   platform = process.platform,
+  helper_client = null,
   is_packaged = false,
   resources_path = '',
   cwd = process.cwd(),
@@ -41,6 +42,12 @@ export function create_fullscreen_svc({
     if (val === is_fullscreen) return;
     is_fullscreen = val;
     on_change?.(is_fullscreen);
+  }
+
+  if (helper_client) {
+    helper_client.on_fullscreen_change((val) => {
+      if (enabled) emit(val);
+    });
   }
 
   function stop_proc() {
@@ -107,6 +114,20 @@ export function create_fullscreen_svc({
   function set_enabled(next) {
     const flag = Boolean(next);
     enabled = flag;
+
+    if (helper_client) {
+      if (!flag || platform !== 'win32') {
+        helper_client.set_fullscreen_watch({ enabled: false });
+        emit(false);
+        return false;
+      }
+      return helper_client.set_fullscreen_watch({
+        enabled: true,
+        exclude_pid: pid,
+        ripple_hwnd: String(get_hwnd?.() || '0'),
+      });
+    }
+
     if (!flag) {
       stop_proc();
       emit(false);
@@ -121,7 +142,12 @@ export function create_fullscreen_svc({
 
   function dispose() {
     enabled = false;
-    stop_proc();
+    if (helper_client) {
+      helper_client.set_fullscreen_watch({ enabled: false });
+      helper_client.on_fullscreen_change(null);
+    } else {
+      stop_proc();
+    }
     is_fullscreen = false;
   }
 

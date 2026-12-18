@@ -5,7 +5,6 @@ import {
   clipboard,
   dialog,
   globalShortcut,
-  safeStorage,
   session,
   shell,
   WebContentsView,
@@ -26,7 +25,6 @@ import {
 } from './main/tray_mgr.js';
 import { register_ipc_handlers } from './main/ipc_handlers.js';
 import { create_store_svc } from './main/services/store_svc.js';
-import { create_secret_svc } from './main/services/secret_svc.js';
 import { create_weather_svc } from './main/services/weather_svc.js';
 import { create_launcher_svc } from './main/services/launcher_svc.js';
 import { create_clipboard_svc } from './main/services/clipboard_svc.js';
@@ -37,6 +35,10 @@ import { create_updater_svc } from './main/services/updater_svc.js';
 import { create_shortcut_svc } from './main/services/shortcut_svc.js';
 import { create_fullscreen_svc } from './main/services/fullscreen_svc.js';
 import { create_platform_media } from './main/platform/index.js';
+import {
+  create_win_helper_client,
+  resolve_win_helper_exe,
+} from './main/platform/win32/helper_client.js';
 
 if (started) {
   app.quit();
@@ -48,6 +50,7 @@ if (!got_lock) {
 }
 
 let is_quitting = false;
+let win_helper = null;
 let media_svc = null;
 let clipboard_svc = null;
 let gemini_view_svc = null;
@@ -62,7 +65,10 @@ function resolve_tray_icon_path() {
   return path.join(app.getAppPath(), 'src', 'renderer', 'assets', 'icon.ico');
 }
 
-function init_window(initial_display_mode = 'primary') {
+function init_window(
+  initial_display_mode = 'primary',
+  initial_notch_mode = false,
+) {
   const win = create_island_window({
     preload_path: path.join(__dirname, 'preload.cjs'),
     dev_url: MAIN_WINDOW_VITE_DEV_SERVER_URL,
@@ -71,6 +77,7 @@ function init_window(initial_display_mode = 'primary') {
       `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`,
     ),
     initial_display_mode,
+    initial_notch_mode,
   });
 
   win.webContents.on('before-input-event', (event, input) => {
@@ -113,7 +120,6 @@ app.on('second-instance', () => {
 app.whenReady().then(async () => {
   const data_dir = app.getPath('userData');
   const store_svc = create_store_svc(data_dir);
-  const secret_svc = create_secret_svc(data_dir, safeStorage);
   const weather_svc = create_weather_svc();
   const launcher_svc = create_launcher_svc({
     data_dir,
@@ -121,6 +127,15 @@ app.whenReady().then(async () => {
   });
   const tasks_svc = create_tasks_svc(data_dir);
   const startup_svc = create_startup_svc({ app_api: app });
+
+  if (process.platform === 'win32') {
+    const exe_path = resolve_win_helper_exe({
+      is_packaged: app.isPackaged,
+      resources_path: process.resourcesPath,
+      cwd: app.getAppPath(),
+    });
+    win_helper = create_win_helper_client({ exe_path });
+  }
 
   updater_svc = create_updater_svc({
     auto_updater: autoUpdater,
@@ -149,6 +164,7 @@ app.whenReady().then(async () => {
 
   fullscreen_svc = create_fullscreen_svc({
     platform: process.platform,
+    helper_client: win_helper,
     is_packaged: app.isPackaged,
     resources_path: process.resourcesPath,
     cwd: app.getAppPath(),
@@ -190,6 +206,7 @@ app.whenReady().then(async () => {
 
   media_svc = create_platform_media({
     platform: process.platform,
+    helper_client: win_helper,
     is_packaged: app.isPackaged,
     resources_path: process.resourcesPath,
     cwd: app.getAppPath(),
@@ -200,7 +217,6 @@ app.whenReady().then(async () => {
 
   register_ipc_handlers({
     store_svc,
-    secret_svc,
     weather_svc,
     media_svc,
     launcher_svc,
@@ -213,7 +229,7 @@ app.whenReady().then(async () => {
     updater_svc,
   });
 
-  init_window(saved_settings.display_mode);
+  init_window(saved_settings.display_mode, saved_settings.notch_mode);
   shortcut_svc.apply(saved_settings.global_shortcut);
   fullscreen_svc.set_enabled(saved_settings.hide_fullscreen);
   clipboard_svc.start();
@@ -232,7 +248,7 @@ app.whenReady().then(async () => {
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
-      init_window(saved_settings.display_mode);
+      init_window(saved_settings.display_mode, saved_settings.notch_mode);
     }
   });
 });
@@ -250,6 +266,7 @@ app.on('before-quit', () => {
   gemini_view_svc?.dispose();
   clipboard_svc?.stop();
   media_svc?.dispose();
+  win_helper?.dispose();
   destroy_tray();
 });
 

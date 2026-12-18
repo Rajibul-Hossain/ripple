@@ -12,8 +12,12 @@
   },
   "main": ".vite/build/main.cjs",
   "scripts": {
+    "build:helper": "node scripts/build_helper.mjs",
+    "prestart": "npm run build:helper",
     "start": "electron-forge start",
+    "prepackage": "npm run build:helper",
     "package": "electron-forge package",
+    "premake": "npm run build:helper",
     "make": "electron-forge make",
     "release": "electron-forge release",
     "lint": "oxlint && oxfmt --check",

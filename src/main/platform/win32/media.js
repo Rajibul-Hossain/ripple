@@ -69,7 +69,8 @@ export function parse_media_line(line) {
 }
 
 export function create_win_media({
-  script_path,
+  helper_client = null,
+  script_path = '',
   spawn_fn = spawn,
   fetch_fn = globalThis.fetch,
 } = {}) {
@@ -209,6 +210,13 @@ export function create_win_media({
 
   function run_command(cmd) {
     if (disposed) return Promise.resolve({ ...empty_media });
+
+    if (helper_client) {
+      return helper_client
+        .request_media(cmd)
+        .then((raw) => enrich_state(normalize_media_state(raw)))
+        .catch(() => ({ ...empty_media }));
+    }
 
     const task = queue.then(() => {
       return new Promise((resolve) => {

@@ -23,8 +23,6 @@ export const ipc = {
   get_settings: 'settings:get',
   update_settings: 'settings:update',
   reset_settings: 'settings:reset',
-  set_api_key: 'secrets:set-key',
-  get_api_key_hint: 'secrets:get-hint',
   get_weather: 'weather:get',
   get_media: 'media:get',
   control_media: 'media:control',

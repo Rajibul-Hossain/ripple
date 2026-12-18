@@ -25,7 +25,6 @@ function sync_shell_flags(settings, jump_to_default = false) {
 export const use_settings_store = create((set, get) => ({
   settings: { ...default_settings },
   loaded: false,
-  api_key_hint: '',
   saving: false,
   error: '',
 
@@ -40,14 +39,10 @@ export const use_settings_store = create((set, get) => ({
     try {
       const raw = await bridge.get_settings();
       const clean = sanitize_settings(raw, default_settings);
-      const hint = bridge.get_api_key_hint
-        ? await bridge.get_api_key_hint(clean.ai_provider)
-        : '';
 
       sync_shell_flags(clean, true);
       set({
         settings: clean,
-        api_key_hint: typeof hint === 'string' ? hint : '',
         loaded: true,
         error: '',
       });
@@ -75,12 +70,7 @@ export const use_settings_store = create((set, get) => ({
       const saved = sanitize_settings(saved_raw, optimistic);
       sync_shell_flags(saved, false);
 
-      let hint = get().api_key_hint;
-      if (saved.ai_provider !== prev.ai_provider && bridge.get_api_key_hint) {
-        hint = (await bridge.get_api_key_hint(saved.ai_provider)) || '';
-      }
-
-      set({ settings: saved, api_key_hint: hint, saving: false, error: '' });
+      set({ settings: saved, saving: false, error: '' });
       return saved;
     } catch (err) {
       sync_shell_flags(prev, false);
@@ -102,14 +92,10 @@ export const use_settings_store = create((set, get) => ({
         ? await bridge.reset_settings()
         : { ...default_settings };
       const clean = sanitize_settings(raw, default_settings);
-      const hint = bridge?.get_api_key_hint
-        ? await bridge.get_api_key_hint(clean.ai_provider)
-        : '';
 
       sync_shell_flags(clean, false);
       set({
         settings: clean,
-        api_key_hint: typeof hint === 'string' ? hint : '',
         saving: false,
         error: '',
       });
@@ -117,31 +103,6 @@ export const use_settings_store = create((set, get) => ({
     } catch (err) {
       set({ saving: false, error: err?.message || 'Failed to reset settings' });
       return get().settings;
-    }
-  },
-
-  save_api_key: async (raw_key, api) => {
-    const bridge = resolve_api(api);
-    const provider = get().settings.ai_provider;
-
-    if (!bridge?.set_api_key) {
-      return { ok: false, hint: '', error: 'IPC bridge unavailable' };
-    }
-
-    set({ saving: true, error: '' });
-    try {
-      const res = await bridge.set_api_key(provider, raw_key);
-      if (!res?.ok) {
-        const msg = res?.error || 'Failed to save API key';
-        set({ saving: false, error: msg });
-        return { ok: false, hint: get().api_key_hint, error: msg };
-      }
-      set({ api_key_hint: res.hint || '', saving: false, error: '' });
-      return res;
-    } catch (err) {
-      const msg = err?.message || 'Failed to save API key';
-      set({ saving: false, error: msg });
-      return { ok: false, hint: get().api_key_hint, error: msg };
     }
   },
 }));

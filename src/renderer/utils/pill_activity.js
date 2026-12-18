@@ -50,9 +50,10 @@ export function resolve_pill_activity({
   ) {
     const kind = typeof pill_event.kind === 'string' ? pill_event.kind : 'info';
     const is_full = kind === 'full_charge';
+    const is_track = kind === 'track_peek';
     return {
       mode: 'toast',
-      width: is_full ? 284 : 268,
+      width: is_track ? 296 : is_full ? 284 : 268,
       height: base_height,
       radius: base_radius,
       wake: true,
@@ -64,6 +65,9 @@ export function resolve_pill_activity({
           typeof pill_event.detail === 'string' ? pill_event.detail.trim() : '',
         kind,
         level: Number.isFinite(pill_event.level) ? pill_event.level : null,
+        art: typeof pill_event.art === 'string' ? pill_event.art : '',
+        is_spotify: Boolean(pill_event.is_spotify),
+        playing: Boolean(pill_event.playing),
       },
     };
   }

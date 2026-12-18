@@ -172,4 +172,32 @@ describe('resolve_pill_activity', () => {
     expect(ai_res.mode).toBe('ai_busy');
     expect(ai_res.target_tab).toBe(4);
   });
+  it('preserves art, spotify flag, and playing state on track_peek toasts', () => {
+    const peek = resolve_pill_activity({
+      pill_event: {
+        kind: 'track_peek',
+        label: 'Photograph',
+        detail: 'Ed Sheeran',
+        art: 'data:image/png;base64,abc',
+        is_spotify: true,
+        playing: true,
+        tab_id: 'media',
+      },
+    });
+
+    expect(peek).toMatchObject({
+      mode: 'toast',
+      width: 296,
+      wake: true,
+      target_tab: 0,
+      payload: {
+        kind: 'track_peek',
+        label: 'Photograph',
+        detail: 'Ed Sheeran',
+        art: 'data:image/png;base64,abc',
+        is_spotify: true,
+        playing: true,
+      },
+    });
+  });
 });

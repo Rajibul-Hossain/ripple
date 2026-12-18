@@ -16,19 +16,31 @@ export function build_login_item_settings({
 
   if (platform === 'win32') {
     const app_dir = path.dirname(exec_path);
-    const update_exe = path.resolve(app_dir, '..', 'Update.exe');
     const exe_name = path.basename(exec_path);
+    const root_stub = path.resolve(app_dir, '..', exe_name);
+    const update_exe = path.resolve(app_dir, '..', 'Update.exe');
+
+    if (exists_sync(root_stub)) {
+      return {
+        openAtLogin: open_at_login,
+        enabled: open_at_login,
+        path: root_stub,
+        args: [],
+      };
+    }
 
     if (exists_sync(update_exe)) {
       return {
         openAtLogin: open_at_login,
+        enabled: open_at_login,
         path: update_exe,
-        args: ['--processStart', `"${exe_name}"`],
+        args: ['--processStart', exe_name],
       };
     }
 
     return {
       openAtLogin: open_at_login,
+      enabled: open_at_login,
       path: exec_path,
       args: [],
     };

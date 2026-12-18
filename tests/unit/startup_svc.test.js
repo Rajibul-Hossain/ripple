@@ -15,18 +15,35 @@ describe('startup_svc', () => {
     expect(opts).toBeNull();
   });
 
-  it('targets Squirrel Update.exe when present on Windows', () => {
+  it('prefers the Squirrel root execution stub when present on Windows', () => {
     const opts = build_login_item_settings({
       enabled: true,
       platform: 'win32',
       is_packaged: true,
-      exec_path: 'C:\\Users\\HP\\AppData\\Local\\ripple\\app-1.1.0\\ripple.exe',
-      exists_sync: () => true,
+      exec_path: 'C:\\Users\\HP\\AppData\\Local\\ripple\\app-1.2.1\\ripple.exe',
+      exists_sync: (p) => /ripple[\\/]ripple\.exe$/i.test(p),
     });
     expect(opts).toEqual({
       openAtLogin: true,
+      enabled: true,
+      path: expect.stringMatching(/ripple[\\/]ripple\.exe$/i),
+      args: [],
+    });
+  });
+
+  it('falls back to Squirrel Update.exe when root stub is absent', () => {
+    const opts = build_login_item_settings({
+      enabled: true,
+      platform: 'win32',
+      is_packaged: true,
+      exec_path: 'C:\\Users\\HP\\AppData\\Local\\ripple\\app-1.2.1\\ripple.exe',
+      exists_sync: (p) => /Update\.exe$/i.test(p),
+    });
+    expect(opts).toEqual({
+      openAtLogin: true,
+      enabled: true,
       path: expect.stringMatching(/Update\.exe$/),
-      args: ['--processStart', '"ripple.exe"'],
+      args: ['--processStart', 'ripple.exe'],
     });
   });
 
@@ -35,7 +52,7 @@ describe('startup_svc', () => {
     const svc = create_startup_svc({
       app_api: { isPackaged: true, setLoginItemSettings: set_login },
       platform: 'win32',
-      exec_path: 'C:\\Apps\\ripple\\app-1.1.0\\ripple.exe',
+      exec_path: 'C:\\Apps\\ripple\\app-1.2.1\\ripple.exe',
       exists_sync: () => false,
     });
 
@@ -43,7 +60,8 @@ describe('startup_svc', () => {
     expect(res.applied).toBe(true);
     expect(set_login).toHaveBeenCalledWith({
       openAtLogin: true,
-      path: 'C:\\Apps\\ripple\\app-1.1.0\\ripple.exe',
+      enabled: true,
+      path: 'C:\\Apps\\ripple\\app-1.2.1\\ripple.exe',
       args: [],
     });
   });

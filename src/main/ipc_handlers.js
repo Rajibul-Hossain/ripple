@@ -5,6 +5,7 @@ import {
   get_connected_displays,
   set_display_mode,
   set_island_height,
+  set_notch_mode,
   toggle_island_window,
 } from './window_mgr.js';
 
@@ -18,7 +19,6 @@ const gemini_actions = new Set([
 
 export function register_ipc_handlers({
   store_svc,
-  secret_svc,
   weather_svc,
   media_svc,
   launcher_svc,
@@ -85,6 +85,9 @@ export function register_ipc_handlers({
     if (patch && typeof patch.display_mode === 'string') {
       set_display_mode(saved.display_mode);
     }
+    if (patch && typeof patch.notch_mode === 'boolean') {
+      set_notch_mode(saved.notch_mode);
+    }
     if (patch && typeof patch.hide_fullscreen === 'boolean') {
       fullscreen_svc?.set_enabled(saved.hide_fullscreen);
     }
@@ -96,35 +99,9 @@ export function register_ipc_handlers({
     startup_svc?.apply(saved.auto_start);
     shortcut_svc?.apply(saved.global_shortcut);
     set_display_mode(saved.display_mode);
+    set_notch_mode(saved.notch_mode);
     fullscreen_svc?.set_enabled(saved.hide_fullscreen);
     return saved;
-  });
-
-  ipcMain.handle(ipc.set_api_key, async (_event, payload) => {
-    if (!payload || typeof payload !== 'object') {
-      return { ok: false, hint: '', error: 'Invalid API key payload' };
-    }
-    try {
-      const hint = await secret_svc.set_key(
-        payload.provider,
-        payload.key ?? '',
-      );
-      return { ok: true, hint, error: '' };
-    } catch (err) {
-      return {
-        ok: false,
-        hint: '',
-        error: err.message || 'Failed to save API key',
-      };
-    }
-  });
-
-  ipcMain.handle(ipc.get_api_key_hint, async (_event, provider) => {
-    try {
-      return await secret_svc.get_key_hint(provider);
-    } catch {
-      return '';
-    }
   });
 
   ipcMain.handle(ipc.get_weather, async (_event, payload) => {

@@ -177,7 +177,7 @@ export default function App() {
         kind: 'track_peek',
         label: title,
         detail: artist,
-        art: media?.thumbnail || '',
+        art: media?.art || media?.artist_art || '',
         playing: Boolean(media?.playing),
         is_spotify,
         tab_id: 'media',
@@ -188,7 +188,8 @@ export default function App() {
     media?.title,
     media?.artist,
     media?.playing,
-    media?.thumbnail,
+    media?.art,
+    media?.artist_art,
     media?.app,
     media_app,
     expanded,
@@ -347,6 +348,7 @@ export default function App() {
       standby_right={battery_label}
       show_border={settings.island_border}
       border_style={settings.border_style}
+      notch_mode={settings.notch_mode}
       alert_node={alert_node}
       media={media}
       battery={battery}

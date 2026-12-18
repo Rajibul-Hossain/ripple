@@ -47,14 +47,18 @@ export function compute_island_pos(
   display,
   width = window_cfg.canvas_w,
   top_offset = window_cfg.top_offset,
+  notch_mode = false,
 ) {
-  const area = display?.workArea ||
-    display?.bounds || {
-      x: 0,
-      y: 0,
-      width: 1920,
-      height: 1080,
+  const fallback = { x: 0, y: 0, width: 1920, height: 1080 };
+  if (notch_mode) {
+    const area = display?.bounds || display?.workArea || fallback;
+    return {
+      x: Math.round(area.x + (area.width - width) / 2),
+      y: Math.round(area.y),
     };
+  }
+
+  const area = display?.workArea || display?.bounds || fallback;
   return {
     x: Math.round(area.x + (area.width - width) / 2),
     y: Math.round(area.y + top_offset),

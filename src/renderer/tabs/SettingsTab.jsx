@@ -326,6 +326,15 @@ export default function SettingsTab() {
         </div>
 
         <div className="settings_row">
+          <span className="settings_label">Notch Mode (Top Bezel)</span>
+          <Toggle
+            label="Notch Mode (Top Bezel)"
+            checked={settings.notch_mode}
+            on_change={(val) => update_setting({ notch_mode: val })}
+          />
+        </div>
+
+        <div className="settings_row">
           <span className="settings_label">Border Animation</span>
           <select
             aria-label="Border Animation"

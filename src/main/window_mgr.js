@@ -10,6 +10,7 @@ import { read_native_hwnd } from './services/fullscreen_svc.js';
 let island_win = null;
 let current_h = window_cfg.canvas_h;
 let display_mode = 'primary';
+let notch_mode = false;
 let last_display_id = null;
 let cursor_timer = null;
 let user_hidden = false;
@@ -20,8 +21,12 @@ function get_target_display() {
 }
 
 function clamp_window_height(raw_h, display = get_target_display()) {
-  const area_h = display?.workArea?.height ?? window_cfg.canvas_h_tall;
-  const max_h = Math.max(window_cfg.canvas_h, area_h - window_cfg.top_offset);
+  const area_h =
+    (notch_mode ? display?.bounds?.height : display?.workArea?.height) ??
+    display?.workArea?.height ??
+    window_cfg.canvas_h_tall;
+  const top_pad = notch_mode ? 0 : window_cfg.top_offset;
+  const max_h = Math.max(window_cfg.canvas_h, area_h - top_pad);
   const parsed = Math.round(Number(raw_h));
   if (!Number.isFinite(parsed)) return window_cfg.canvas_h;
   return Math.max(
@@ -75,13 +80,23 @@ export function set_display_mode(mode = 'primary') {
   sync_cursor_watcher();
 }
 
+export function set_notch_mode(enabled = false) {
+  notch_mode = Boolean(enabled);
+  reposition_island();
+}
+
 export function set_island_height(raw_h) {
   const display = get_target_display();
   const next_h = clamp_window_height(raw_h, display);
   if (next_h === current_h) return current_h;
   current_h = next_h;
   if (!island_win || island_win.isDestroyed()) return current_h;
-  const { x, y } = compute_island_pos(display, window_cfg.canvas_w);
+  const { x, y } = compute_island_pos(
+    display,
+    window_cfg.canvas_w,
+    window_cfg.top_offset,
+    notch_mode,
+  );
   last_display_id = display?.id ?? null;
   island_win.setBounds({
     x,
@@ -96,7 +111,12 @@ export function reposition_island() {
   if (!island_win || island_win.isDestroyed()) return;
   const display = get_target_display();
   current_h = clamp_window_height(current_h, display);
-  const { x, y } = compute_island_pos(display, window_cfg.canvas_w);
+  const { x, y } = compute_island_pos(
+    display,
+    window_cfg.canvas_w,
+    window_cfg.top_offset,
+    notch_mode,
+  );
   last_display_id = display?.id ?? null;
   island_win.setBounds({
     x,
@@ -147,15 +167,22 @@ export function create_island_window({
   dev_url,
   html_path,
   initial_display_mode = 'primary',
+  initial_notch_mode = false,
 }) {
   current_h = window_cfg.canvas_h;
   display_mode = initial_display_mode || 'primary';
+  notch_mode = Boolean(initial_notch_mode);
   user_hidden = false;
   fullscreen_hidden = false;
 
   const display = get_target_display();
   last_display_id = display?.id ?? null;
-  const { x, y } = compute_island_pos(display, window_cfg.canvas_w);
+  const { x, y } = compute_island_pos(
+    display,
+    window_cfg.canvas_w,
+    window_cfg.top_offset,
+    notch_mode,
+  );
 
   island_win = new BrowserWindow({
     x,

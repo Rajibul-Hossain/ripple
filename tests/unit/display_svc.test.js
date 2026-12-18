@@ -56,12 +56,25 @@ describe('display_svc', () => {
     expect(resolve_display(mock_screen, '999').id).toBe(101);
   });
 
-  it('centers horizontally on the resolved monitor workArea', () => {
+  it('centers horizontally on the resolved monitor workArea in pill mode', () => {
     const pos = compute_island_pos(
       { workArea: { x: 1920, y: 40, width: 2560, height: 1400 } },
       440,
       8,
     );
     expect(pos).toEqual({ x: 2980, y: 48 });
+  });
+
+  it('pins flush to the top physical monitor bounds in notch mode', () => {
+    const pos = compute_island_pos(
+      {
+        bounds: { x: 1920, y: 0, width: 2560, height: 1440 },
+        workArea: { x: 1920, y: 40, width: 2560, height: 1400 },
+      },
+      440,
+      8,
+      true,
+    );
+    expect(pos).toEqual({ x: 2980, y: 0 });
   });
 });

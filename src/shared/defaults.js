@@ -1,7 +1,6 @@
 export const valid_themes = ['default', 'invisible', 'sleek_black', 'win95'];
 export const valid_time_formats = ['12h', '24h'];
 export const valid_weather_units = ['C', 'F'];
-export const valid_ai_providers = ['groq', 'openai', 'gemini', 'ollama'];
 export const valid_border_styles = [
   'off',
   'solid',
@@ -36,6 +35,7 @@ export const default_settings = Object.freeze({
   hide_fullscreen: true,
   track_peek: true,
   theme: 'default',
+  notch_mode: false,
   island_border: false,
   border_style: 'off',
   border_color: '#38bdf8',
@@ -49,8 +49,6 @@ export const default_settings = Object.freeze({
   large_standby: false,
   weather_location: '',
   weather_unit: 'C',
-  ai_provider: 'groq',
-  ai_model: 'llama-3.3-70b-versatile',
 });
 
 export const default_launchers = Object.freeze([

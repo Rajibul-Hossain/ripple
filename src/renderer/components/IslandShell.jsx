@@ -6,6 +6,30 @@ import { resolve_pill_activity } from '../utils/pill_activity.js';
 import Equalizer from './Equalizer.jsx';
 import TabCarousel from './TabCarousel.jsx';
 
+function NotchEar({ side }) {
+  return (
+    <svg
+      className={`island_notch_ear is_${side}`}
+      width="11"
+      height="10"
+      viewBox="0 0 11 10"
+      aria-hidden="true"
+    >
+      <path
+        className="island_notch_ear_fill"
+        d="M 0 0 H 11 V 10 H 10 A 10 10 0 0 0 0 0 Z"
+        fill="currentColor"
+      />
+      <path
+        className="island_notch_ear_stroke"
+        d="M 0 0 A 10 10 0 0 1 10 10"
+        fill="none"
+        strokeWidth="2"
+      />
+    </svg>
+  );
+}
+
 function PillSpotifyGlyph({ size = 12 }) {
   return (
     <svg
@@ -249,6 +273,7 @@ export default function IslandShell({
   standby_right = '--%',
   show_border = false,
   border_style,
+  notch_mode = false,
   alert_node = null,
   media = null,
   battery = null,
@@ -517,10 +542,27 @@ export default function IslandShell({
   const active_border =
     border_style !== undefined ? border_style : show_border ? 'solid' : 'off';
 
+  const notch_clip_border =
+    notch_mode && (active_border === 'orbit' || active_border === 'rainbow');
+
+  let notch_rim_kind = '';
+  if (notch_mode) {
+    if (active_border === 'solid' || active_border === 'pulse') {
+      notch_rim_kind = active_border;
+    } else if (active_border === 'off' && glow_cls === 'has_glow_full') {
+      notch_rim_kind = 'glow_full';
+    } else if (active_border === 'off' && glow_cls === 'has_glow_loop') {
+      notch_rim_kind = 'glow_loop';
+    } else if (active_border === 'off' && show_border) {
+      notch_rim_kind = 'subtle';
+    }
+  }
+
   const box_classes = [
     'island_box',
     expanded ? 'is_expanded' : 'is_collapsed',
-    show_border && active_border === 'off' ? 'has_border' : '',
+    notch_mode ? 'is_notch' : '',
+    !notch_mode && show_border && active_border === 'off' ? 'has_border' : '',
     glow_cls,
     dragging ? 'is_dragging' : '',
     is_hidden ? 'is_hidden' : '',
@@ -528,30 +570,62 @@ export default function IslandShell({
     .filter(Boolean)
     .join(' ');
 
+  const hover_classes = [
+    'island_hover_zone',
+    notch_mode ? 'is_notch' : '',
+    notch_mode && glow_cls === 'has_glow_loop' ? 'is_glow_loop' : '',
+    notch_mode && glow_cls === 'has_glow_full' ? 'is_glow_full' : '',
+    notch_mode && notch_rim_kind ? `rim_${notch_rim_kind}` : '',
+    is_hidden ? 'is_wake_zone' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const box_radius = notch_mode
+    ? `0 0 ${dims.radius}px ${dims.radius}px`
+    : dims.radius;
+
   return (
-    <div className="island_stage">
+    <div className={`island_stage${notch_mode ? ' is_notch' : ''}`}>
       <div
-        className={`island_hover_zone${is_hidden ? ' is_wake_zone' : ''}`}
+        className={hover_classes}
         onMouseEnter={on_mouse_enter}
         onMouseLeave={on_mouse_leave}
       >
+        {notch_mode && <NotchEar side="left" />}
+
         <div
           className={box_classes}
           style={{
             width: dims.width,
             height: dims.height,
-            borderRadius: dims.radius,
+            borderRadius: box_radius,
           }}
           onClick={on_box_click}
           onChangeCapture={on_change_capture}
           onBlurCapture={on_blur_capture}
           {...bind}
         >
-          {active_border !== 'off' && (
-            <span
-              className={`island_anim_border is_${active_border}`}
-              aria-hidden="true"
-            />
+          {notch_mode ? (
+            notch_clip_border ? (
+              <span className="island_notch_border_clip" aria-hidden="true">
+                <span className={`island_anim_border is_${active_border}`} />
+              </span>
+            ) : (
+              notch_rim_kind && (
+                <span
+                  className={`island_notch_rim is_${notch_rim_kind}`}
+                  aria-hidden="true"
+                />
+              )
+            )
+          ) : (
+            active_border !== 'off' && (
+              <span
+                className={`island_anim_border is_${active_border}`}
+                aria-hidden="true"
+              />
+            )
           )}
 
           {expanded ? (
@@ -573,6 +647,8 @@ export default function IslandShell({
             />
           )}
         </div>
+
+        {notch_mode && <NotchEar side="right" />}
       </div>
     </div>
   );

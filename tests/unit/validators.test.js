@@ -4,6 +4,7 @@ import {
   is_allowed_launcher_uri,
   is_safe_https_url,
   is_valid_color,
+  is_valid_display_mode,
   sanitize_settings,
 } from '../../src/shared/validators.js';
 
@@ -49,10 +50,21 @@ describe('is_allowed_launcher_uri', () => {
   });
 });
 
+describe('is_valid_display_mode', () => {
+  it('accepts primary, cursor, and numeric display IDs', () => {
+    expect(is_valid_display_mode('primary')).toBe(true);
+    expect(is_valid_display_mode('cursor')).toBe(true);
+    expect(is_valid_display_mode('2528732444')).toBe(true);
+    expect(is_valid_display_mode('monitor-1')).toBe(false);
+    expect(is_valid_display_mode('')).toBe(false);
+  });
+});
+
 describe('sanitize_settings', () => {
   it('merges valid partial updates and drops invalid or unknown keys', () => {
     const res = sanitize_settings({
       theme: 'win95',
+      notch_mode: true,
       island_color: 'yellow',
       text_color: 'black',
       default_tab: 4,
@@ -63,6 +75,7 @@ describe('sanitize_settings', () => {
     });
 
     expect(res.theme).toBe('win95');
+    expect(res.notch_mode).toBe(true);
     expect(res.island_color).toBe('yellow');
     expect(res.text_color).toBe('black');
     expect(res.default_tab).toBe(4);
@@ -75,9 +88,12 @@ describe('sanitize_settings', () => {
   it('rejects out-of-range default_tab and invalid enum values', () => {
     const res = sanitize_settings({
       theme: 'neon_fake',
+      notch_mode: 'yes',
       default_tab: 99,
       time_format: '48h',
-      ai_provider: 'unknown',
+      global_shortcut: 'Ctrl+Invalid',
+      display_mode: 'bad-id',
+      border_style: 'glow_fake',
     });
 
     expect(res).toEqual(default_settings);

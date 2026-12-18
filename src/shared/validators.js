@@ -1,7 +1,6 @@
 import { tabs } from './constants.js';
 import {
   default_settings,
-  valid_ai_providers,
   valid_border_speeds,
   valid_border_styles,
   valid_shortcuts,
@@ -12,7 +11,7 @@ import {
 
 const hex_re = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
 const named_color_re = /^[a-zA-Z]{3,24}$/;
-const rgb_hsl_re = /^(rgb|rgba|hsl|hsla)\(\s*[0-9.,%\s/+-]+\)$/;
+const rgb_hsl_re = /^(rgb|rgba|hsl|hsla)\(\s*[0-9.,\%\s/+-]+\)$/;
 const display_id_re = /^\d{1,24}$/;
 
 const allowed_launcher_protocols = new Set([
@@ -101,6 +100,7 @@ export function sanitize_settings(patch, base = default_settings) {
     'auto_start',
     'hide_fullscreen',
     'track_peek',
+    'notch_mode',
     'hide_inactive',
     'low_battery_alerts',
     'standby_mode',
@@ -150,15 +150,6 @@ export function sanitize_settings(patch, base = default_settings) {
 
   if (valid_weather_units.includes(patch.weather_unit)) {
     next.weather_unit = patch.weather_unit;
-  }
-
-  if (valid_ai_providers.includes(patch.ai_provider)) {
-    next.ai_provider = patch.ai_provider;
-  }
-
-  if (typeof patch.ai_model === 'string') {
-    const model = patch.ai_model.trim().slice(0, 80);
-    if (model) next.ai_model = model;
   }
 
   return next;

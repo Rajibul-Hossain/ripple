@@ -1,6 +1,6 @@
 const default_repo = 'Rajibul-Hossain/ripple';
 const update_server = 'https://update.electronjs.org';
-const check_interval_ms = 60 * 60 * 1000;
+const check_interval_ms = 10 * 60 * 1000;
 const startup_delay_ms = 12 * 1000;
 const firstrun_delay_ms = 60 * 1000;
 
@@ -13,6 +13,14 @@ export function build_update_feed_url({
   return `${update_server}/${repo}/${platform}-${arch}/${version}`;
 }
 
+function format_release_label(release_name) {
+  if (typeof release_name === 'string') {
+    const clean = release_name.trim();
+    if (clean && clean.length <= 32) return clean;
+  }
+  return 'New version';
+}
+
 export function create_updater_svc({
   auto_updater,
   dialog_api,
@@ -23,19 +31,42 @@ export function create_updater_svc({
   argv = process.argv,
   is_packaged = Boolean(app_api?.isPackaged),
   on_before_quit_for_update = null,
+  on_state = null,
 } = {}) {
   let started = false;
   let checking = false;
-  let manual_check = false;
+  let downloaded = false;
+  let manual_source = '';
   let startup_timer = null;
   let interval_timer = null;
 
+  const current_version = app_api?.getVersion?.() || '0.0.0';
   const supported =
     is_packaged && (platform === 'win32' || platform === 'darwin');
 
-  function run_check({ manual = false } = {}) {
+  let state = {
+    status: supported ? 'idle' : 'unsupported',
+    current_version,
+    release_name: '',
+    error: '',
+  };
+
+  function emit_state(patch) {
+    state = { ...state, ...patch };
+    on_state?.({ ...state });
+  }
+
+  function stop_timers() {
+    clearTimeout(startup_timer);
+    clearInterval(interval_timer);
+    startup_timer = null;
+    interval_timer = null;
+  }
+
+  function run_check({ source = 'auto' } = {}) {
     if (!supported || !auto_updater) {
-      if (manual) {
+      emit_state({ status: 'unsupported', error: '' });
+      if (source === 'tray') {
         dialog_api?.showMessageBox?.({
           type: 'info',
           title: 'Ripple Updates',
@@ -45,22 +76,28 @@ export function create_updater_svc({
       return false;
     }
 
-    if (checking) return false;
+    if (downloaded || checking || state.status === 'downloading') {
+      return false;
+    }
+
     checking = true;
-    manual_check = manual;
+    manual_source = source === 'auto' ? '' : source;
+    emit_state({ status: 'checking', error: '' });
 
     try {
       auto_updater.checkForUpdates();
       return true;
     } catch (err) {
+      const src = manual_source;
       checking = false;
-      const was_manual = manual_check;
-      manual_check = false;
-      if (was_manual) {
+      manual_source = '';
+      const msg = err?.message || 'Could not check for updates.';
+      emit_state({ status: 'error', error: msg });
+      if (src === 'tray') {
         dialog_api?.showMessageBox?.({
           type: 'error',
           title: 'Update Check Failed',
-          message: err?.message || 'Could not check for updates.',
+          message: msg,
         });
       }
       return false;
@@ -71,14 +108,18 @@ export function create_updater_svc({
     if (started || !supported || !auto_updater) return false;
     started = true;
 
-    const version = app_api?.getVersion?.() || '0.0.0';
-    const url = build_update_feed_url({ repo, platform, arch, version });
+    const url = build_update_feed_url({
+      repo,
+      platform,
+      arch,
+      version: current_version,
+    });
 
     try {
       auto_updater.setFeedURL({
         url,
         headers: {
-          'User-Agent': `${repo}/${version} (${platform}: ${arch})`,
+          'User-Agent': `${repo}/${current_version} (${platform}: ${arch})`,
         },
       });
     } catch {
@@ -90,60 +131,52 @@ export function create_updater_svc({
       on_before_quit_for_update?.();
     });
 
+    auto_updater.on('checking-for-update', () => {
+      emit_state({ status: 'checking', error: '' });
+    });
+
+    auto_updater.on('update-available', () => {
+      stop_timers();
+      emit_state({ status: 'downloading', error: '' });
+    });
+
     auto_updater.on('update-not-available', () => {
-      const was_manual = manual_check;
+      const src = manual_source;
       checking = false;
-      manual_check = false;
-      if (was_manual) {
+      manual_source = '';
+      emit_state({ status: 'up_to_date', error: '' });
+      if (src === 'tray') {
         dialog_api?.showMessageBox?.({
           type: 'info',
           title: 'Ripple Updates',
-          message: `Ripple v${version} is up to date.`,
+          message: `Ripple v${current_version} is up to date.`,
         });
       }
     });
 
-    auto_updater.on(
-      'update-downloaded',
-      (_event, release_notes, release_name) => {
-        checking = false;
-        manual_check = false;
-        const label =
-          platform === 'win32'
-            ? release_notes ||
-              release_name ||
-              'A new version of Ripple is ready.'
-            : release_name || 'A new version of Ripple is ready.';
-
-        dialog_api
-          ?.showMessageBox?.({
-            type: 'info',
-            buttons: ['Restart Now', 'Later'],
-            defaultId: 0,
-            cancelId: 1,
-            title: 'Ripple Update Ready',
-            message: label,
-            detail: 'Restart Ripple to apply the downloaded update.',
-          })
-          ?.then(({ response }) => {
-            if (response === 0) {
-              on_before_quit_for_update?.();
-              auto_updater.quitAndInstall();
-            }
-          })
-          ?.catch(() => {});
-      },
-    );
+    auto_updater.on('update-downloaded', (_event, _notes, release_name) => {
+      stop_timers();
+      checking = false;
+      downloaded = true;
+      manual_source = '';
+      emit_state({
+        status: 'ready',
+        release_name: format_release_label(release_name),
+        error: '',
+      });
+    });
 
     auto_updater.on('error', (err) => {
-      const was_manual = manual_check;
+      const src = manual_source;
       checking = false;
-      manual_check = false;
-      if (was_manual) {
+      manual_source = '';
+      const msg = err?.message || 'Unable to reach the update server.';
+      emit_state({ status: 'error', error: msg });
+      if (src === 'tray') {
         dialog_api?.showMessageBox?.({
           type: 'error',
           title: 'Update Check Failed',
-          message: err?.message || 'Unable to reach the update server.',
+          message: msg,
         });
       }
     });
@@ -153,29 +186,41 @@ export function create_updater_svc({
     const initial_delay = is_firstrun ? firstrun_delay_ms : startup_delay_ms;
 
     startup_timer = setTimeout(() => {
-      run_check({ manual: false });
+      run_check({ source: 'auto' });
       interval_timer = setInterval(() => {
-        run_check({ manual: false });
+        run_check({ source: 'auto' });
       }, check_interval_ms);
     }, initial_delay);
 
     return true;
   }
 
-  function check_for_updates() {
-    return run_check({ manual: true });
+  function check_for_updates({ source = 'settings' } = {}) {
+    return run_check({ source });
+  }
+
+  function install_update() {
+    if (!downloaded || typeof auto_updater?.quitAndInstall !== 'function') {
+      return false;
+    }
+    on_before_quit_for_update?.();
+    auto_updater.quitAndInstall();
+    return true;
+  }
+
+  function get_state() {
+    return { ...state };
   }
 
   function dispose() {
-    clearTimeout(startup_timer);
-    clearInterval(interval_timer);
-    startup_timer = null;
-    interval_timer = null;
+    stop_timers();
   }
 
   return {
     start,
     check_for_updates,
+    install_update,
+    get_state,
     dispose,
   };
 }

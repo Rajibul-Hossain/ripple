@@ -45,8 +45,21 @@ export function register_ipc_handlers({
   ipcMain.handle(ipc.focus_window, () => focus_island_window());
   ipcMain.handle(ipc.get_platform, () => process.platform);
   ipcMain.handle(ipc.get_app_version, () => app.getVersion());
+  ipcMain.handle(ipc.get_update_state, () => {
+    return (
+      updater_svc?.get_state() ?? {
+        status: 'unsupported',
+        current_version: app.getVersion(),
+        release_name: '',
+        error: '',
+      }
+    );
+  });
   ipcMain.handle(ipc.check_updates, () => {
-    return Boolean(updater_svc?.check_for_updates());
+    return Boolean(updater_svc?.check_for_updates({ source: 'settings' }));
+  });
+  ipcMain.handle(ipc.install_update, () => {
+    return Boolean(updater_svc?.install_update());
   });
   ipcMain.handle(ipc.get_displays, () => get_connected_displays());
   ipcMain.handle(ipc.get_shortcut_status, () => {

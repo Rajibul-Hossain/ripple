@@ -24,7 +24,15 @@ contextBridge.exposeInMainWorld(
     },
     get_platform: () => ipcRenderer.invoke(ipc.get_platform),
     get_app_version: () => ipcRenderer.invoke(ipc.get_app_version),
+    get_update_state: () => ipcRenderer.invoke(ipc.get_update_state),
     check_updates: () => ipcRenderer.invoke(ipc.check_updates),
+    install_update: () => ipcRenderer.invoke(ipc.install_update),
+    on_update_state: (cb) => {
+      if (typeof cb !== 'function') return () => {};
+      const listener = (_event, payload) => cb(payload);
+      ipcRenderer.on(ipc.update_state, listener);
+      return () => ipcRenderer.removeListener(ipc.update_state, listener);
+    },
     get_displays: () => ipcRenderer.invoke(ipc.get_displays),
     get_shortcut_status: () => ipcRenderer.invoke(ipc.get_shortcut_status),
     get_settings: () => ipcRenderer.invoke(ipc.get_settings),

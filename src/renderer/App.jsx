@@ -33,6 +33,7 @@ export default function App() {
   const [carousel_dragging, set_carousel_dragging] = useState(false);
   const toast_timer = useRef(null);
   const last_track_ref = useRef(null);
+  const notified_update_ref = useRef('');
 
   useEffect(() => {
     load_settings();
@@ -51,6 +52,27 @@ export default function App() {
     set_pill_toast({ ...evt, id: Date.now() });
     toast_timer.current = setTimeout(() => set_pill_toast(null), duration_ms);
   }, []);
+
+  useEffect(() => {
+    const unsub = window.ripple?.on_update_state?.((st) => {
+      if (st?.status !== 'ready') return;
+      const key = st.release_name || 'ready';
+      if (notified_update_ref.current === key) return;
+      notified_update_ref.current = key;
+      trigger_toast(
+        {
+          kind: 'update_ready',
+          label: 'Update Ready',
+          detail: st.release_name
+            ? `${st.release_name} · Click to restart`
+            : 'Click to restart',
+          tab_id: 'settings',
+        },
+        6000,
+      );
+    });
+    return () => unsub?.();
+  }, [trigger_toast]);
 
   const collapse_island = useCallback(() => {
     set_expanded(false);

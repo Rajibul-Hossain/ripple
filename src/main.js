@@ -19,7 +19,11 @@ import {
   get_island_window,
   set_fullscreen_hidden,
 } from './main/window_mgr.js';
-import { create_tray, destroy_tray } from './main/tray_mgr.js';
+import {
+  create_tray,
+  destroy_tray,
+  set_tray_update_state,
+} from './main/tray_mgr.js';
 import { register_ipc_handlers } from './main/ipc_handlers.js';
 import { create_store_svc } from './main/services/store_svc.js';
 import { create_secret_svc } from './main/services/secret_svc.js';
@@ -125,6 +129,13 @@ app.whenReady().then(async () => {
     on_before_quit_for_update: () => {
       is_quitting = true;
     },
+    on_state: (state) => {
+      set_tray_update_state(state);
+      const win = get_island_window();
+      if (win && !win.isDestroyed()) {
+        win.webContents.send(ipc.update_state, state);
+      }
+    },
   });
 
   shortcut_svc = create_shortcut_svc({
@@ -211,7 +222,8 @@ app.whenReady().then(async () => {
   create_tray({
     is_dev: Boolean(MAIN_WINDOW_VITE_DEV_SERVER_URL),
     icon_path: resolve_tray_icon_path(),
-    on_check_updates: () => updater_svc?.check_for_updates(),
+    on_check_updates: () => updater_svc?.check_for_updates({ source: 'tray' }),
+    on_install_update: () => updater_svc?.install_update(),
     on_quit: () => {
       is_quitting = true;
       app.quit();

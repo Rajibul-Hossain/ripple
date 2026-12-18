@@ -46,6 +46,46 @@ function Toggle({ label, checked, on_change }) {
   );
 }
 
+function get_update_copy(update_state) {
+  if (!update_state) return { btn: 'Check for Updates', busy: false, msg: '' };
+  switch (update_state.status) {
+    case 'checking':
+      return { btn: 'Checking...', busy: true, msg: 'Checking for updates...' };
+    case 'downloading':
+      return {
+        btn: 'Downloading...',
+        busy: true,
+        msg: 'Downloading update in background...',
+      };
+    case 'ready':
+      return {
+        btn: 'Restart to Update',
+        busy: false,
+        msg: `${update_state.release_name || 'Update'} ready to install`,
+      };
+    case 'up_to_date':
+      return {
+        btn: 'Check for Updates',
+        busy: false,
+        msg: `Ripple v${update_state.current_version} is up to date`,
+      };
+    case 'unsupported':
+      return {
+        btn: 'Check for Updates',
+        busy: false,
+        msg: 'Auto-updates available in installed builds',
+      };
+    case 'error':
+      return {
+        btn: 'Retry Update',
+        busy: false,
+        msg: update_state.error || 'Update check failed',
+      };
+    default:
+      return { btn: 'Check for Updates', busy: false, msg: '' };
+  }
+}
+
 export default function SettingsTab() {
   const settings = use_settings_store((s) => s.settings);
   const error = use_settings_store((s) => s.error);
@@ -59,6 +99,7 @@ export default function SettingsTab() {
   const [location, set_location] = useState(settings.weather_location);
   const [displays, set_displays] = useState([]);
   const [app_version, set_app_version] = useState('');
+  const [update_state, set_update_state] = useState(null);
   const [shortcut_err, set_shortcut_err] = useState('');
   const [notice, set_notice] = useState('');
 
@@ -84,8 +125,15 @@ export default function SettingsTab() {
     window.ripple?.get_displays?.().then((list) => {
       if (active && Array.isArray(list)) set_displays(list);
     });
+    window.ripple?.get_update_state?.().then((st) => {
+      if (active && st) set_update_state(st);
+    });
+    const unsub_update = window.ripple?.on_update_state?.((st) => {
+      if (active && st) set_update_state(st);
+    });
     return () => {
       active = false;
+      unsub_update?.();
     };
   }, []);
 
@@ -133,8 +181,12 @@ export default function SettingsTab() {
     set_shortcut_err(st?.error || '');
   };
 
-  const on_check_updates = async () => {
-    set_notice('Checking for updates...');
+  const on_update_action = async () => {
+    set_notice('');
+    if (update_state?.status === 'ready') {
+      await window.ripple?.install_update?.();
+      return;
+    }
     await window.ripple?.check_updates?.();
   };
 
@@ -155,7 +207,17 @@ export default function SettingsTab() {
     settings.border_style === 'rainbow' ||
     settings.border_style === 'pulse';
   const show_border_color = border_on && settings.border_style !== 'rainbow';
-  const status_err = error || shortcut_err;
+
+  const update_copy = get_update_copy(update_state);
+  const update_err = update_state?.status === 'error' ? update_copy.msg : '';
+  const status_err = error || shortcut_err || update_err;
+  const status_info =
+    notice ||
+    (update_state?.status &&
+    update_state.status !== 'idle' &&
+    update_state.status !== 'unsupported'
+      ? update_copy.msg
+      : '');
 
   return (
     <div className="settings_wrap">
@@ -478,17 +540,22 @@ export default function SettingsTab() {
           </span>
           <button
             type="button"
-            className="settings_btn_ghost"
-            onClick={on_check_updates}
+            className={
+              update_state?.status === 'ready'
+                ? 'settings_btn'
+                : 'settings_btn_ghost'
+            }
+            disabled={update_copy.busy}
+            onClick={on_update_action}
           >
-            Check for Updates
+            {update_copy.btn}
           </button>
         </div>
       </div>
 
       <div className="settings_footer">
         <span className={`settings_status${status_err ? ' is_err' : ''}`}>
-          {status_err || notice || 'Changes save automatically'}
+          {status_err || status_info || 'Changes save automatically'}
         </span>
         <button type="button" className="settings_btn_ghost" onClick={on_reset}>
           Reset

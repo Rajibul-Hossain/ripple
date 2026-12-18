@@ -485,6 +485,13 @@ export default function IslandShell({
   const on_box_click = () => {
     if (expanded) return;
     clearTimeout(leave_timer.current);
+    if (
+      activity.mode === 'toast' &&
+      activity.payload?.kind === 'update_ready'
+    ) {
+      window.ripple?.install_update?.();
+      return;
+    }
     if (activity.target_tab !== null) {
       set_tab(activity.target_tab);
     }

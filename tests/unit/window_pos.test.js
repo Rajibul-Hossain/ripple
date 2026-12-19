@@ -10,8 +10,8 @@ import {
 } from '../../src/main/platform/win32/window_pos.js';
 
 describe('constants', () => {
-  it('defines 8 tabs with dashboard as default', () => {
-    expect(tabs).toHaveLength(8);
+  it('defines 9 tabs with dashboard as default', () => {
+    expect(tabs).toHaveLength(9);
     expect(tabs[default_tab_index].id).toBe('dashboard');
   });
 });

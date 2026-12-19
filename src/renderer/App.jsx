@@ -8,6 +8,7 @@ import SearchTab from './tabs/SearchTab.jsx';
 import AITab from './tabs/AITab.jsx';
 import ClipboardTab from './tabs/ClipboardTab.jsx';
 import TasksTab from './tabs/TasksTab.jsx';
+import ShelfTab from './tabs/ShelfTab.jsx';
 import SettingsTab from './tabs/SettingsTab.jsx';
 import { use_app_store } from './store/use_app_store.js';
 import { use_settings_store } from './store/use_settings_store.js';
@@ -17,13 +18,18 @@ import { use_battery } from './hooks/use_battery.js';
 import { use_media } from './hooks/use_media.js';
 import { use_clipboard } from './hooks/use_clipboard.js';
 import { use_tasks } from './hooks/use_tasks.js';
+import { use_shelf } from './hooks/use_shelf.js';
+import { tab_index_by_id } from './utils/pill_activity.js';
 import { apply_theme_to_root } from './utils/theme_utils.js';
+
+const shelf_tab_index = tab_index_by_id('shelf') ?? 7;
 
 export default function App() {
   const expanded = use_app_store((s) => s.expanded);
   const active_tab = use_app_store((s) => s.active_tab);
   const set_expanded = use_app_store((s) => s.set_expanded);
   const set_peeked = use_app_store((s) => s.set_peeked);
+  const set_tab = use_app_store((s) => s.set_tab);
 
   const settings = use_settings_store((s) => s.settings);
   const loaded = use_settings_store((s) => s.loaded);
@@ -217,6 +223,28 @@ export default function App() {
     clear_done: clear_done_tasks,
   } = use_tasks();
 
+  const {
+    items: shelf_items,
+    drag_armed,
+    dragging_out,
+    status_note: shelf_note,
+    handle_drop: handle_shelf_drop,
+    remove_item: remove_shelf_item,
+    clear_items: clear_shelf_items,
+    reveal_item: reveal_shelf_item,
+    copy_text: copy_shelf_text,
+    mark_drag_out_start,
+  } = use_shelf();
+
+  const on_shelf_drop = useCallback(
+    async (data_transfer) => {
+      set_tab(shelf_tab_index);
+      set_expanded(true);
+      await handle_shelf_drop(data_transfer);
+    },
+    [handle_shelf_drop, set_tab, set_expanded],
+  );
+
   const render_tab = useCallback(
     (tab) => {
       if (tab.id === 'media') {
@@ -296,6 +324,20 @@ export default function App() {
           />
         );
       }
+      if (tab.id === 'shelf') {
+        return (
+          <ShelfTab
+            items={shelf_items}
+            status_note={shelf_note}
+            on_drop_more={handle_shelf_drop}
+            on_remove_item={remove_shelf_item}
+            on_clear_items={clear_shelf_items}
+            on_reveal_item={reveal_shelf_item}
+            on_copy_text={copy_shelf_text}
+            on_drag_out_start={mark_drag_out_start}
+          />
+        );
+      }
       if (tab.id === 'settings') {
         return <SettingsTab />;
       }
@@ -332,6 +374,14 @@ export default function App() {
       toggle_task,
       remove_task,
       clear_done_tasks,
+      shelf_items,
+      shelf_note,
+      handle_shelf_drop,
+      remove_shelf_item,
+      clear_shelf_items,
+      reveal_shelf_item,
+      copy_shelf_text,
+      mark_drag_out_start,
       expanded,
       active_tab,
     ],
@@ -354,6 +404,11 @@ export default function App() {
       battery={battery}
       pill_event={power_event || pill_toast}
       web_view_active={expanded && active_tab === 4}
+      drag_armed={drag_armed}
+      dragging_out={dragging_out}
+      shelf_count={shelf_items.length}
+      on_shelf_tab={active_tab === shelf_tab_index}
+      on_shelf_drop={on_shelf_drop}
       on_dragging_change={set_carousel_dragging}
       render_tab={render_tab}
     />

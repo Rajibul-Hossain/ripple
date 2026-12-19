@@ -3,6 +3,7 @@ import { window_cfg } from '../../shared/constants.js';
 import { get_island_dims, use_app_store } from '../store/use_app_store.js';
 import { use_swipe } from '../hooks/use_swipe.js';
 import { resolve_pill_activity } from '../utils/pill_activity.js';
+import DropPortal from './DropPortal.jsx';
 import Equalizer from './Equalizer.jsx';
 import TabCarousel from './TabCarousel.jsx';
 
@@ -280,6 +281,11 @@ export default function IslandShell({
   pill_event = null,
   ai_busy = false,
   web_view_active = false,
+  drag_armed = false,
+  dragging_out = false,
+  shelf_count = 0,
+  on_shelf_tab = false,
+  on_shelf_drop = null,
   on_dragging_change = null,
   render_tab,
 }) {
@@ -297,16 +303,24 @@ export default function IslandShell({
   const set_tab = use_app_store((s) => s.set_tab);
   const step_tab = use_app_store((s) => s.step_tab);
 
+  const [dom_drag_over, set_dom_drag_over] = useState(false);
   const [blurring, set_blurring] = useState(false);
+
   const blur_timer = useRef(null);
   const leave_timer = useRef(null);
   const idle_timer = useRef(null);
   const resize_timer = useRef(null);
+  const drag_depth = useRef(0);
   const last_win_h = useRef(window_cfg.canvas_h);
   const hovered_ref = useRef(false);
   const ai_busy_ref = useRef(ai_busy);
   const web_view_ref = useRef(web_view_active);
   const expanded_ref = useRef(expanded);
+
+  const drop_portal_open =
+    !dragging_out &&
+    !(expanded && on_shelf_tab) &&
+    (drag_armed || dom_drag_over);
 
   useEffect(() => {
     ai_busy_ref.current = ai_busy;
@@ -320,6 +334,12 @@ export default function IslandShell({
     expanded_ref.current = expanded;
   }, [expanded]);
 
+  useEffect(() => {
+    if (drop_portal_open && web_view_active) {
+      window.ripple?.sync_gemini_view?.({ visible: false });
+    }
+  }, [drop_portal_open, web_view_active]);
+
   const activity = resolve_pill_activity({
     alert_active: Boolean(alert_node),
     pill_event,
@@ -331,22 +351,24 @@ export default function IslandShell({
     large_standby,
   });
 
-  const dims = expanded
-    ? get_island_dims({
-        expanded: true,
-        peeked: false,
-        active_tab,
-        standby_mode,
-        large_standby,
-      })
-    : {
-        width: activity.width,
-        height: activity.height,
-        radius: activity.radius,
-      };
+  const dims = drop_portal_open
+    ? { width: 396, height: 144, radius: 26 }
+    : expanded
+      ? get_island_dims({
+          expanded: true,
+          peeked: false,
+          active_tab,
+          standby_mode,
+          large_standby,
+        })
+      : {
+          width: activity.width,
+          height: activity.height,
+          radius: activity.radius,
+        };
 
   const target_win_h =
-    expanded && dims.height > 300
+    expanded && !drop_portal_open && dims.height > 300
       ? window_cfg.canvas_h_tall
       : window_cfg.canvas_h;
 
@@ -384,6 +406,8 @@ export default function IslandShell({
 
   const handle_collapse = useCallback(() => {
     clearTimeout(leave_timer.current);
+    set_dom_drag_over(false);
+    drag_depth.current = 0;
     set_expanded(false);
     set_peeked(false);
     window.ripple?.set_ignore_mouse(true);
@@ -405,7 +429,7 @@ export default function IslandShell({
   }, [handle_collapse, trigger_blur, set_expanded]);
 
   const { drag_x, dragging, bind } = use_swipe({
-    enabled: expanded,
+    enabled: expanded && !drop_portal_open,
     on_step: handle_step,
     on_escape: handle_collapse,
   });
@@ -416,7 +440,13 @@ export default function IslandShell({
 
   useEffect(() => {
     clearTimeout(idle_timer.current);
-    if (!hide_inactive || expanded || peeked || activity.wake) {
+    if (
+      !hide_inactive ||
+      expanded ||
+      drop_portal_open ||
+      peeked ||
+      activity.wake
+    ) {
       set_hidden(false);
       return;
     }
@@ -428,7 +458,14 @@ export default function IslandShell({
     }, 4000);
 
     return () => clearTimeout(idle_timer.current);
-  }, [hide_inactive, expanded, peeked, activity.wake, set_hidden]);
+  }, [
+    hide_inactive,
+    expanded,
+    drop_portal_open,
+    peeked,
+    activity.wake,
+    set_hidden,
+  ]);
 
   useEffect(() => {
     if (!expanded) return undefined;
@@ -457,7 +494,7 @@ export default function IslandShell({
     clearTimeout(leave_timer.current);
     clearTimeout(idle_timer.current);
     window.ripple?.set_ignore_mouse(false);
-    if (!expanded) {
+    if (!expanded && !drop_portal_open) {
       set_peeked(true);
     }
   };
@@ -486,6 +523,7 @@ export default function IslandShell({
     hovered_ref.current = false;
     if (
       dragging ||
+      drop_portal_open ||
       is_form_control_focused() ||
       ai_busy_ref.current ||
       web_view_ref.current
@@ -508,7 +546,7 @@ export default function IslandShell({
   };
 
   const on_box_click = () => {
-    if (expanded) return;
+    if (expanded || drop_portal_open) return;
     clearTimeout(leave_timer.current);
     if (
       activity.mode === 'toast' &&
@@ -530,14 +568,52 @@ export default function IslandShell({
     }
   };
 
-  const is_hidden = hidden && !expanded && !peeked && !activity.wake;
-  const glow_cls = !expanded
-    ? activity.glow === 'green_full'
-      ? 'has_glow_full'
-      : activity.glow === 'green_loop'
-        ? 'has_glow_loop'
-        : ''
-    : '';
+  const on_box_drag_enter = (e) => {
+    if (dragging_out || (expanded && on_shelf_tab)) return;
+    e.preventDefault();
+    drag_depth.current += 1;
+    set_dom_drag_over(true);
+  };
+
+  const on_box_drag_over = (e) => {
+    if (dragging_out || (expanded && on_shelf_tab)) return;
+    e.preventDefault();
+    if (e.dataTransfer) {
+      e.dataTransfer.dropEffect = 'copy';
+    }
+  };
+
+  const on_box_drag_leave = () => {
+    if (dragging_out || (expanded && on_shelf_tab)) return;
+    drag_depth.current = Math.max(0, drag_depth.current - 1);
+    if (drag_depth.current === 0) {
+      set_dom_drag_over(false);
+    }
+  };
+
+  const handle_portal_drop = async (data_transfer) => {
+    drag_depth.current = 0;
+    set_dom_drag_over(false);
+    window.ripple?.set_ignore_mouse(false);
+    await on_shelf_drop?.(data_transfer);
+  };
+
+  const on_box_drop = (e) => {
+    if (dragging_out || (expanded && on_shelf_tab)) return;
+    e.preventDefault();
+    handle_portal_drop(e.dataTransfer);
+  };
+
+  const is_hidden =
+    hidden && !expanded && !drop_portal_open && !peeked && !activity.wake;
+  const glow_cls =
+    !expanded && !drop_portal_open
+      ? activity.glow === 'green_full'
+        ? 'has_glow_full'
+        : activity.glow === 'green_loop'
+          ? 'has_glow_loop'
+          : ''
+      : '';
 
   const active_border =
     border_style !== undefined ? border_style : show_border ? 'solid' : 'off';
@@ -560,7 +636,7 @@ export default function IslandShell({
 
   const box_classes = [
     'island_box',
-    expanded ? 'is_expanded' : 'is_collapsed',
+    expanded || drop_portal_open ? 'is_expanded' : 'is_collapsed',
     notch_mode ? 'is_notch' : '',
     !notch_mode && show_border && active_border === 'off' ? 'has_border' : '',
     glow_cls,
@@ -604,6 +680,10 @@ export default function IslandShell({
           onClick={on_box_click}
           onChangeCapture={on_change_capture}
           onBlurCapture={on_blur_capture}
+          onDragEnter={on_box_drag_enter}
+          onDragOver={on_box_drag_over}
+          onDragLeave={on_box_drag_leave}
+          onDrop={on_box_drop}
           {...bind}
         >
           {notch_mode ? (
@@ -628,7 +708,9 @@ export default function IslandShell({
             )
           )}
 
-          {expanded ? (
+          {drop_portal_open ? (
+            <DropPortal item_count={shelf_count} on_drop={handle_portal_drop} />
+          ) : expanded ? (
             <TabCarousel
               active_tab={active_tab}
               drag_x={drag_x}

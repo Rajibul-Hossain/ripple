@@ -17,7 +17,7 @@ describe('tab index helpers', () => {
   it('wraps tab indices seamlessly across ends', () => {
     expect(wrap_tab(-1)).toBe(tabs.length - 1);
     expect(wrap_tab(tabs.length)).toBe(0);
-    expect(wrap_tab(-9)).toBe(tabs.length - 1);
+    expect(wrap_tab(-(tabs.length + 1))).toBe(tabs.length - 1);
     expect(wrap_tab(Number.NaN)).toBe(default_tab_index);
   });
 });
@@ -75,6 +75,11 @@ describe('get_island_dims', () => {
       radius: 32,
     });
     expect(get_island_dims({ ...base, active_tab: 7 })).toEqual({
+      width: 396,
+      height: 268,
+      radius: 32,
+    });
+    expect(get_island_dims({ ...base, active_tab: 8 })).toEqual({
       width: 376,
       height: 300,
       radius: 32,

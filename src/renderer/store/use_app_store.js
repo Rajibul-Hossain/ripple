@@ -9,11 +9,13 @@ const tab_heights = {
   ai: 560,
   clipboard: 176,
   tasks: 236,
+  shelf: 268,
   settings: 300,
 };
 
 const tab_widths = {
   ai: 400,
+  shelf: 396,
 };
 
 export function clamp_tab(index) {

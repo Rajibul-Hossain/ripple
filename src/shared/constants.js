@@ -56,12 +56,6 @@ export const ipc = {
   shelf_reveal: 'shelf:reveal',
   shelf_start_drag: 'shelf:start-drag',
   shelf_updated: 'shelf:updated',
-  beam_get_state: 'beam:get-state',
-  beam_start: 'beam:start',
-  beam_stop: 'beam:stop',
-  beam_select_ip: 'beam:select-ip',
-  beam_state: 'beam:state',
-  beam_incoming: 'beam:incoming',
 };
 
 export const tabs = [
@@ -72,6 +66,7 @@ export const tabs = [
   { id: 'ai', label: 'Gemini' },
   { id: 'clipboard', label: 'Clipboard' },
   { id: 'tasks', label: 'Tasks' },
+  { id: 'shelf', label: 'Shelf' },
   { id: 'settings', label: 'Settings' },
 ];
 

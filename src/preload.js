@@ -101,21 +101,5 @@ contextBridge.exposeInMainWorld(
       ipcRenderer.on(ipc.shelf_updated, listener);
       return () => ipcRenderer.removeListener(ipc.shelf_updated, listener);
     },
-    get_beam_state: () => ipcRenderer.invoke(ipc.beam_get_state),
-    start_beam: (opts) => ipcRenderer.invoke(ipc.beam_start, opts ?? {}),
-    stop_beam: () => ipcRenderer.invoke(ipc.beam_stop),
-    select_beam_ip: (ip) => ipcRenderer.invoke(ipc.beam_select_ip, ip),
-    on_beam_state: (cb) => {
-      if (typeof cb !== 'function') return () => {};
-      const listener = (_event, state) => cb(state);
-      ipcRenderer.on(ipc.beam_state, listener);
-      return () => ipcRenderer.removeListener(ipc.beam_state, listener);
-    },
-    on_beam_incoming: (cb) => {
-      if (typeof cb !== 'function') return () => {};
-      const listener = (_event, item) => cb(item);
-      ipcRenderer.on(ipc.beam_incoming, listener);
-      return () => ipcRenderer.removeListener(ipc.beam_incoming, listener);
-    },
   }),
 );

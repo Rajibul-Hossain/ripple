@@ -27,7 +27,6 @@ export function register_ipc_handlers({
   tasks_svc,
   gemini_view_svc,
   shelf_svc,
-  beam_svc,
   startup_svc,
   shortcut_svc,
   fullscreen_svc,
@@ -223,18 +222,5 @@ export function register_ipc_handlers({
   ipcMain.on(ipc.shelf_start_drag, (event, id) => {
     if (typeof id !== 'string' || !id) return;
     shelf_svc?.start_drag(event.sender, id);
-  });
-
-  ipcMain.handle(ipc.beam_get_state, () => beam_svc?.get_state());
-
-  ipcMain.handle(ipc.beam_start, (_event, payload) => {
-    const opts = payload && typeof payload === 'object' ? payload : {};
-    return beam_svc?.start(opts);
-  });
-
-  ipcMain.handle(ipc.beam_stop, () => beam_svc?.stop());
-
-  ipcMain.handle(ipc.beam_select_ip, (_event, ip) => {
-    return beam_svc?.select_ip(typeof ip === 'string' ? ip : '');
   });
 }

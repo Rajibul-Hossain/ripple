@@ -33,7 +33,6 @@ import { create_clipboard_svc } from './main/services/clipboard_svc.js';
 import { create_tasks_svc } from './main/services/tasks_svc.js';
 import { create_gemini_view_svc } from './main/services/gemini_view_svc.js';
 import { create_shelf_svc } from './main/services/shelf_svc.js';
-import { create_beam_svc } from './main/services/beam_svc.js';
 import { create_startup_svc } from './main/services/startup_svc.js';
 import { create_updater_svc } from './main/services/updater_svc.js';
 import { create_shortcut_svc } from './main/services/shortcut_svc.js';
@@ -59,7 +58,6 @@ let media_svc = null;
 let clipboard_svc = null;
 let gemini_view_svc = null;
 let shelf_svc = null;
-let beam_svc = null;
 let updater_svc = null;
 let shortcut_svc = null;
 let fullscreen_svc = null;
@@ -162,26 +160,9 @@ app.whenReady().then(async () => {
     create_fallback_icon: create_drag_fallback_icon,
     reveal_fn: (file_path) => shell.showItemInFolder(file_path),
     on_change: (items) => {
-      beam_svc?.notify_shelf_changed();
       const win = get_island_window();
       if (win && !win.isDestroyed()) {
         win.webContents.send(ipc.shelf_updated, items);
-      }
-    },
-  });
-
-  beam_svc = create_beam_svc({
-    shelf_svc,
-    on_state: (state) => {
-      const win = get_island_window();
-      if (win && !win.isDestroyed()) {
-        win.webContents.send(ipc.beam_state, state);
-      }
-    },
-    on_incoming: (item) => {
-      const win = get_island_window();
-      if (win && !win.isDestroyed()) {
-        win.webContents.send(ipc.beam_incoming, item);
       }
     },
   });
@@ -283,7 +264,6 @@ app.whenReady().then(async () => {
     tasks_svc,
     gemini_view_svc,
     shelf_svc,
-    beam_svc,
     startup_svc,
     shortcut_svc,
     fullscreen_svc,
@@ -325,7 +305,6 @@ app.on('before-quit', () => {
   fullscreen_svc?.dispose();
   updater_svc?.dispose();
   gemini_view_svc?.dispose();
-  beam_svc?.dispose();
   clipboard_svc?.stop();
   media_svc?.dispose();
   win_helper?.dispose();

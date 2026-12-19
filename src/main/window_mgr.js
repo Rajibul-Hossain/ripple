@@ -1,5 +1,5 @@
 import { BrowserWindow, screen } from 'electron';
-import { window_cfg } from '../shared/constants.js';
+import { ipc, window_cfg } from '../shared/constants.js';
 import {
   compute_island_pos,
   list_displays,
@@ -15,6 +15,15 @@ let last_display_id = null;
 let cursor_timer = null;
 let user_hidden = false;
 let fullscreen_hidden = false;
+let renderer_ignore_mouse = true;
+let drag_armed = false;
+let drag_release_timer = null;
+
+function apply_mouse_ignore() {
+  if (!island_win || island_win.isDestroyed()) return;
+  const should_ignore = !drag_armed && renderer_ignore_mouse;
+  island_win.setIgnoreMouseEvents(should_ignore, { forward: true });
+}
 
 function get_target_display() {
   return resolve_display(screen, display_mode);
@@ -71,6 +80,37 @@ export function get_island_hwnd() {
 
 export function get_connected_displays() {
   return list_displays(screen);
+}
+
+export function set_island_ignore_mouse(ignore) {
+  renderer_ignore_mouse = Boolean(ignore);
+  apply_mouse_ignore();
+}
+
+export function set_drag_armed(active) {
+  const next = Boolean(active);
+  clearTimeout(drag_release_timer);
+  drag_release_timer = null;
+
+  if (next) {
+    if (drag_armed) return;
+    drag_armed = true;
+    apply_mouse_ignore();
+    if (island_win && !island_win.isDestroyed()) {
+      island_win.webContents.send(ipc.drag_arm, true);
+    }
+    return;
+  }
+
+  if (!drag_armed) return;
+  drag_release_timer = setTimeout(() => {
+    drag_release_timer = null;
+    drag_armed = false;
+    apply_mouse_ignore();
+    if (island_win && !island_win.isDestroyed()) {
+      island_win.webContents.send(ipc.drag_arm, false);
+    }
+  }, 220);
 }
 
 export function set_display_mode(mode = 'primary') {
@@ -143,7 +183,8 @@ export function focus_island_window() {
   if (!island_win || island_win.isDestroyed()) return false;
   user_hidden = false;
   reposition_island();
-  island_win.setIgnoreMouseEvents(false);
+  renderer_ignore_mouse = false;
+  apply_mouse_ignore();
   island_win.show();
   island_win.focus();
   return true;
@@ -174,6 +215,10 @@ export function create_island_window({
   notch_mode = Boolean(initial_notch_mode);
   user_hidden = false;
   fullscreen_hidden = false;
+  renderer_ignore_mouse = true;
+  drag_armed = false;
+  clearTimeout(drag_release_timer);
+  drag_release_timer = null;
 
   const display = get_target_display();
   last_display_id = display?.id ?? null;
@@ -211,7 +256,7 @@ export function create_island_window({
 
   island_win.setAlwaysOnTop(true, 'screen-saver');
   island_win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
-  island_win.setIgnoreMouseEvents(true, { forward: true });
+  apply_mouse_ignore();
 
   island_win.once('ready-to-show', () => {
     if (!user_hidden && !fullscreen_hidden) {
@@ -230,6 +275,10 @@ export function create_island_window({
 
   island_win.on('closed', () => {
     stop_cursor_watcher();
+    clearTimeout(drag_release_timer);
+    drag_release_timer = null;
+    drag_armed = false;
+    renderer_ignore_mouse = true;
     screen.removeListener('display-metrics-changed', on_display_change);
     screen.removeListener('display-added', on_display_change);
     screen.removeListener('display-removed', on_display_change);

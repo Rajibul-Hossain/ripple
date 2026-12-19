@@ -18,13 +18,19 @@ namespace RippleHelper {
     public IRandomAccessStreamReference Thumb;
   }
 
-  internal static class FullscreenProbe {
+  internal static class Win32Native {
     [StructLayout(LayoutKind.Sequential)]
     public struct RECT {
       public int Left;
       public int Top;
       public int Right;
       public int Bottom;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct POINT {
+      public int X;
+      public int Y;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -36,29 +42,40 @@ namespace RippleHelper {
     }
 
     [DllImport("user32.dll")]
-    private static extern IntPtr GetForegroundWindow();
+    public static extern bool SetProcessDPIAware();
 
     [DllImport("user32.dll")]
-    private static extern bool IsWindowVisible(IntPtr hWnd);
+    public static extern IntPtr GetForegroundWindow();
 
     [DllImport("user32.dll")]
-    private static extern bool IsIconic(IntPtr hWnd);
+    public static extern bool IsWindowVisible(IntPtr hWnd);
 
     [DllImport("user32.dll")]
-    private static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
+    public static extern bool IsIconic(IntPtr hWnd);
 
     [DllImport("user32.dll")]
-    private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
+    public static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
+
+    [DllImport("user32.dll")]
+    public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
+    public static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
 
     [DllImport("user32.dll")]
-    private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint dwFlags);
+    public static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint dwFlags);
 
     [DllImport("user32.dll")]
-    private static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
+    public static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
 
+    [DllImport("user32.dll")]
+    public static extern bool GetCursorPos(out POINT lpPoint);
+
+    [DllImport("user32.dll")]
+    public static extern short GetAsyncKeyState(int vKey);
+  }
+
+  internal static class FullscreenProbe {
     private static bool IsIgnoredClass(string cls) {
       return cls == "Progman" ||
         cls == "WorkerW" ||
@@ -70,35 +87,35 @@ namespace RippleHelper {
     }
 
     public static bool IsFullscreenOnTarget(int excludePid, long rippleHwndVal) {
-      IntPtr fg = GetForegroundWindow();
+      IntPtr fg = Win32Native.GetForegroundWindow();
       if (fg == IntPtr.Zero) return false;
 
       IntPtr rippleHwnd = new IntPtr(rippleHwndVal);
       if (rippleHwnd != IntPtr.Zero && fg == rippleHwnd) return false;
-      if (!IsWindowVisible(fg) || IsIconic(fg)) return false;
+      if (!Win32Native.IsWindowVisible(fg) || Win32Native.IsIconic(fg)) return false;
 
       uint pid;
-      GetWindowThreadProcessId(fg, out pid);
+      Win32Native.GetWindowThreadProcessId(fg, out pid);
       if (excludePid > 0 && (int)pid == excludePid) return false;
 
       StringBuilder sb = new StringBuilder(128);
-      GetClassName(fg, sb, sb.Capacity);
+      Win32Native.GetClassName(fg, sb, sb.Capacity);
       if (IsIgnoredClass(sb.ToString())) return false;
 
-      IntPtr fgMon = MonitorFromWindow(fg, 2);
+      IntPtr fgMon = Win32Native.MonitorFromWindow(fg, 2);
       if (fgMon == IntPtr.Zero) return false;
 
       if (rippleHwnd != IntPtr.Zero) {
-        IntPtr rippleMon = MonitorFromWindow(rippleHwnd, 2);
+        IntPtr rippleMon = Win32Native.MonitorFromWindow(rippleHwnd, 2);
         if (rippleMon != IntPtr.Zero && fgMon != rippleMon) return false;
       }
 
-      MONITORINFO mi = new MONITORINFO();
-      mi.cbSize = Marshal.SizeOf(typeof(MONITORINFO));
-      if (!GetMonitorInfo(fgMon, ref mi)) return false;
+      Win32Native.MONITORINFO mi = new Win32Native.MONITORINFO();
+      mi.cbSize = Marshal.SizeOf(typeof(Win32Native.MONITORINFO));
+      if (!Win32Native.GetMonitorInfo(fgMon, ref mi)) return false;
 
-      RECT r;
-      if (!GetWindowRect(fg, out r)) return false;
+      Win32Native.RECT r;
+      if (!Win32Native.GetWindowRect(fg, out r)) return false;
 
       const int tol = 2;
       return r.Left <= mi.rcMonitor.Left + tol &&
@@ -108,16 +125,66 @@ namespace RippleHelper {
     }
   }
 
+  internal static class DragProbe {
+    private const int VK_LBUTTON = 0x01;
+
+    public static bool IsDragInZone(long rippleHwndVal, bool currentlyArmed) {
+      IntPtr rippleHwnd = new IntPtr(rippleHwndVal);
+      if (rippleHwnd == IntPtr.Zero) return false;
+      if (!Win32Native.IsWindowVisible(rippleHwnd) || Win32Native.IsIconic(rippleHwnd)) {
+        return false;
+      }
+
+      if ((Win32Native.GetAsyncKeyState(VK_LBUTTON) & 0x8000) == 0) {
+        return false;
+      }
+
+      if (!currentlyArmed && Win32Native.GetForegroundWindow() == rippleHwnd) {
+        return false;
+      }
+
+      Win32Native.RECT r;
+      if (!Win32Native.GetWindowRect(rippleHwnd, out r)) return false;
+
+      int w = r.Right - r.Left;
+      int h = r.Bottom - r.Top;
+      if (w <= 0 || h <= 0) return false;
+
+      Win32Native.POINT pt;
+      if (!Win32Native.GetCursorPos(out pt)) return false;
+
+      if (currentlyArmed) {
+        return pt.X >= r.Left - 24 &&
+          pt.X <= r.Right + 24 &&
+          pt.Y >= r.Top - 8 &&
+          pt.Y <= r.Bottom + 24;
+      }
+
+      int padX = w / 8;
+      int stripH = Math.Max(56, h / 5);
+      return pt.X >= r.Left + padX &&
+        pt.X <= r.Right - padX &&
+        pt.Y >= r.Top - 4 &&
+        pt.Y <= r.Top + stripH;
+    }
+  }
+
   internal static class Program {
     private static readonly object OutLock = new object();
     private static readonly object FsLock = new object();
+    private static readonly object DragLock = new object();
     private static readonly AutoResetEvent FsWake = new AutoResetEvent(false);
+    private static readonly AutoResetEvent DragWake = new AutoResetEvent(false);
 
     private static volatile bool _running = true;
     private static bool _fsEnabled;
     private static int _fsExcludePid;
     private static long _fsRippleHwnd;
     private static int _fsLast = -1;
+
+    private static bool _dragEnabled;
+    private static long _dragRippleHwnd;
+    private static bool _dragArmed;
 
     private static GlobalSystemMediaTransportControlsSessionManager _mgr;
     private static string _lastTrackKey = string.Empty;
@@ -379,7 +446,55 @@ namespace RippleHelper {
       }
     }
 
+    private static void DragLoop() {
+      while (_running) {
+        bool enabled;
+        long rippleHwnd;
+        bool wasArmed;
+
+        lock (DragLock) {
+          enabled = _dragEnabled;
+          rippleHwnd = _dragRippleHwnd;
+          wasArmed = _dragArmed;
+        }
+
+        if (!enabled) {
+          DragWake.WaitOne(500);
+          continue;
+        }
+
+        bool nowArmed = false;
+        try {
+          nowArmed = DragProbe.IsDragInZone(rippleHwnd, wasArmed);
+        } catch {
+          nowArmed = false;
+        }
+
+        bool changed = false;
+        lock (DragLock) {
+          if (_dragEnabled && nowArmed != _dragArmed) {
+            _dragArmed = nowArmed;
+            changed = true;
+          }
+        }
+
+        if (changed) {
+          WriteLineSafe(
+            nowArmed
+              ? "{\"type\":\"drag_arm\",\"active\":true}"
+              : "{\"type\":\"drag_arm\",\"active\":false}"
+          );
+        }
+
+        DragWake.WaitOne(40);
+      }
+    }
+
     public static void Main(string[] args) {
+      try {
+        Win32Native.SetProcessDPIAware();
+      } catch { }
+
       try {
         Console.InputEncoding = new UTF8Encoding(false);
         Console.OutputEncoding = new UTF8Encoding(false);
@@ -388,6 +503,10 @@ namespace RippleHelper {
       Thread fsThread = new Thread(FullscreenLoop);
       fsThread.IsBackground = true;
       fsThread.Start();
+
+      Thread dragThread = new Thread(DragLoop);
+      dragThread.IsBackground = true;
+      dragThread.Start();
 
       while (true) {
         string line = Console.In.ReadLine();
@@ -424,11 +543,40 @@ namespace RippleHelper {
             _fsLast = -1;
           }
           FsWake.Set();
+          continue;
+        }
+
+        if (line.StartsWith("drag:on", StringComparison.Ordinal)) {
+          string[] parts = line.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+          long hwnd = 0;
+          if (parts.Length >= 2) long.TryParse(parts[1], out hwnd);
+
+          lock (DragLock) {
+            _dragRippleHwnd = hwnd;
+            _dragArmed = false;
+            _dragEnabled = hwnd != 0;
+          }
+          DragWake.Set();
+          continue;
+        }
+
+        if (line == "drag:off") {
+          bool emitReset = false;
+          lock (DragLock) {
+            emitReset = _dragArmed;
+            _dragEnabled = false;
+            _dragArmed = false;
+          }
+          if (emitReset) {
+            WriteLineSafe("{\"type\":\"drag_arm\",\"active\":false}");
+          }
+          DragWake.Set();
         }
       }
 
       _running = false;
       FsWake.Set();
+      DragWake.Set();
     }
   }
 }

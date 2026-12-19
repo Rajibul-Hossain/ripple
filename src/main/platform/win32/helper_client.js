@@ -28,7 +28,9 @@ export function create_win_helper_client({
   let pending_media = null;
   let media_queue = Promise.resolve();
   let fs_listener = null;
+  let drag_listener = null;
   let fs_cfg = { enabled: false, exclude_pid: 0, ripple_hwnd: '0' };
+  let drag_cfg = { enabled: false, ripple_hwnd: '0' };
 
   function settle_media(val) {
     if (!pending_media) return;
@@ -43,6 +45,7 @@ export function create_win_helper_client({
     warm = false;
     buffer = '';
     settle_media(null);
+    drag_listener?.(false);
   }
 
   function write_line(child, line) {
@@ -66,6 +69,14 @@ export function create_win_helper_client({
     return write_line(child, 'fs:off');
   }
 
+  function sync_drag_cmd(child) {
+    if (!child) return false;
+    if (drag_cfg.enabled && drag_cfg.ripple_hwnd !== '0') {
+      return write_line(child, `drag:on ${drag_cfg.ripple_hwnd}`);
+    }
+    return write_line(child, 'drag:off');
+  }
+
   function handle_line(raw_line) {
     const trimmed = raw_line.trim();
     if (!trimmed) return;
@@ -87,10 +98,15 @@ export function create_win_helper_client({
 
     if (msg.type === 'fullscreen') {
       fs_listener?.(Boolean(msg.value));
+      return;
+    }
+
+    if (msg.type === 'drag_arm') {
+      drag_listener?.(Boolean(msg.active));
     }
   }
 
-  function ensure_proc({ sync_fs = true } = {}) {
+  function ensure_proc({ sync_fs = true, sync_drag = true } = {}) {
     if (disposed || !exe_path || !exists_sync(exe_path)) return null;
     if (proc && !proc.killed) return proc;
 
@@ -120,6 +136,9 @@ export function create_win_helper_client({
 
     if (sync_fs && fs_cfg.enabled) {
       sync_fullscreen_cmd(child);
+    }
+    if (sync_drag && drag_cfg.enabled) {
+      sync_drag_cmd(child);
     }
 
     return child;
@@ -182,10 +201,34 @@ export function create_win_helper_client({
     return sync_fullscreen_cmd(child);
   }
 
+  function on_drag_arm(cb) {
+    drag_listener = typeof cb === 'function' ? cb : null;
+  }
+
+  function set_drag_watch({ enabled = false, ripple_hwnd = '0' } = {}) {
+    drag_cfg = {
+      enabled: Boolean(enabled),
+      ripple_hwnd: String(ripple_hwnd || '0'),
+    };
+
+    if (!drag_cfg.enabled || drag_cfg.ripple_hwnd === '0') {
+      if (proc && !proc.killed) {
+        write_line(proc, 'drag:off');
+      }
+      return false;
+    }
+
+    const child = ensure_proc({ sync_drag: false });
+    if (!child) return false;
+    return sync_drag_cmd(child);
+  }
+
   function dispose() {
     disposed = true;
     fs_cfg = { enabled: false, exclude_pid: 0, ripple_hwnd: '0' };
+    drag_cfg = { enabled: false, ripple_hwnd: '0' };
     fs_listener = null;
+    drag_listener = null;
     const child = proc;
     proc = null;
     warm = false;
@@ -209,6 +252,8 @@ export function create_win_helper_client({
     request_media,
     on_fullscreen_change,
     set_fullscreen_watch,
+    on_drag_arm,
+    set_drag_watch,
     dispose,
   };
 }

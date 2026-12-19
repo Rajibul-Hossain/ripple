@@ -43,10 +43,10 @@ Instead of keeping heavy background PowerShell processes alive, Ripple compiles 
 - **Themes & Custom Styling:** Includes `Default`, `Invisible`, `Sleek Black`, and `Windows 95` themes, custom island/text colors, and HTTPS background image support.
 - **Multi-Monitor & Fullscreen Aware:** Pin Ripple to your primary monitor, lock to a specific display, or follow your cursor. Automatically hides whenever a fullscreen app or video runs on the same monitor.
 
-### 8-Tab Swipe Carousel
+### 9-Tab Swipe Carousel
 
 |   #   | Tab             | Capabilities                                                                                                                                                                                                       |
-| :---: | :-------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| :---: | :-------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
 | **1** | **Now Playing** | Native Windows SMTC integration (Spotify, YouTube, browsers, local players), play/pause/skip controls, album art with Deezer artist-art fallback, Spotify badge, live equalizer, and collapsed track-change peeks. |
 | **2** | **Dashboard**   | Live 12h/24h clock synced to location timezone, auto or custom-city weather (`°C`/`°F`), battery percentage, charging status, and configurable low-battery alerts.                                                 |
 | **3** | **Launchers**   | One-click desktop and web URI pins (Discord, Spotify, SMS, Tel, or custom schemes/URLs) with add, remove, reorder, and reset controls.                                                                             |
@@ -54,7 +54,8 @@ Instead of keeping heavy background PowerShell processes alive, Ripple compiles 
 | **5** | **Gemini**      | Embedded Gemini Web drawer powered by Electron `WebContentsView` with back, reload, open-in-browser, and session reset controls.                                                                                   |
 | **6** | **Clipboard**   | Real-time clipboard history tracker with external-copy pill toasts, one-click re-copy, per-item delete, and clear-all.                                                                                             |
 | **7** | **Tasks**       | Lightweight inline task manager with completion tracking, live stats, and one-click clear-completed.                                                                                                               |
-| **8** | **Settings**    | Auto-saving preferences for layout, Notch Mode, themes, animated borders, global shortcuts, displays, launch-at-startup, weather, and built-in updater controls.                                                   |
+| **8** | **Shelf**       | Magnetic top-edge Drop Shelf for parking local files, folders, screenshots, browser images, links, or text while switching apps—with native Windows file icons and one-drag OS drag-out directly into any window.  |
+| **9** | **Settings**    | Auto-saving preferences for layout, Notch Mode, themes, animated borders, global shortcuts, displays, launch-at-startup, weather, and built-in updater controls.                                                   |     |
 
 ### Native Performance & Lifecycle
 

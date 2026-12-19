@@ -1,10 +1,11 @@
-import { app, BrowserWindow, ipcMain } from 'electron';
+import { app, ipcMain } from 'electron';
 import { ipc } from '../shared/constants.js';
 import {
   focus_island_window,
   get_connected_displays,
   set_display_mode,
   set_island_height,
+  set_island_ignore_mouse,
   set_notch_mode,
   toggle_island_window,
 } from './window_mgr.js';
@@ -25,16 +26,16 @@ export function register_ipc_handlers({
   clipboard_svc,
   tasks_svc,
   gemini_view_svc,
+  shelf_svc,
+  beam_svc,
   startup_svc,
   shortcut_svc,
   fullscreen_svc,
   updater_svc,
 }) {
-  ipcMain.on(ipc.set_ignore_mouse, (event, ignore) => {
+  ipcMain.on(ipc.set_ignore_mouse, (_event, ignore) => {
     if (typeof ignore !== 'boolean') return;
-    const win = BrowserWindow.fromWebContents(event.sender);
-    if (!win || win.isDestroyed()) return;
-    win.setIgnoreMouseEvents(ignore, { forward: true });
+    set_island_ignore_mouse(ignore);
   });
 
   ipcMain.handle(ipc.set_window_height, (_event, height) => {
@@ -192,5 +193,48 @@ export function register_ipc_handlers({
       return { ok: false, state: gemini_view_svc?.get_state() };
     }
     return gemini_view_svc?.action(action);
+  });
+
+  ipcMain.handle(ipc.shelf_get, () => shelf_svc?.get_items() ?? []);
+
+  ipcMain.handle(ipc.shelf_add_files, (_event, paths) => {
+    return shelf_svc?.add_files(Array.isArray(paths) ? paths : []);
+  });
+
+  ipcMain.handle(ipc.shelf_add_text, (_event, text) => {
+    return shelf_svc?.add_text(typeof text === 'string' ? text : '');
+  });
+
+  ipcMain.handle(ipc.shelf_add_buffer, (_event, payload) => {
+    const opts = payload && typeof payload === 'object' ? payload : {};
+    return shelf_svc?.add_buffer(opts);
+  });
+
+  ipcMain.handle(ipc.shelf_remove, (_event, id) => {
+    return shelf_svc?.remove_item(typeof id === 'string' ? id : '');
+  });
+
+  ipcMain.handle(ipc.shelf_clear, () => shelf_svc?.clear() ?? []);
+
+  ipcMain.handle(ipc.shelf_reveal, (_event, id) => {
+    return Boolean(shelf_svc?.reveal_item(typeof id === 'string' ? id : ''));
+  });
+
+  ipcMain.on(ipc.shelf_start_drag, (event, id) => {
+    if (typeof id !== 'string' || !id) return;
+    shelf_svc?.start_drag(event.sender, id);
+  });
+
+  ipcMain.handle(ipc.beam_get_state, () => beam_svc?.get_state());
+
+  ipcMain.handle(ipc.beam_start, (_event, payload) => {
+    const opts = payload && typeof payload === 'object' ? payload : {};
+    return beam_svc?.start(opts);
+  });
+
+  ipcMain.handle(ipc.beam_stop, () => beam_svc?.stop());
+
+  ipcMain.handle(ipc.beam_select_ip, (_event, ip) => {
+    return beam_svc?.select_ip(typeof ip === 'string' ? ip : '');
   });
 }

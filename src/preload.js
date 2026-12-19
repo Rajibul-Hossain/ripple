@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron';
+import { contextBridge, ipcRenderer, webUtils } from 'electron';
 import { ipc } from './shared/constants.js';
 
 contextBridge.exposeInMainWorld(
@@ -21,6 +21,19 @@ contextBridge.exposeInMainWorld(
       const listener = () => cb();
       ipcRenderer.on(ipc.shortcut_toggle, listener);
       return () => ipcRenderer.removeListener(ipc.shortcut_toggle, listener);
+    },
+    on_drag_arm: (cb) => {
+      if (typeof cb !== 'function') return () => {};
+      const listener = (_event, active) => cb(Boolean(active));
+      ipcRenderer.on(ipc.drag_arm, listener);
+      return () => ipcRenderer.removeListener(ipc.drag_arm, listener);
+    },
+    get_path_for_file: (file) => {
+      try {
+        return webUtils.getPathForFile(file) || '';
+      } catch {
+        return '';
+      }
     },
     get_platform: () => ipcRenderer.invoke(ipc.get_platform),
     get_app_version: () => ipcRenderer.invoke(ipc.get_app_version),
@@ -72,6 +85,37 @@ contextBridge.exposeInMainWorld(
       const listener = (_event, payload) => cb(payload);
       ipcRenderer.on(ipc.gemini_state, listener);
       return () => ipcRenderer.removeListener(ipc.gemini_state, listener);
+    },
+    get_shelf: () => ipcRenderer.invoke(ipc.shelf_get),
+    add_shelf_files: (paths) => ipcRenderer.invoke(ipc.shelf_add_files, paths),
+    add_shelf_text: (text) => ipcRenderer.invoke(ipc.shelf_add_text, text),
+    add_shelf_buffer: (payload) =>
+      ipcRenderer.invoke(ipc.shelf_add_buffer, payload ?? {}),
+    remove_shelf_item: (id) => ipcRenderer.invoke(ipc.shelf_remove, id),
+    clear_shelf: () => ipcRenderer.invoke(ipc.shelf_clear),
+    reveal_shelf_item: (id) => ipcRenderer.invoke(ipc.shelf_reveal, id),
+    start_shelf_drag: (id) => ipcRenderer.send(ipc.shelf_start_drag, id),
+    on_shelf_update: (cb) => {
+      if (typeof cb !== 'function') return () => {};
+      const listener = (_event, items) => cb(items);
+      ipcRenderer.on(ipc.shelf_updated, listener);
+      return () => ipcRenderer.removeListener(ipc.shelf_updated, listener);
+    },
+    get_beam_state: () => ipcRenderer.invoke(ipc.beam_get_state),
+    start_beam: (opts) => ipcRenderer.invoke(ipc.beam_start, opts ?? {}),
+    stop_beam: () => ipcRenderer.invoke(ipc.beam_stop),
+    select_beam_ip: (ip) => ipcRenderer.invoke(ipc.beam_select_ip, ip),
+    on_beam_state: (cb) => {
+      if (typeof cb !== 'function') return () => {};
+      const listener = (_event, state) => cb(state);
+      ipcRenderer.on(ipc.beam_state, listener);
+      return () => ipcRenderer.removeListener(ipc.beam_state, listener);
+    },
+    on_beam_incoming: (cb) => {
+      if (typeof cb !== 'function') return () => {};
+      const listener = (_event, item) => cb(item);
+      ipcRenderer.on(ipc.beam_incoming, listener);
+      return () => ipcRenderer.removeListener(ipc.beam_incoming, listener);
     },
   }),
 );

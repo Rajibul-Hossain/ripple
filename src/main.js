@@ -5,6 +5,7 @@ import {
   clipboard,
   dialog,
   globalShortcut,
+  nativeImage,
   session,
   shell,
   WebContentsView,
@@ -16,6 +17,7 @@ import {
   create_island_window,
   get_island_hwnd,
   get_island_window,
+  set_drag_armed,
   set_fullscreen_hidden,
 } from './main/window_mgr.js';
 import {
@@ -30,6 +32,8 @@ import { create_launcher_svc } from './main/services/launcher_svc.js';
 import { create_clipboard_svc } from './main/services/clipboard_svc.js';
 import { create_tasks_svc } from './main/services/tasks_svc.js';
 import { create_gemini_view_svc } from './main/services/gemini_view_svc.js';
+import { create_shelf_svc } from './main/services/shelf_svc.js';
+import { create_beam_svc } from './main/services/beam_svc.js';
 import { create_startup_svc } from './main/services/startup_svc.js';
 import { create_updater_svc } from './main/services/updater_svc.js';
 import { create_shortcut_svc } from './main/services/shortcut_svc.js';
@@ -54,6 +58,8 @@ let win_helper = null;
 let media_svc = null;
 let clipboard_svc = null;
 let gemini_view_svc = null;
+let shelf_svc = null;
+let beam_svc = null;
 let updater_svc = null;
 let shortcut_svc = null;
 let fullscreen_svc = null;
@@ -63,6 +69,22 @@ function resolve_tray_icon_path() {
     return path.join(process.resourcesPath, 'icon.ico');
   }
   return path.join(app.getAppPath(), 'src', 'renderer', 'assets', 'icon.ico');
+}
+
+function create_drag_fallback_icon() {
+  const size = 32;
+  const buf = Buffer.alloc(size * size * 4);
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const idx = (y * size + x) * 4;
+      const edge = x < 2 || y < 2 || x >= size - 2 || y >= size - 2;
+      buf[idx] = edge ? 248 : 30;
+      buf[idx + 1] = edge ? 189 : 24;
+      buf[idx + 2] = edge ? 56 : 20;
+      buf[idx + 3] = 240;
+    }
+  }
+  return nativeImage.createFromBitmap(buf, { width: size, height: size });
 }
 
 function init_window(
@@ -107,6 +129,11 @@ function init_window(
     }
   });
 
+  win_helper?.set_drag_watch({
+    enabled: true,
+    ripple_hwnd: get_island_hwnd(),
+  });
+
   return win;
 }
 
@@ -128,6 +155,37 @@ app.whenReady().then(async () => {
   const tasks_svc = create_tasks_svc(data_dir);
   const startup_svc = create_startup_svc({ app_api: app });
 
+  shelf_svc = create_shelf_svc({
+    data_dir,
+    get_file_icon: (file_path) =>
+      app.getFileIcon(file_path, { size: 'normal' }),
+    create_fallback_icon: create_drag_fallback_icon,
+    reveal_fn: (file_path) => shell.showItemInFolder(file_path),
+    on_change: (items) => {
+      beam_svc?.notify_shelf_changed();
+      const win = get_island_window();
+      if (win && !win.isDestroyed()) {
+        win.webContents.send(ipc.shelf_updated, items);
+      }
+    },
+  });
+
+  beam_svc = create_beam_svc({
+    shelf_svc,
+    on_state: (state) => {
+      const win = get_island_window();
+      if (win && !win.isDestroyed()) {
+        win.webContents.send(ipc.beam_state, state);
+      }
+    },
+    on_incoming: (item) => {
+      const win = get_island_window();
+      if (win && !win.isDestroyed()) {
+        win.webContents.send(ipc.beam_incoming, item);
+      }
+    },
+  });
+
   if (process.platform === 'win32') {
     const exe_path = resolve_win_helper_exe({
       is_packaged: app.isPackaged,
@@ -135,6 +193,7 @@ app.whenReady().then(async () => {
       cwd: app.getAppPath(),
     });
     win_helper = create_win_helper_client({ exe_path });
+    win_helper.on_drag_arm((active) => set_drag_armed(active));
   }
 
   updater_svc = create_updater_svc({
@@ -223,6 +282,8 @@ app.whenReady().then(async () => {
     clipboard_svc,
     tasks_svc,
     gemini_view_svc,
+    shelf_svc,
+    beam_svc,
     startup_svc,
     shortcut_svc,
     fullscreen_svc,
@@ -264,6 +325,7 @@ app.on('before-quit', () => {
   fullscreen_svc?.dispose();
   updater_svc?.dispose();
   gemini_view_svc?.dispose();
+  beam_svc?.dispose();
   clipboard_svc?.stop();
   media_svc?.dispose();
   win_helper?.dispose();

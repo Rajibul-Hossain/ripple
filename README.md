@@ -55,6 +55,7 @@ Instead of keeping heavy background PowerShell processes alive, Ripple compiles 
 | **6** | **Clipboard**   | Real-time clipboard history tracker with external-copy pill toasts, one-click re-copy, per-item delete, and clear-all.                                                                                             |
 | **7** | **Tasks**       | Lightweight inline task manager with completion tracking, live stats, and one-click clear-completed.                                                                                                               |
 | **8** | **Shelf**       | Magnetic top-edge Drop Shelf for parking local files, folders, screenshots, browser images, links, or text while switching apps—with native Windows file icons and one-drag OS drag-out directly into any window.  |
+
 | **9** | **Settings**    | Auto-saving preferences for layout, Notch Mode, themes, animated borders, global shortcuts, displays, launch-at-startup, weather, and built-in updater controls.                                                   |     |
 
 ### Native Performance & Lifecycle

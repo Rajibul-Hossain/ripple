@@ -9,7 +9,7 @@
 [![Downloads](https://img.shields.io/github/downloads/Rajibul-Hossain/ripple/total?style=for-the-badge&color=4ade80)](https://github.com/Rajibul-Hossain/ripple/releases)
 [![CI Release](https://img.shields.io/github/actions/workflow/status/Rajibul-Hossain/ripple/release.yml?style=for-the-badge&label=Build)](https://github.com/Rajibul-Hossain/ripple/actions/workflows/release.yml)
 [![Windows x64](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078d4?style=for-the-badge&logo=windows)](https://github.com/Rajibul-Hossain/ripple/releases/latest)
-[![License: MIT](https://img.shields.io/github/license/Rajibul-Hossain/ripple?style=for-the-badge&color=a855f7)](LICENSE)
+[![License: GPL v3](https://img.shields.io/github/license/Rajibul-Hossain/ripple?style=for-the-badge&color=a855f7)](LICENSE)
 
 [Download Latest Installer](https://github.com/Rajibul-Hossain/ripple/releases/latest) · [Demo](#demo) · [Features](#features) · [Architecture](#architecture) · [Build from Source](#development)
 
@@ -170,4 +170,13 @@ npm start
 
 ## License
 
-MIT © [Rajibul Hossain](https://github.com/Rajibul-Hossain)
+**GNU General Public License v3.0 (GPL-3.0)**
+
+Copyright (c) 2026 Rajibul Hossain
+
+Ripple is free and open-source software licensed under the GNU General Public License v3.0.
+
+You are free to use, modify, and redistribute this software under the terms of the GPL-3.0 license.
+
+See the [LICENSE](LICENSE) file for the complete license text.
+

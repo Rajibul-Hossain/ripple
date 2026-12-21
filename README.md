@@ -1,3 +1,4 @@
+
 <div align="center">
 
 # Ripple
@@ -45,18 +46,17 @@ Instead of keeping heavy background PowerShell processes alive, Ripple compiles 
 
 ### 9-Tab Swipe Carousel
 
-|   #   | Tab             | Capabilities                                                                                                                                                                                                       |
-| :---: | :-------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| # | Tab | Capabilities |
+| :---: | :--- | :--- |
 | **1** | **Now Playing** | Native Windows SMTC integration (Spotify, YouTube, browsers, local players), play/pause/skip controls, album art with Deezer artist-art fallback, Spotify badge, live equalizer, and collapsed track-change peeks. |
-| **2** | **Dashboard**   | Live 12h/24h clock synced to location timezone, auto or custom-city weather (`°C`/`°F`), battery percentage, charging status, and configurable low-battery alerts.                                                 |
-| **3** | **Launchers**   | One-click desktop and web URI pins (Discord, Spotify, SMS, Tel, or custom schemes/URLs) with add, remove, reorder, and reset controls.                                                                             |
-| **4** | **Search**      | Instant web search and direct URL launcher from anywhere via global shortcut.                                                                                                                                      |
-| **5** | **Gemini**      | Embedded Gemini Web drawer powered by Electron `WebContentsView` with back, reload, open-in-browser, and session reset controls.                                                                                   |
-| **6** | **Clipboard**   | Real-time clipboard history tracker with external-copy pill toasts, one-click re-copy, per-item delete, and clear-all.                                                                                             |
-| **7** | **Tasks**       | Lightweight inline task manager with completion tracking, live stats, and one-click clear-completed.                                                                                                               |
-| **8** | **Shelf**       | Magnetic top-edge Drop Shelf for parking local files, folders, screenshots, browser images, links, or text while switching apps—with native Windows file icons and one-drag OS drag-out directly into any window.  |
-
-| **9** | **Settings**    | Auto-saving preferences for layout, Notch Mode, themes, animated borders, global shortcuts, displays, launch-at-startup, weather, and built-in updater controls.                                                   |     |
+| **2** | **Dashboard** | Live 12h/24h clock synced to location timezone, auto or custom-city weather (`°C`/`°F`), battery percentage, charging status, and configurable low-battery alerts. |
+| **3** | **Launchers** | One-click desktop and web URI pins (Discord, Spotify, SMS, Tel, or custom schemes/URLs) with add, remove, reorder, and reset controls. |
+| **4** | **Search** | Instant web search and direct URL launcher from anywhere via global shortcut. |
+| **5** | **Gemini** | Embedded Gemini Web drawer powered by Electron `WebContentsView` with back, reload, open-in-browser, and session reset controls. |
+| **6** | **Clipboard** | Real-time clipboard history tracker with external-copy pill toasts, one-click re-copy, per-item delete, and clear-all. |
+| **7** | **Tasks** | Lightweight inline task manager with completion tracking, live stats, and one-click clear-completed. |
+| **8** | **Shelf** | Magnetic top-edge Drop Shelf for parking local files, folders, screenshots, browser images, links, or text while switching apps—with native Windows file icons and one-drag OS drag-out directly into any window. |
+| **9** | **Settings** | Auto-saving preferences for layout, Notch Mode, themes, animated borders, global shortcuts, displays, launch-at-startup, weather, and built-in updater controls. |
 
 ### Native Performance & Lifecycle
 
@@ -78,14 +78,14 @@ Instead of keeping heavy background PowerShell processes alive, Ripple compiles 
 
 ## Controls & Shortcuts
 
-| Input                                            | Action                                                                                               |
-| :----------------------------------------------- | :--------------------------------------------------------------------------------------------------- |
-| **Hover pill**                                   | Expands into peek state with time & weather (or active track title)                                  |
-| **Click pill**                                   | Opens the active tab (or jumps directly to Media / Dashboard / Clipboard / Settings for live events) |
-| **Click & drag horizontally**                    | Swipes smoothly across all 8 tabs                                                                    |
-| **Global Shortcut** (`Ctrl+Shift+Space` default) | Toggles and focuses Ripple from any app                                                              |
-| **`Esc` or click outside**                       | Collapses Ripple back to the top pill or notch                                                       |
-| **Tray icon right-click**                        | Toggle visibility, check/install updates, or quit                                                    |
+| Input | Action |
+| :--- | :--- |
+| **Hover pill** | Expands into peek state with time & weather (or active track title) |
+| **Click pill** | Opens the active tab (or jumps directly to Media / Dashboard / Clipboard / Settings for live events) |
+| **Click & drag horizontally** | Swipes smoothly across all 8 tabs |
+| **Global Shortcut** (`Ctrl+Shift+Space` default) | Toggles and focuses Ripple from any app |
+| **`Esc` or click outside** | Collapses Ripple back to the top pill or notch |
+| **Tray icon right-click** | Toggle visibility, check/install updates, or quit |
 
 ---
 
@@ -138,7 +138,7 @@ ripple/
 ### Run Locally
 
 ```powershell
-git clone [https://github.com/Rajibul-Hossain/ripple.git](https://github.com/Rajibul-Hossain/ripple.git)
+git clone https://github.com/Rajibul-Hossain/ripple.git
 cd ripple
 npm install
 npm start
@@ -148,14 +148,14 @@ npm start
 
 ### Scripts
 
-| Command                | Description                                                               |
-| :--------------------- | :------------------------------------------------------------------------ |
-| `npm start`            | Compiles `ripple_helper.exe` (if changed) and starts Ripple in dev mode   |
-| `npm run build:helper` | Compiles `native/ripple_helper.cs` → `build/win32/ripple_helper.exe`      |
-| `npm run lint`         | Runs `oxlint` and `oxfmt --check`                                         |
-| `npm run lint:fix`     | Auto-fixes lint warnings and formats all files                            |
-| `npm test`             | Runs all 28 Vitest unit test suites (127 tests)                           |
-| `npm run make`         | Packages the app and builds the Squirrel Windows installer in `out/make/` |
+| Command | Description |
+| :--- | :--- |
+| `npm start` | Compiles `ripple_helper.exe` (if changed) and starts Ripple in dev mode |
+| `npm run build:helper` | Compiles `native/ripple_helper.cs` → `build/win32/ripple_helper.exe` |
+| `npm run lint` | Runs `oxlint` and `oxfmt --check` |
+| `npm run lint:fix` | Auto-fixes lint warnings and formats all files |
+| `npm test` | Runs all 28 Vitest unit test suites (127 tests) |
+| `npm run make` | Packages the app and builds the Squirrel Windows installer in `out/make/` |
 
 ---
 

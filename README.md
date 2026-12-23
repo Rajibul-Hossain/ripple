@@ -8,7 +8,7 @@
 [![Downloads](https://img.shields.io/github/downloads/Rajibul-Hossain/ripple/total?style=for-the-badge&color=4ade80)](https://github.com/Rajibul-Hossain/ripple/releases)
 [![CI Release](https://img.shields.io/github/actions/workflow/status/Rajibul-Hossain/ripple/release.yml?style=for-the-badge&label=Build)](https://github.com/Rajibul-Hossain/ripple/actions/workflows/release.yml)
 [![Windows x64](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078d4?style=for-the-badge&logo=windows)](https://github.com/Rajibul-Hossain/ripple/releases/latest)
-[![License: MIT](https://img.shields.io/github/license/Rajibul-Hossain/ripple?style=for-the-badge&color=a855f7)](LICENSE)
+[![License: GPL-2.0-only](https://img.shields.io/github/license/Rajibul-Hossain/ripple?style=for-the-badge&color=a855f7)](LICENSE)
 
 [Download Latest Installer](https://github.com/Rajibul-Hossain/ripple/releases/latest) · [Demo](#demo) · [Features](#features) · [Architecture](#architecture) · [Build from Source](#development)
 
@@ -169,4 +169,4 @@ npm start
 
 ## License
 
-MIT © [Rajibul Hossain](https://github.com/Rajibul-Hossain)
+GPL-2.0-only © [Rajibul Hossain](https://github.com/Rajibul-Hossain)

@@ -5,7 +5,7 @@
   "private": true,
   "description": "Windows desktop dynamic island overlay with media controls, embedded Gemini Web, clipboard history, tasks, and quick launchers",
   "keywords": [],
-  "license": "MIT",
+  "license": "GPL-2.0-only",
   "author": {
     "name": "Rajibul Hossain",
     "email": "rajibul.hossainforschool@gmail.com"

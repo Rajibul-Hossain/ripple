@@ -458,6 +458,15 @@ export default function SettingsTab() {
         <h3 className="settings_group_title">Features</h3>
 
         <div className="settings_row">
+          <span className="settings_label">Ripple Lookup</span>
+          <Toggle
+            label="Ripple Lookup"
+            checked={settings.lookup_enabled}
+            on_change={(val) => update_setting({ lookup_enabled: val })}
+          />
+        </div>
+
+        <div className="settings_row">
           <span className="settings_label">Hide in Fullscreen</span>
           <Toggle
             label="Hide in Fullscreen"

@@ -45,17 +45,25 @@ const winmd_dir = path.join(
   'System32',
   'WinMetadata',
 );
+const wpf_dir = path.join(fx_dir, 'WPF');
 
 const required_refs = [
   path.join(fx_dir, 'System.Runtime.WindowsRuntime.dll'),
+  path.join(fx_dir, 'System.Windows.Forms.dll'),
+  path.join(fx_dir, 'System.Drawing.dll'),
+  path.join(wpf_dir, 'WindowsBase.dll'),
+  path.join(wpf_dir, 'UIAutomationClient.dll'),
+  path.join(wpf_dir, 'UIAutomationTypes.dll'),
   path.join(winmd_dir, 'Windows.Foundation.winmd'),
+  path.join(winmd_dir, 'Windows.Globalization.winmd'),
+  path.join(winmd_dir, 'Windows.Graphics.winmd'),
   path.join(winmd_dir, 'Windows.Media.winmd'),
   path.join(winmd_dir, 'Windows.Storage.winmd'),
 ];
 
 for (const ref_path of required_refs) {
   if (!fs.existsSync(ref_path)) {
-    console.error(`Missing required WinRT reference: ${ref_path}`);
+    console.error(`Missing required .NET/WinRT reference: ${ref_path}`);
     process.exit(1);
   }
 }

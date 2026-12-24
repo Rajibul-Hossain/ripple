@@ -101,5 +101,21 @@ contextBridge.exposeInMainWorld(
       ipcRenderer.on(ipc.shelf_updated, listener);
       return () => ipcRenderer.removeListener(ipc.shelf_updated, listener);
     },
+    on_lookup_state: (cb) => {
+      if (typeof cb !== 'function') return () => {};
+      const listener = (_event, payload) => cb(payload);
+      ipcRenderer.on(ipc.lookup_state, listener);
+      return () => ipcRenderer.removeListener(ipc.lookup_state, listener);
+    },
+    lookup_action: (action) =>
+      ipcRenderer.invoke(ipc.lookup_action, action ?? {}),
+    lookup_set_ignore_mouse: (ignore) =>
+      ipcRenderer.send(ipc.lookup_set_ignore_mouse, Boolean(ignore)),
+    on_lookup_open_gemini: (cb) => {
+      if (typeof cb !== 'function') return () => {};
+      const listener = (_event, payload) => cb(payload);
+      ipcRenderer.on(ipc.lookup_open_gemini, listener);
+      return () => ipcRenderer.removeListener(ipc.lookup_open_gemini, listener);
+    },
   }),
 );

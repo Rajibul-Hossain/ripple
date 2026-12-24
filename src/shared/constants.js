@@ -56,6 +56,10 @@ export const ipc = {
   shelf_reveal: 'shelf:reveal',
   shelf_start_drag: 'shelf:start-drag',
   shelf_updated: 'shelf:updated',
+  lookup_state: 'lookup:state',
+  lookup_action: 'lookup:action',
+  lookup_set_ignore_mouse: 'lookup:set-ignore-mouse',
+  lookup_open_gemini: 'lookup:open-gemini',
 };
 
 export const tabs = [

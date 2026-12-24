@@ -70,6 +70,9 @@ export function is_valid_display_mode(val) {
 
 export function sanitize_settings(patch, base = default_settings) {
   const next = { ...default_settings, ...base };
+  if (typeof next.lookup_enabled !== 'boolean') {
+    next.lookup_enabled = default_settings.lookup_enabled;
+  }
   if (!patch || typeof patch !== 'object') return next;
 
   if (valid_time_formats.includes(patch.time_format)) {
@@ -97,6 +100,7 @@ export function sanitize_settings(patch, base = default_settings) {
   }
 
   for (const key of [
+    'lookup_enabled',
     'auto_start',
     'hide_fullscreen',
     'track_peek',

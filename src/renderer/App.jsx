@@ -60,25 +60,24 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const unsub = window.ripple?.on_update_state?.((st) => {
-      if (st?.status !== 'ready') return;
-      const key = st.release_name || 'ready';
-      if (notified_update_ref.current === key) return;
-      notified_update_ref.current = key;
-      trigger_toast(
-        {
-          kind: 'update_ready',
-          label: 'Update Ready',
-          detail: st.release_name
-            ? `${st.release_name} · Click to restart`
-            : 'Click to restart',
-          tab_id: 'settings',
-        },
-        6000,
-      );
+    const unsub = window.ripple?.on_lookup_open_gemini?.(({ term }) => {
+      const ai_idx = tab_index_by_id('ai') ?? 4;
+      set_tab(ai_idx);
+      set_expanded(true);
+      if (term) {
+        trigger_toast(
+          {
+            kind: 'info',
+            label: 'Prompt Copied',
+            detail: `Press Ctrl+V in Gemini for "${term}"`,
+            tab_id: 'ai',
+          },
+          3000,
+        );
+      }
     });
     return () => unsub?.();
-  }, [trigger_toast]);
+  }, [set_tab, set_expanded, trigger_toast]);
 
   const collapse_island = useCallback(() => {
     set_expanded(false);

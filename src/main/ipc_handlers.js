@@ -27,6 +27,7 @@ export function register_ipc_handlers({
   tasks_svc,
   gemini_view_svc,
   shelf_svc,
+  lookup_svc,
   startup_svc,
   shortcut_svc,
   fullscreen_svc,
@@ -91,6 +92,9 @@ export function register_ipc_handlers({
     if (patch && typeof patch.hide_fullscreen === 'boolean') {
       fullscreen_svc?.set_enabled(saved.hide_fullscreen);
     }
+    if (patch && typeof patch.lookup_enabled === 'boolean') {
+      lookup_svc?.set_enabled(saved.lookup_enabled);
+    }
     return saved;
   });
 
@@ -101,6 +105,7 @@ export function register_ipc_handlers({
     set_display_mode(saved.display_mode);
     set_notch_mode(saved.notch_mode);
     fullscreen_svc?.set_enabled(saved.hide_fullscreen);
+    lookup_svc?.set_enabled(saved.lookup_enabled);
     return saved;
   });
 
@@ -222,5 +227,16 @@ export function register_ipc_handlers({
   ipcMain.on(ipc.shelf_start_drag, (event, id) => {
     if (typeof id !== 'string' || !id) return;
     shelf_svc?.start_drag(event.sender, id);
+  });
+
+  ipcMain.handle(ipc.lookup_action, (_event, action) => {
+    return lookup_svc?.handle_action(
+      action && typeof action === 'object' ? action : {},
+    );
+  });
+
+  ipcMain.on(ipc.lookup_set_ignore_mouse, (_event, ignore) => {
+    if (typeof ignore !== 'boolean') return;
+    lookup_svc?.set_ignore_mouse(ignore);
   });
 }

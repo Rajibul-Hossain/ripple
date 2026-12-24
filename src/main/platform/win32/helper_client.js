@@ -4,6 +4,9 @@ import path from 'node:path';
 
 const cold_timeout_ms = 4000;
 const request_timeout_ms = 2000;
+const uia_timeout_ms = 260;
+const copy_timeout_ms = 900;
+const screen_timeout_ms = 2600;
 
 export function resolve_win_helper_exe({
   is_packaged = false,
@@ -27,10 +30,15 @@ export function create_win_helper_client({
   let disposed = false;
   let pending_media = null;
   let media_queue = Promise.resolve();
+  let pending_capture = null;
+  let pending_copy = null;
+  let pending_screen = null;
   let fs_listener = null;
   let drag_listener = null;
+  let lookup_listener = null;
   let fs_cfg = { enabled: false, exclude_pid: 0, ripple_hwnd: '0' };
   let drag_cfg = { enabled: false, ripple_hwnd: '0' };
+  let lookup_cfg = { enabled: false, ripple_hwnd: '0' };
 
   function settle_media(val) {
     if (!pending_media) return;
@@ -40,11 +48,38 @@ export function create_win_helper_client({
     cur.resolve(val);
   }
 
+  function settle_capture(val) {
+    if (!pending_capture) return;
+    const cur = pending_capture;
+    pending_capture = null;
+    clearTimeout(cur.timer);
+    cur.resolve(val);
+  }
+
+  function settle_copy(val) {
+    if (!pending_copy) return;
+    const cur = pending_copy;
+    pending_copy = null;
+    clearTimeout(cur.timer);
+    cur.resolve(val);
+  }
+
+  function settle_screen(val) {
+    if (!pending_screen) return;
+    const cur = pending_screen;
+    pending_screen = null;
+    clearTimeout(cur.timer);
+    cur.resolve(val);
+  }
+
   function cleanup_proc() {
     proc = null;
     warm = false;
     buffer = '';
     settle_media(null);
+    settle_capture(null);
+    settle_copy(false);
+    settle_screen(null);
     drag_listener?.(false);
   }
 
@@ -77,6 +112,14 @@ export function create_win_helper_client({
     return write_line(child, 'drag:off');
   }
 
+  function sync_lookup_cmd(child) {
+    if (!child) return false;
+    if (lookup_cfg.enabled) {
+      return write_line(child, `lookup:on ${lookup_cfg.ripple_hwnd}`);
+    }
+    return write_line(child, 'lookup:off');
+  }
+
   function handle_line(raw_line) {
     const trimmed = raw_line.trim();
     if (!trimmed) return;
@@ -103,10 +146,40 @@ export function create_win_helper_client({
 
     if (msg.type === 'drag_arm') {
       drag_listener?.(Boolean(msg.active));
+      return;
+    }
+
+    if (msg.type === 'lookup_capture') {
+      settle_capture(msg);
+      return;
+    }
+
+    if (msg.type === 'lookup_copy') {
+      settle_copy(Boolean(msg.ok));
+      return;
+    }
+
+    if (msg.type === 'lookup_screen') {
+      settle_screen(msg);
+      return;
+    }
+
+    if (
+      msg.type === 'lookup_caps' ||
+      msg.type === 'lookup_start' ||
+      msg.type === 'lookup_depth' ||
+      msg.type === 'lookup_end' ||
+      msg.type === 'lookup_mouse_down'
+    ) {
+      lookup_listener?.(msg);
     }
   }
 
-  function ensure_proc({ sync_fs = true, sync_drag = true } = {}) {
+  function ensure_proc({
+    sync_fs = true,
+    sync_drag = true,
+    sync_lookup = true,
+  } = {}) {
     if (disposed || !exe_path || !exists_sync(exe_path)) return null;
     if (proc && !proc.killed) return proc;
 
@@ -139,6 +212,9 @@ export function create_win_helper_client({
     }
     if (sync_drag && drag_cfg.enabled) {
       sync_drag_cmd(child);
+    }
+    if (sync_lookup && lookup_cfg.enabled) {
+      sync_lookup_cmd(child);
     }
 
     return child;
@@ -223,16 +299,108 @@ export function create_win_helper_client({
     return sync_drag_cmd(child);
   }
 
+  function on_lookup_event(cb) {
+    lookup_listener = typeof cb === 'function' ? cb : null;
+  }
+
+  function set_lookup_watch({ enabled = false, ripple_hwnd = '0' } = {}) {
+    lookup_cfg = {
+      enabled: Boolean(enabled),
+      ripple_hwnd: String(ripple_hwnd || '0'),
+    };
+
+    if (!lookup_cfg.enabled) {
+      if (proc && !proc.killed) {
+        write_line(proc, 'lookup:off');
+      }
+      return false;
+    }
+
+    const child = ensure_proc({ sync_lookup: false });
+    if (!child) return false;
+    return sync_lookup_cmd(child);
+  }
+
+  function request_lookup_capture(exclude_hwnd = '0') {
+    if (disposed) return Promise.resolve(null);
+    return new Promise((resolve) => {
+      const child = ensure_proc();
+      if (!child || !child.stdin?.writable) {
+        resolve(null);
+        return;
+      }
+      settle_capture(null);
+      const timer = setTimeout(() => settle_capture(null), uia_timeout_ms);
+      pending_capture = { resolve, timer };
+      if (!write_line(child, `lookup:capture ${String(exclude_hwnd || '0')}`)) {
+        settle_capture(null);
+      }
+    });
+  }
+
+  function request_lookup_copy() {
+    if (disposed) return Promise.resolve(false);
+    return new Promise((resolve) => {
+      const child = ensure_proc();
+      if (!child || !child.stdin?.writable) {
+        resolve(false);
+        return;
+      }
+      settle_copy(false);
+      const timer = setTimeout(() => settle_copy(false), copy_timeout_ms);
+      pending_copy = { resolve, timer };
+      if (!write_line(child, 'lookup:send_copy')) {
+        settle_copy(false);
+      }
+    });
+  }
+
+  function request_lookup_screen({ x = 0, y = 0, allow_visual = false } = {}) {
+    if (disposed) return Promise.resolve(null);
+    return new Promise((resolve) => {
+      const child = ensure_proc();
+      if (!child || !child.stdin?.writable) {
+        resolve(null);
+        return;
+      }
+      settle_screen(null);
+      const timer = setTimeout(() => settle_screen(null), screen_timeout_ms);
+      pending_screen = { resolve, timer };
+      const cmd = `lookup:screen ${Math.round(x)} ${Math.round(y)} ${allow_visual ? 1 : 0}`;
+      if (!write_line(child, cmd)) {
+        settle_screen(null);
+      }
+    });
+  }
+
+  function reset_lookup() {
+    if (!proc || proc.killed) return false;
+    return write_line(proc, 'lookup:reset');
+  }
+
+  function set_lookup_dismiss_watch(active) {
+    if (!proc || proc.killed) return false;
+    return write_line(
+      proc,
+      active ? 'lookup:dismiss_on' : 'lookup:dismiss_off',
+    );
+  }
+
   function dispose() {
     disposed = true;
     fs_cfg = { enabled: false, exclude_pid: 0, ripple_hwnd: '0' };
     drag_cfg = { enabled: false, ripple_hwnd: '0' };
+    lookup_cfg = { enabled: false, ripple_hwnd: '0' };
     fs_listener = null;
     drag_listener = null;
+    lookup_listener = null;
     const child = proc;
     proc = null;
     warm = false;
     settle_media(null);
+    settle_capture(null);
+    settle_copy(false);
+    settle_screen(null);
 
     if (!child || child.killed) return;
     try {
@@ -254,6 +422,13 @@ export function create_win_helper_client({
     set_fullscreen_watch,
     on_drag_arm,
     set_drag_watch,
+    on_lookup_event,
+    set_lookup_watch,
+    request_lookup_capture,
+    request_lookup_copy,
+    request_lookup_screen,
+    reset_lookup,
+    set_lookup_dismiss_watch,
     dispose,
   };
 }

@@ -15,11 +15,13 @@ import started from 'electron-squirrel-startup';
 import { ipc } from './shared/constants.js';
 import {
   create_island_window,
+  focus_island_window,
   get_island_hwnd,
   get_island_window,
   set_drag_armed,
   set_fullscreen_hidden,
 } from './main/window_mgr.js';
+import { create_lookup_window_mgr } from './main/lookup_window_mgr.js';
 import {
   create_tray,
   destroy_tray,
@@ -33,6 +35,8 @@ import { create_clipboard_svc } from './main/services/clipboard_svc.js';
 import { create_tasks_svc } from './main/services/tasks_svc.js';
 import { create_gemini_view_svc } from './main/services/gemini_view_svc.js';
 import { create_shelf_svc } from './main/services/shelf_svc.js';
+import { create_lookup_data_svc } from './main/services/lookup_data_svc.js';
+import { create_lookup_svc } from './main/services/lookup_svc.js';
 import { create_startup_svc } from './main/services/startup_svc.js';
 import { create_updater_svc } from './main/services/updater_svc.js';
 import { create_shortcut_svc } from './main/services/shortcut_svc.js';
@@ -58,6 +62,7 @@ let media_svc = null;
 let clipboard_svc = null;
 let gemini_view_svc = null;
 let shelf_svc = null;
+let lookup_svc = null;
 let updater_svc = null;
 let shortcut_svc = null;
 let fullscreen_svc = null;
@@ -244,6 +249,49 @@ app.whenReady().then(async () => {
     },
   });
 
+  if (process.platform === 'win32') {
+    const lookup_window_mgr = create_lookup_window_mgr({
+      preload_path: path.join(__dirname, 'preload.cjs'),
+      dev_url: MAIN_WINDOW_VITE_DEV_SERVER_URL,
+      html_path: path.join(
+        __dirname,
+        `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`,
+      ),
+      ipc_state_channel: ipc.lookup_state,
+    });
+    const lookup_data_svc = create_lookup_data_svc();
+    lookup_svc = create_lookup_svc({
+      helper_client: win_helper,
+      window_mgr: lookup_window_mgr,
+      data_svc: lookup_data_svc,
+      clipboard_api: clipboard,
+      clipboard_svc,
+      native_image: nativeImage,
+      global_shortcut: globalShortcut,
+      get_island_hwnd,
+      open_external: (url) => shell.openExternal(url),
+      on_ask_gemini: async (term) => {
+        const prompt = `Explain "${term}" concisely with key context and examples.`;
+        await clipboard_svc?.copy_item(prompt);
+        focus_island_window();
+        const win = get_island_window();
+        if (win && !win.isDestroyed()) {
+          win.webContents.send(ipc.lookup_open_gemini, { term, prompt });
+        }
+      },
+      on_ask_gemini_image: async () => {
+        focus_island_window();
+        const win = get_island_window();
+        if (win && !win.isDestroyed()) {
+          win.webContents.send(ipc.lookup_open_gemini, {
+            term: 'Image',
+            is_image: true,
+          });
+        }
+      },
+    });
+  }
+
   media_svc = create_platform_media({
     platform: process.platform,
     helper_client: win_helper,
@@ -264,6 +312,7 @@ app.whenReady().then(async () => {
     tasks_svc,
     gemini_view_svc,
     shelf_svc,
+    lookup_svc,
     startup_svc,
     shortcut_svc,
     fullscreen_svc,
@@ -271,6 +320,7 @@ app.whenReady().then(async () => {
   });
 
   init_window(saved_settings.display_mode, saved_settings.notch_mode);
+  lookup_svc?.set_enabled(saved_settings.lookup_enabled);
   shortcut_svc.apply(saved_settings.global_shortcut);
   fullscreen_svc.set_enabled(saved_settings.hide_fullscreen);
   clipboard_svc.start();
@@ -301,6 +351,7 @@ app.on('will-quit', () => {
 
 app.on('before-quit', () => {
   is_quitting = true;
+  lookup_svc?.stop();
   shortcut_svc?.dispose();
   fullscreen_svc?.dispose();
   updater_svc?.dispose();

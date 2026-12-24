@@ -22,6 +22,7 @@ export function create_clipboard_svc({
   let seq = 0;
   let op_seq = 0;
   let polling = false;
+  let suppressed_count = 0;
 
   async function read_os_text() {
     if (typeof clipboard_api?.readText !== 'function') return '';
@@ -62,13 +63,13 @@ export function create_clipboard_svc({
   }
 
   async function poll_once({ notify = true } = {}) {
-    if (polling) return null;
+    if (polling || suppressed_count > 0) return null;
     polling = true;
     const run_seq = op_seq;
 
     try {
       const cur = await read_os_text();
-      if (run_seq !== op_seq) return null;
+      if (run_seq !== op_seq || suppressed_count > 0) return null;
       if (!cur.trim() || cur === last_text) return null;
 
       last_text = cur;
@@ -77,6 +78,19 @@ export function create_clipboard_svc({
       return latest;
     } finally {
       polling = false;
+    }
+  }
+
+  async function with_suppressed(fn) {
+    suppressed_count += 1;
+    op_seq += 1;
+    try {
+      return await fn();
+    } finally {
+      const cur = await read_os_text();
+      last_text = cur;
+      op_seq += 1;
+      suppressed_count = Math.max(0, suppressed_count - 1);
     }
   }
 
@@ -136,6 +150,7 @@ export function create_clipboard_svc({
     start,
     stop,
     poll_once,
+    with_suppressed,
     get_history,
     copy_item,
     remove_item,

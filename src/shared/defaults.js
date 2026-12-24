@@ -27,6 +27,7 @@ export const border_color_presets = Object.freeze([
 ]);
 
 export const default_settings = Object.freeze({
+  lookup_enabled: true,
   time_format: '12h',
   default_tab: 1,
   auto_start: false,

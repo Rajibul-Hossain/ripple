@@ -58,6 +58,25 @@ Instead of keeping heavy background PowerShell processes alive, Ripple compiles 
 | **8** | **Shelf** | Magnetic top-edge Drop Shelf for parking local files, folders, screenshots, browser images, links, or text while switching apps—with native Windows file icons and one-drag OS drag-out directly into any window. |
 | **9** | **Settings** | Auto-saving preferences for layout, Notch Mode, themes, animated borders, global shortcuts, displays, launch-at-startup, weather, and built-in updater controls. |
 
+## Ripple Lookup
+
+Inspect words, code symbols, conversions, and on-screen images from any Windows app without stealing focus from your active window.
+
+| Action | Behavior |
+|---|---|
+| **3-Finger Hold** *(Precision Touchpad)* | Stationary hold smoothly morphs the card from **Quick → Details → Deep** (swipes auto-cancel). |
+| **`Ctrl + Alt + Space`** *(Hold)* | Universal keyboard trigger that works on every mouse, laptop, and desktop setup. |
+| **Scroll / Segmented Pill** | Scrub smoothly between tiers once the card is pinned. |
+| **Click Outside / `Esc`** | Dismiss immediately without interrupting your workflow. |
+
+### What It Recognizes
+- **Words & Concepts:** Parallel Dictionary (phonetics, audio, meanings, clickable synonym/antonym pivots) and Wikipedia context, plus 1-click **Ask Gemini** handoff.
+- **Instant Offline Cards:** Hex colors (`#38bdf8`), unit conversions (`75 kg`, `100 km`, `72 F`, `2 GB`), math expressions (`(24 + 6) * 3`), Unix timestamps, URLs, and code identifiers (`camelCase` / `snake_case`).
+- **Images & Code Canvases (Offline WinRT OCR):** Hover non-selectable text inside screenshots, images, or canvases to look up the word under your cursor locally—or capture a **Visual Lookup** preview with dominant hex palette, image copy, and Gemini handoff.
+
+### Privacy & Toggle
+- Selection fallback preserves your clipboard contents (text, HTML, and images) and never pollutes Ripple's Clipboard History.
+- Turn the feature on or off anytime under **Settings → Features → Ripple Lookup** (disabling immediately unregisters native Win32 hooks).
 ### Native Performance & Lifecycle
 
 - **Single Native Win32 Helper (`ripple_helper.exe`):** Handles SMTC media telemetry, transport commands, and foreground fullscreen checks in one compiled native binary.

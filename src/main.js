@@ -180,6 +180,24 @@ app.whenReady().then(async () => {
     });
     win_helper = create_win_helper_client({ exe_path });
     win_helper.on_drag_arm((active) => set_drag_armed(active));
+    win_helper.on_hw_hud((payload) => {
+      const win = get_island_window();
+      if (win && !win.isDestroyed()) {
+        win.webContents.send('ripple:hw-hud', payload);
+      }
+    });
+    win_helper.on_privacy_state((payload) => {
+      const win = get_island_window();
+      if (win && !win.isDestroyed()) {
+        win.webContents.send('ripple:privacy-state', payload);
+      }
+    });
+    win_helper.on_audio_meter((payload) => {
+      const win = get_island_window();
+      if (win && !win.isDestroyed()) {
+        win.webContents.send('ripple:audio-meter', payload);
+      }
+    });
   }
 
   updater_svc = create_updater_svc({
@@ -317,10 +335,13 @@ app.whenReady().then(async () => {
     shortcut_svc,
     fullscreen_svc,
     updater_svc,
+    win_helper,
   });
 
   init_window(saved_settings.display_mode, saved_settings.notch_mode);
   lookup_svc?.set_enabled(saved_settings.lookup_enabled);
+  win_helper?.set_hw_watch(true);
+  win_helper?.set_privacy_watch(true);
   shortcut_svc.apply(saved_settings.global_shortcut);
   fullscreen_svc.set_enabled(saved_settings.hide_fullscreen);
   clipboard_svc.start();

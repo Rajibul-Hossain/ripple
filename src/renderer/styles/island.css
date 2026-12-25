@@ -67,6 +67,18 @@
   }
 }
 
+@keyframes ripple_privacy_pulse {
+  0%,
+  100% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
 .island_stage {
   display: flex;
   justify-content: center;
@@ -370,6 +382,89 @@
   opacity: 1;
 }
 
+/* Hardware HUD pill (Volume / Mute / Brightness) */
+.pill_hw_hud {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.pill_hw_icon {
+  flex-shrink: 0;
+  opacity: 0.92;
+}
+
+.pill_hw_track {
+  position: relative;
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.pill_hw_fill {
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+  transition: width 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pill_hw_fill.is_muted {
+  opacity: 0.35;
+}
+
+.pill_hw_pct {
+  flex-shrink: 0;
+  min-width: 34px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.9;
+}
+
+/* Live Camera & Microphone privacy indicators */
+.pill_privacy_dots {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+  z-index: 25;
+}
+
+.pill_privacy_dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  animation: ripple_privacy_pulse 2s ease-in-out infinite;
+}
+
+.pill_privacy_dot.is_cam {
+  background: #22c55e;
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.75);
+}
+
+.pill_privacy_dot.is_mic {
+  background: #f59e0b;
+  box-shadow: 0 0 6px rgba(245, 158, 11, 0.75);
+}
+
+/* Live stereo equalizer bar overrides */
+.eq_bars.is_live_meter .eq_bar {
+  animation: none;
+  transform-origin: bottom;
+  transition: transform 65ms linear;
+}
+
 .island_viewport {
   width: 100%;
   height: 100%;
@@ -441,7 +536,9 @@
 @media (prefers-reduced-motion: reduce) {
   .island_box,
   .island_track,
-  .island_notch_ear {
+  .island_notch_ear,
+  .pill_hw_fill,
+  .eq_bars.is_live_meter .eq_bar {
     transition-duration: 120ms;
     transition-timing-function: ease-out;
   }
@@ -449,7 +546,8 @@
   .island_hover_zone.is_notch.is_glow_loop,
   .island_hover_zone.is_notch.is_glow_full,
   .island_notch_rim.is_glow_loop,
-  .island_notch_rim.is_glow_full {
+  .island_notch_rim.is_glow_full,
+  .pill_privacy_dot {
     animation: none;
   }
 }

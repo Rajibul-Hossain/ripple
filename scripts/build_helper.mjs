@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 if (process.platform !== 'win32') {
   console.log('Skipping Windows native helper build on', process.platform);
@@ -9,19 +10,39 @@ if (process.platform !== 'win32') {
 
 const force = process.argv.includes('--force');
 const root = process.cwd();
-const src_path = path.join(root, 'native', 'ripple_helper.cs');
+const src_dir = path.join(root, 'native', 'helper');
 const out_dir = path.join(root, 'build', 'win32');
 const out_exe = path.join(out_dir, 'ripple_helper.exe');
+const script_path = fileURLToPath(import.meta.url);
 
-if (!fs.existsSync(src_path)) {
-  console.error(`Missing helper source: ${src_path}`);
+function collect_cs_files(dir) {
+  if (!fs.existsSync(dir)) return [];
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...collect_cs_files(full));
+    } else if (entry.isFile() && entry.name.endsWith('.cs')) {
+      files.push(full);
+    }
+  }
+  return files.sort();
+}
+
+const cs_files = collect_cs_files(src_dir);
+if (cs_files.length === 0) {
+  console.error(`No C# sources found in: ${src_dir}`);
   process.exit(1);
 }
 
 if (!force && fs.existsSync(out_exe)) {
-  const src_mtime = fs.statSync(src_path).mtimeMs;
   const out_mtime = fs.statSync(out_exe).mtimeMs;
-  if (out_mtime >= src_mtime) {
+  const newest_src = Math.max(
+    fs.statSync(script_path).mtimeMs,
+    ...cs_files.map((f) => fs.statSync(f).mtimeMs),
+  );
+  if (out_mtime >= newest_src) {
     console.log('ripple_helper.exe is up to date');
     process.exit(0);
   }
@@ -96,12 +117,14 @@ const csc_args = [
   `/out:${out_exe}`,
   ...required_refs.map((r) => `/r:${r}`),
   ...facade_refs.map((r) => `/r:${r}`),
-  src_path,
+  ...cs_files,
 ];
 
 try {
   execFileSync(csc_path, csc_args, { stdio: 'inherit' });
-  console.log(`Built ${path.relative(root, out_exe)}`);
+  console.log(
+    `Built ${path.relative(root, out_exe)} (${cs_files.length} modules)`,
+  );
 } catch {
   console.error('Failed to compile ripple_helper.exe');
   process.exit(1);

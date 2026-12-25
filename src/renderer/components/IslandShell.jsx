@@ -45,7 +45,14 @@ function PillSpotifyGlyph({ size = 12 }) {
   );
 }
 
-function MediaPillRow({ art, is_spotify, title, show_title, playing }) {
+function MediaPillRow({
+  art,
+  is_spotify,
+  title,
+  show_title,
+  playing,
+  meter = null,
+}) {
   return (
     <div className="pill_activity">
       <div className="pill_media_thumb">
@@ -96,7 +103,7 @@ function MediaPillRow({ art, is_spotify, title, show_title, playing }) {
       {show_title && <span className="pill_media_title">{title}</span>}
 
       <div className={is_spotify ? 'pill_eq_spotify' : ''}>
-        <Equalizer playing={playing} size="sm" />
+        <Equalizer playing={playing} size="sm" meter={meter} />
       </div>
     </div>
   );
@@ -170,6 +177,105 @@ function PowerPill({ payload }) {
   );
 }
 
+function HwHudPill({ payload }) {
+  const is_bright = payload.kind === 'brightness';
+  const pct = is_bright || !payload.muted ? payload.value : 0;
+
+  return (
+    <div className="pill_hw_hud">
+      {is_bright ? (
+        <svg
+          className="pill_hw_icon"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle
+            cx="12"
+            cy="12"
+            r="4.2"
+            stroke="currentColor"
+            strokeWidth="2"
+          />
+          <path
+            d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+        </svg>
+      ) : (
+        <svg
+          className="pill_hw_icon"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M11 5L6.5 9H3.5v6h3L11 19V5Z"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          {payload.muted ? (
+            <path
+              d="M16 9.5l5 5M21 9.5l-5 5"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+          ) : (
+            <path
+              d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+          )}
+        </svg>
+      )}
+
+      <div className="pill_hw_track" aria-hidden="true">
+        <div
+          className={`pill_hw_fill${payload.muted ? ' is_muted' : ''}`}
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+
+      <span className="pill_hw_pct">{payload.muted ? 'Muted' : `${pct}%`}</span>
+    </div>
+  );
+}
+
+function PrivacyDots({ privacy }) {
+  const cam = Boolean(privacy?.cam);
+  const mic = Boolean(privacy?.mic);
+  if (!cam && !mic) return null;
+
+  const parts = [];
+  if (cam) {
+    parts.push(`Camera${privacy.cam_app ? `: ${privacy.cam_app}` : ' active'}`);
+  }
+  if (mic) {
+    parts.push(`Mic${privacy.mic_app ? `: ${privacy.mic_app}` : ' active'}`);
+  }
+
+  return (
+    <span
+      className="pill_privacy_dots"
+      title={parts.join(' · ')}
+      aria-hidden="true"
+    >
+      {cam && <span className="pill_privacy_dot is_cam" />}
+      {mic && <span className="pill_privacy_dot is_mic" />}
+    </span>
+  );
+}
+
 function CollapsedPill({
   activity,
   pill_left,
@@ -177,6 +283,7 @@ function CollapsedPill({
   standby_right,
   is_large,
   alert_node,
+  audio_meter,
 }) {
   if (activity.mode === 'alert') {
     return alert_node;
@@ -184,6 +291,10 @@ function CollapsedPill({
 
   if (activity.mode === 'charging') {
     return <PowerPill payload={activity.payload} />;
+  }
+
+  if (activity.mode === 'hw_hud') {
+    return <HwHudPill payload={activity.payload} />;
   }
 
   if (activity.mode === 'toast') {
@@ -202,6 +313,7 @@ function CollapsedPill({
           title={display_title}
           show_title
           playing={Boolean(activity.payload.playing)}
+          meter={audio_meter}
         />
       );
     }
@@ -239,6 +351,7 @@ function CollapsedPill({
         title={activity.payload.title}
         show_title={Boolean(activity.payload.show_title)}
         playing={Boolean(activity.payload.playing)}
+        meter={audio_meter}
       />
     );
   }
@@ -279,6 +392,9 @@ export default function IslandShell({
   media = null,
   battery = null,
   pill_event = null,
+  hw_hud = null,
+  privacy = null,
+  audio_meter = null,
   ai_busy = false,
   web_view_active = false,
   drag_armed = false,
@@ -317,6 +433,7 @@ export default function IslandShell({
   const web_view_ref = useRef(web_view_active);
   const expanded_ref = useRef(expanded);
 
+  const is_shell_expanded = expanded || drop_portal_open;
   const drop_portal_open =
     !dragging_out &&
     !(expanded && on_shelf_tab) &&
@@ -343,6 +460,7 @@ export default function IslandShell({
   const activity = resolve_pill_activity({
     alert_active: Boolean(alert_node),
     pill_event,
+    hw_hud,
     ai_busy,
     media,
     battery,
@@ -351,6 +469,7 @@ export default function IslandShell({
     large_standby,
   });
 
+  const has_privacy_dot = Boolean(privacy?.cam || privacy?.mic);
   const dims = drop_portal_open
     ? { width: 396, height: 144, radius: 26 }
     : expanded
@@ -362,7 +481,7 @@ export default function IslandShell({
           large_standby,
         })
       : {
-          width: activity.width,
+          width: activity.width + (has_privacy_dot ? 18 : 0),
           height: activity.height,
           radius: activity.radius,
         };
@@ -445,6 +564,7 @@ export default function IslandShell({
       expanded ||
       drop_portal_open ||
       peeked ||
+      has_privacy_dot ||
       activity.wake
     ) {
       set_hidden(false);
@@ -463,6 +583,7 @@ export default function IslandShell({
     expanded,
     drop_portal_open,
     peeked,
+    has_privacy_dot,
     activity.wake,
     set_hidden,
   ]);
@@ -605,7 +726,12 @@ export default function IslandShell({
   };
 
   const is_hidden =
-    hidden && !expanded && !drop_portal_open && !peeked && !activity.wake;
+    hidden &&
+    !expanded &&
+    !drop_portal_open &&
+    !peeked &&
+    !has_privacy_dot &&
+    !activity.wake;
   const glow_cls =
     !expanded && !drop_portal_open
       ? activity.glow === 'green_full'
@@ -636,7 +762,7 @@ export default function IslandShell({
 
   const box_classes = [
     'island_box',
-    expanded || drop_portal_open ? 'is_expanded' : 'is_collapsed',
+    is_shell_expanded ? 'is_expanded' : 'is_collapsed',
     notch_mode ? 'is_notch' : '',
     !notch_mode && show_border && active_border === 'off' ? 'has_border' : '',
     glow_cls,
@@ -719,14 +845,18 @@ export default function IslandShell({
               render_tab={render_tab}
             />
           ) : (
-            <CollapsedPill
-              activity={activity}
-              pill_left={pill_left}
-              pill_right={pill_right}
-              standby_right={standby_right}
-              is_large={standby_mode && large_standby}
-              alert_node={alert_node}
-            />
+            <>
+              <CollapsedPill
+                activity={activity}
+                pill_left={pill_left}
+                pill_right={pill_right}
+                standby_right={standby_right}
+                is_large={standby_mode && large_standby}
+                alert_node={alert_node}
+                audio_meter={audio_meter}
+              />
+              <PrivacyDots privacy={privacy} />
+            </>
           )}
         </div>
 

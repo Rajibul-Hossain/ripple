@@ -27,10 +27,15 @@ namespace RippleHelper {
       FullscreenMonitor fullscreen = new FullscreenMonitor(WriteLineSafe);
       DragMonitor drag = new DragMonitor(WriteLineSafe);
       LookupEngine lookup = new LookupEngine(WriteLineSafe);
+      AudioMonitor audio = new AudioMonitor(WriteLineSafe);
+      BrightnessMonitor brightness = new BrightnessMonitor(WriteLineSafe);
+      PrivacyMonitor privacy = new PrivacyMonitor(WriteLineSafe);
 
       fullscreen.Start();
       drag.Start();
       lookup.Start();
+      audio.Start();
+      privacy.Start();
 
       while (true) {
         string line = Console.In.ReadLine();
@@ -41,6 +46,38 @@ namespace RippleHelper {
 
         if (line.StartsWith("media:", StringComparison.Ordinal)) {
           media.HandleCommand(line.Substring(6));
+          continue;
+        }
+
+        if (line == "hw:on") {
+          audio.SetHudEnabled(true);
+          brightness.SetEnabled(true);
+          continue;
+        }
+
+        if (line == "hw:off") {
+          audio.SetHudEnabled(false);
+          brightness.SetEnabled(false);
+          continue;
+        }
+
+        if (line == "meter:on") {
+          audio.SetMeterEnabled(true);
+          continue;
+        }
+
+        if (line == "meter:off") {
+          audio.SetMeterEnabled(false);
+          continue;
+        }
+
+        if (line == "privacy:on") {
+          privacy.SetEnabled(true);
+          continue;
+        }
+
+        if (line == "privacy:off") {
+          privacy.SetEnabled(false);
           continue;
         }
 
@@ -139,6 +176,9 @@ namespace RippleHelper {
         }
       }
 
+      brightness.Shutdown();
+      audio.Shutdown();
+      privacy.Shutdown();
       lookup.Shutdown();
       fullscreen.Shutdown();
       drag.Shutdown();

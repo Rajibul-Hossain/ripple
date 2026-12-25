@@ -80,6 +80,7 @@ const required_refs = [
   path.join(winmd_dir, 'Windows.Graphics.winmd'),
   path.join(winmd_dir, 'Windows.Media.winmd'),
   path.join(winmd_dir, 'Windows.Storage.winmd'),
+  path.join(fx_dir, 'System.Management.dll'),
 ];
 
 for (const ref_path of required_refs) {

@@ -30,6 +30,7 @@ namespace RippleHelper {
       AudioMonitor audio = new AudioMonitor(WriteLineSafe);
       BrightnessMonitor brightness = new BrightnessMonitor(WriteLineSafe);
       PrivacyMonitor privacy = new PrivacyMonitor(WriteLineSafe);
+      ToastMirror toastMirror = new ToastMirror(WriteLineSafe);
 
       fullscreen.Start();
       drag.Start();
@@ -78,6 +79,18 @@ namespace RippleHelper {
 
         if (line == "privacy:off") {
           privacy.SetEnabled(false);
+          continue;
+        }
+
+        if (line.StartsWith("toast:on", StringComparison.Ordinal)) {
+          string[] parts = line.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+          bool autoDismiss = parts.Length >= 2 && (parts[1] == "1" || string.Equals(parts[1], "dismiss", StringComparison.OrdinalIgnoreCase));
+          toastMirror.SetConfig(true, autoDismiss);
+          continue;
+        }
+
+        if (line == "toast:off") {
+          toastMirror.SetConfig(false, false);
           continue;
         }
 
@@ -176,6 +189,7 @@ namespace RippleHelper {
         }
       }
 
+      toastMirror.Shutdown();
       brightness.Shutdown();
       audio.Shutdown();
       privacy.Shutdown();

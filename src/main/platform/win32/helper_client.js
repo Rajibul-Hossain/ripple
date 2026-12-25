@@ -41,9 +41,11 @@ export function create_win_helper_client({
   let hw_listener = null;
   let privacy_listener = null;
   let meter_listener = null;
+  let toast_listener = null;
   let fs_cfg = { enabled: false, exclude_pid: 0, ripple_hwnd: '0' };
   let drag_cfg = { enabled: false, ripple_hwnd: '0' };
   let lookup_cfg = { enabled: false, ripple_hwnd: '0' };
+  let toast_cfg = { enabled: false, auto_dismiss: false };
   let hw_enabled = false;
   let privacy_enabled = false;
   let meter_enabled = false;
@@ -144,6 +146,14 @@ export function create_win_helper_client({
     return write_line(child, meter_enabled ? 'meter:on' : 'meter:off');
   }
 
+  function sync_toast_cmd(child) {
+    if (!child) return false;
+    if (toast_cfg.enabled) {
+      return write_line(child, `toast:on ${toast_cfg.auto_dismiss ? 1 : 0}`);
+    }
+    return write_line(child, 'toast:off');
+  }
+
   function handle_line(raw_line) {
     const trimmed = raw_line.trim();
     if (!trimmed) return;
@@ -188,6 +198,11 @@ export function create_win_helper_client({
       return;
     }
 
+    if (msg.type === 'toast') {
+      toast_listener?.(msg);
+      return;
+    }
+
     if (msg.type === 'lookup_capture') {
       settle_capture(msg);
       return;
@@ -221,6 +236,7 @@ export function create_win_helper_client({
     sync_hw = true,
     sync_privacy = true,
     sync_meter = true,
+    sync_toast = true,
   } = {}) {
     if (disposed || !exe_path || !exists_sync(exe_path)) return null;
     if (proc && !proc.killed) return proc;
@@ -266,6 +282,9 @@ export function create_win_helper_client({
     }
     if (sync_meter && meter_enabled) {
       sync_meter_cmd(child);
+    }
+    if (sync_toast && toast_cfg.enabled) {
+      sync_toast_cmd(child);
     }
 
     return child;
@@ -357,9 +376,7 @@ export function create_win_helper_client({
   function set_hw_watch(enabled) {
     hw_enabled = Boolean(enabled);
     if (!hw_enabled) {
-      if (proc && !proc.killed) {
-        write_line(proc, 'hw:off');
-      }
+      if (proc && !proc.killed) write_line(proc, 'hw:off');
       return false;
     }
     const child = ensure_proc({ sync_hw: false });
@@ -374,9 +391,7 @@ export function create_win_helper_client({
   function set_privacy_watch(enabled) {
     privacy_enabled = Boolean(enabled);
     if (!privacy_enabled) {
-      if (proc && !proc.killed) {
-        write_line(proc, 'privacy:off');
-      }
+      if (proc && !proc.killed) write_line(proc, 'privacy:off');
       return false;
     }
     const child = ensure_proc({ sync_privacy: false });
@@ -391,14 +406,30 @@ export function create_win_helper_client({
   function set_audio_meter(enabled) {
     meter_enabled = Boolean(enabled);
     if (!meter_enabled) {
-      if (proc && !proc.killed) {
-        write_line(proc, 'meter:off');
-      }
+      if (proc && !proc.killed) write_line(proc, 'meter:off');
       return false;
     }
     const child = ensure_proc({ sync_meter: false });
     if (!child) return false;
     return sync_meter_cmd(child);
+  }
+
+  function on_toast(cb) {
+    toast_listener = typeof cb === 'function' ? cb : null;
+  }
+
+  function set_toast_watch({ enabled = false, auto_dismiss = false } = {}) {
+    toast_cfg = {
+      enabled: Boolean(enabled),
+      auto_dismiss: Boolean(auto_dismiss),
+    };
+    if (!toast_cfg.enabled) {
+      if (proc && !proc.killed) write_line(proc, 'toast:off');
+      return false;
+    }
+    const child = ensure_proc({ sync_toast: false });
+    if (!child) return false;
+    return sync_toast_cmd(child);
   }
 
   function on_lookup_event(cb) {
@@ -493,6 +524,7 @@ export function create_win_helper_client({
     fs_cfg = { enabled: false, exclude_pid: 0, ripple_hwnd: '0' };
     drag_cfg = { enabled: false, ripple_hwnd: '0' };
     lookup_cfg = { enabled: false, ripple_hwnd: '0' };
+    toast_cfg = { enabled: false, auto_dismiss: false };
     hw_enabled = false;
     privacy_enabled = false;
     meter_enabled = false;
@@ -502,6 +534,7 @@ export function create_win_helper_client({
     hw_listener = null;
     privacy_listener = null;
     meter_listener = null;
+    toast_listener = null;
     const child = proc;
     proc = null;
     warm = false;
@@ -536,6 +569,8 @@ export function create_win_helper_client({
     set_privacy_watch,
     on_audio_meter,
     set_audio_meter,
+    on_toast,
+    set_toast_watch,
     on_lookup_event,
     set_lookup_watch,
     request_lookup_capture,

@@ -48,6 +48,12 @@ contextBridge.exposeInMainWorld(
     },
     set_audio_meter: (enabled) =>
       ipcRenderer.send('ripple:set-audio-meter', Boolean(enabled)),
+    on_toast: (cb) => {
+      if (typeof cb !== 'function') return () => {};
+      const listener = (_event, payload) => cb(payload);
+      ipcRenderer.on('ripple:toast', listener);
+      return () => ipcRenderer.removeListener('ripple:toast', listener);
+    },
     get_path_for_file: (file) => {
       try {
         return webUtils.getPathForFile(file) || '';

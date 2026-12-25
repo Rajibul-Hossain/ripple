@@ -198,6 +198,12 @@ app.whenReady().then(async () => {
         win.webContents.send('ripple:audio-meter', payload);
       }
     });
+    win_helper.on_toast((payload) => {
+      const win = get_island_window();
+      if (win && !win.isDestroyed()) {
+        win.webContents.send('ripple:toast', payload);
+      }
+    });
   }
 
   updater_svc = create_updater_svc({
@@ -342,6 +348,7 @@ app.whenReady().then(async () => {
   lookup_svc?.set_enabled(saved_settings.lookup_enabled);
   win_helper?.set_hw_watch(true);
   win_helper?.set_privacy_watch(true);
+  win_helper?.set_toast_watch?.({ enabled: true, auto_dismiss: false });
   shortcut_svc.apply(saved_settings.global_shortcut);
   fullscreen_svc.set_enabled(saved_settings.hide_fullscreen);
   clipboard_svc.start();

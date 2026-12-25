@@ -13,6 +13,7 @@ export function is_spotify_source(app = '') {
 export function resolve_pill_activity({
   alert_active = false,
   pill_event = null,
+  hw_hud = null,
   ai_busy = false,
   media = null,
   battery = null,
@@ -68,6 +69,28 @@ export function resolve_pill_activity({
         art: typeof pill_event.art === 'string' ? pill_event.art : '',
         is_spotify: Boolean(pill_event.is_spotify),
         playing: Boolean(pill_event.playing),
+      },
+    };
+  }
+
+  if (
+    hw_hud &&
+    typeof hw_hud.value === 'number' &&
+    Number.isFinite(hw_hud.value)
+  ) {
+    const is_bright = hw_hud.kind === 'brightness';
+    return {
+      mode: 'hw_hud',
+      width: 248,
+      height: base_height,
+      radius: base_radius,
+      wake: true,
+      glow: charging_glow,
+      target_tab: tab_index_by_id('dashboard'),
+      payload: {
+        kind: is_bright ? 'brightness' : 'volume',
+        value: Math.max(0, Math.min(100, Math.round(hw_hud.value))),
+        muted: !is_bright && Boolean(hw_hud.muted),
       },
     };
   }

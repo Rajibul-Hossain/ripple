@@ -28,6 +28,26 @@ contextBridge.exposeInMainWorld(
       ipcRenderer.on(ipc.drag_arm, listener);
       return () => ipcRenderer.removeListener(ipc.drag_arm, listener);
     },
+    on_hw_hud: (cb) => {
+      if (typeof cb !== 'function') return () => {};
+      const listener = (_event, payload) => cb(payload);
+      ipcRenderer.on('ripple:hw-hud', listener);
+      return () => ipcRenderer.removeListener('ripple:hw-hud', listener);
+    },
+    on_privacy_state: (cb) => {
+      if (typeof cb !== 'function') return () => {};
+      const listener = (_event, payload) => cb(payload);
+      ipcRenderer.on('ripple:privacy-state', listener);
+      return () => ipcRenderer.removeListener('ripple:privacy-state', listener);
+    },
+    on_audio_meter: (cb) => {
+      if (typeof cb !== 'function') return () => {};
+      const listener = (_event, payload) => cb(payload);
+      ipcRenderer.on('ripple:audio-meter', listener);
+      return () => ipcRenderer.removeListener('ripple:audio-meter', listener);
+    },
+    set_audio_meter: (enabled) =>
+      ipcRenderer.send('ripple:set-audio-meter', Boolean(enabled)),
     get_path_for_file: (file) => {
       try {
         return webUtils.getPathForFile(file) || '';

@@ -433,11 +433,11 @@ export default function IslandShell({
   const web_view_ref = useRef(web_view_active);
   const expanded_ref = useRef(expanded);
 
-  const is_shell_expanded = expanded || drop_portal_open;
   const drop_portal_open =
     !dragging_out &&
     !(expanded && on_shelf_tab) &&
     (drag_armed || dom_drag_over);
+  const is_shell_expanded = expanded || drop_portal_open;
 
   useEffect(() => {
     ai_busy_ref.current = ai_busy;

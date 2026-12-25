@@ -32,6 +32,7 @@ export function register_ipc_handlers({
   shortcut_svc,
   fullscreen_svc,
   updater_svc,
+  win_helper = null,
 }) {
   ipcMain.on(ipc.set_ignore_mouse, (_event, ignore) => {
     if (typeof ignore !== 'boolean') return;
@@ -238,5 +239,10 @@ export function register_ipc_handlers({
   ipcMain.on(ipc.lookup_set_ignore_mouse, (_event, ignore) => {
     if (typeof ignore !== 'boolean') return;
     lookup_svc?.set_ignore_mouse(ignore);
+  });
+
+  ipcMain.on('ripple:set-audio-meter', (_event, enabled) => {
+    if (typeof enabled !== 'boolean') return;
+    win_helper?.set_audio_meter?.(enabled);
   });
 }

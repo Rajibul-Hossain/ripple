@@ -8,6 +8,8 @@ const uia_timeout_ms = 260;
 const copy_timeout_ms = 900;
 const screen_timeout_ms = 2600;
 
+const empty_meter = Object.freeze({ peak: 0, left: 0, right: 0 });
+
 export function resolve_win_helper_exe({
   is_packaged = false,
   resources_path = process.resourcesPath,
@@ -36,9 +38,15 @@ export function create_win_helper_client({
   let fs_listener = null;
   let drag_listener = null;
   let lookup_listener = null;
+  let hw_listener = null;
+  let privacy_listener = null;
+  let meter_listener = null;
   let fs_cfg = { enabled: false, exclude_pid: 0, ripple_hwnd: '0' };
   let drag_cfg = { enabled: false, ripple_hwnd: '0' };
   let lookup_cfg = { enabled: false, ripple_hwnd: '0' };
+  let hw_enabled = false;
+  let privacy_enabled = false;
+  let meter_enabled = false;
 
   function settle_media(val) {
     if (!pending_media) return;
@@ -81,6 +89,7 @@ export function create_win_helper_client({
     settle_copy(false);
     settle_screen(null);
     drag_listener?.(false);
+    meter_listener?.(empty_meter);
   }
 
   function write_line(child, line) {
@@ -120,6 +129,21 @@ export function create_win_helper_client({
     return write_line(child, 'lookup:off');
   }
 
+  function sync_hw_cmd(child) {
+    if (!child) return false;
+    return write_line(child, hw_enabled ? 'hw:on' : 'hw:off');
+  }
+
+  function sync_privacy_cmd(child) {
+    if (!child) return false;
+    return write_line(child, privacy_enabled ? 'privacy:on' : 'privacy:off');
+  }
+
+  function sync_meter_cmd(child) {
+    if (!child) return false;
+    return write_line(child, meter_enabled ? 'meter:on' : 'meter:off');
+  }
+
   function handle_line(raw_line) {
     const trimmed = raw_line.trim();
     if (!trimmed) return;
@@ -146,6 +170,21 @@ export function create_win_helper_client({
 
     if (msg.type === 'drag_arm') {
       drag_listener?.(Boolean(msg.active));
+      return;
+    }
+
+    if (msg.type === 'hw_hud') {
+      hw_listener?.(msg);
+      return;
+    }
+
+    if (msg.type === 'privacy') {
+      privacy_listener?.(msg);
+      return;
+    }
+
+    if (msg.type === 'audio_meter') {
+      meter_listener?.(msg);
       return;
     }
 
@@ -179,6 +218,9 @@ export function create_win_helper_client({
     sync_fs = true,
     sync_drag = true,
     sync_lookup = true,
+    sync_hw = true,
+    sync_privacy = true,
+    sync_meter = true,
   } = {}) {
     if (disposed || !exe_path || !exists_sync(exe_path)) return null;
     if (proc && !proc.killed) return proc;
@@ -215,6 +257,15 @@ export function create_win_helper_client({
     }
     if (sync_lookup && lookup_cfg.enabled) {
       sync_lookup_cmd(child);
+    }
+    if (sync_hw && hw_enabled) {
+      sync_hw_cmd(child);
+    }
+    if (sync_privacy && privacy_enabled) {
+      sync_privacy_cmd(child);
+    }
+    if (sync_meter && meter_enabled) {
+      sync_meter_cmd(child);
     }
 
     return child;
@@ -297,6 +348,57 @@ export function create_win_helper_client({
     const child = ensure_proc({ sync_drag: false });
     if (!child) return false;
     return sync_drag_cmd(child);
+  }
+
+  function on_hw_hud(cb) {
+    hw_listener = typeof cb === 'function' ? cb : null;
+  }
+
+  function set_hw_watch(enabled) {
+    hw_enabled = Boolean(enabled);
+    if (!hw_enabled) {
+      if (proc && !proc.killed) {
+        write_line(proc, 'hw:off');
+      }
+      return false;
+    }
+    const child = ensure_proc({ sync_hw: false });
+    if (!child) return false;
+    return sync_hw_cmd(child);
+  }
+
+  function on_privacy_state(cb) {
+    privacy_listener = typeof cb === 'function' ? cb : null;
+  }
+
+  function set_privacy_watch(enabled) {
+    privacy_enabled = Boolean(enabled);
+    if (!privacy_enabled) {
+      if (proc && !proc.killed) {
+        write_line(proc, 'privacy:off');
+      }
+      return false;
+    }
+    const child = ensure_proc({ sync_privacy: false });
+    if (!child) return false;
+    return sync_privacy_cmd(child);
+  }
+
+  function on_audio_meter(cb) {
+    meter_listener = typeof cb === 'function' ? cb : null;
+  }
+
+  function set_audio_meter(enabled) {
+    meter_enabled = Boolean(enabled);
+    if (!meter_enabled) {
+      if (proc && !proc.killed) {
+        write_line(proc, 'meter:off');
+      }
+      return false;
+    }
+    const child = ensure_proc({ sync_meter: false });
+    if (!child) return false;
+    return sync_meter_cmd(child);
   }
 
   function on_lookup_event(cb) {
@@ -391,9 +493,15 @@ export function create_win_helper_client({
     fs_cfg = { enabled: false, exclude_pid: 0, ripple_hwnd: '0' };
     drag_cfg = { enabled: false, ripple_hwnd: '0' };
     lookup_cfg = { enabled: false, ripple_hwnd: '0' };
+    hw_enabled = false;
+    privacy_enabled = false;
+    meter_enabled = false;
     fs_listener = null;
     drag_listener = null;
     lookup_listener = null;
+    hw_listener = null;
+    privacy_listener = null;
+    meter_listener = null;
     const child = proc;
     proc = null;
     warm = false;
@@ -422,6 +530,12 @@ export function create_win_helper_client({
     set_fullscreen_watch,
     on_drag_arm,
     set_drag_watch,
+    on_hw_hud,
+    set_hw_watch,
+    on_privacy_state,
+    set_privacy_watch,
+    on_audio_meter,
+    set_audio_meter,
     on_lookup_event,
     set_lookup_watch,
     request_lookup_capture,

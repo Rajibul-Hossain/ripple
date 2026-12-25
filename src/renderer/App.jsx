@@ -16,6 +16,7 @@ import { use_clock } from './hooks/use_clock.js';
 import { format_temp_badge, use_weather } from './hooks/use_weather.js';
 import { use_battery } from './hooks/use_battery.js';
 import { use_media } from './hooks/use_media.js';
+import { use_hardware } from './hooks/use_hardware.js';
 import { use_clipboard } from './hooks/use_clipboard.js';
 import { use_tasks } from './hooks/use_tasks.js';
 import { use_shelf } from './hooks/use_shelf.js';
@@ -36,8 +37,10 @@ export default function App() {
   const load_settings = use_settings_store((s) => s.load_settings);
 
   const [pill_toast, set_pill_toast] = useState(null);
+  const [active_hw_hud, set_active_hw_hud] = useState(null);
   const [carousel_dragging, set_carousel_dragging] = useState(false);
   const toast_timer = useRef(null);
+  const hw_hud_timer = useRef(null);
   const last_track_ref = useRef(null);
   const notified_update_ref = useRef('');
 
@@ -50,7 +53,10 @@ export default function App() {
   }, [settings]);
 
   useEffect(() => {
-    return () => clearTimeout(toast_timer.current);
+    return () => {
+      clearTimeout(toast_timer.current);
+      clearTimeout(hw_hud_timer.current);
+    };
   }, []);
 
   const trigger_toast = useCallback((evt, duration_ms = 2400) => {
@@ -161,6 +167,38 @@ export default function App() {
     prev_track,
   } = use_media({ expanded, active_tab });
 
+  const { hw_hud, privacy, audio_meter } = use_hardware({
+    media_playing: Boolean(media?.active && media?.playing),
+  });
+
+  useEffect(() => {
+    if (!hw_hud) return;
+    clearTimeout(hw_hud_timer.current);
+    set_active_hw_hud(hw_hud);
+    hw_hud_timer.current = setTimeout(() => {
+      set_active_hw_hud(null);
+    }, 1500);
+  }, [hw_hud]);
+
+  useEffect(() => {
+    const unsub = window.ripple?.on_update_state?.((st) => {
+      if (!st || st.status !== 'downloaded') return;
+      const ver = st.version || 'latest';
+      if (notified_update_ref.current === ver) return;
+      notified_update_ref.current = ver;
+      trigger_toast(
+        {
+          kind: 'update_ready',
+          label: 'Update Ready',
+          detail: st.version ? `v${st.version} · Click to restart` : 'Click to restart',
+          tab_id: 'settings',
+        },
+        6000,
+      );
+    });
+    return () => unsub?.();
+  }, [trigger_toast]);
+
   useEffect(() => {
     const title = media?.title?.trim() || '';
     const artist = media?.artist?.trim() || '';
@@ -252,6 +290,7 @@ export default function App() {
             media={media}
             app_label={media_app}
             busy={media_busy}
+            meter={audio_meter}
             on_play_pause={play_pause}
             on_next={next_track}
             on_prev={prev_track}
@@ -346,6 +385,7 @@ export default function App() {
       media,
       media_app,
       media_busy,
+      audio_meter,
       play_pause,
       next_track,
       prev_track,
@@ -402,6 +442,9 @@ export default function App() {
       media={media}
       battery={battery}
       pill_event={power_event || pill_toast}
+      hw_hud={active_hw_hud}
+      privacy={privacy}
+      audio_meter={audio_meter}
       web_view_active={expanded && active_tab === 4}
       drag_armed={drag_armed}
       dragging_out={dragging_out}

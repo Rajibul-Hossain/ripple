@@ -1,4 +1,3 @@
-
 <div align="center">
 
 # Ripple
@@ -15,6 +14,8 @@
 
 </div>
 
+> **Project Status:** `v1.4.0` is the final release of Ripple. Active development has concluded, and the repository remains open-source under GPL-3.0 for anyone who wants to fork or build on top of it.
+
 ---
 
 ## Demo
@@ -27,9 +28,9 @@ https://github.com/user-attachments/assets/73a1e727-4945-4532-a2f4-72196db82f7a
 
 ## Overview
 
-Ripple sits at the top center of your Windows desktop—either as a floating **Dynamic Island pill** or snapped flush to the top screen edge in **Notch Mode**—and expands with spring-driven animations into an 8-tab productivity drawer.
+Ripple sits at the top center of your Windows desktop—either as a floating **Dynamic Island pill** or snapped flush to the top screen edge in **Notch Mode**—and expands with spring-driven animations into a 9-tab productivity drawer.
 
-Instead of keeping heavy background PowerShell processes alive, Ripple compiles a single **64-bit native C# Win32/WinRT helper (`ripple_helper.exe`)** that multiplexes Windows System Media Transport Controls (SMTC) and Win32 fullscreen detection over one stdio pipe (~10–15 MB RAM vs. ~100 MB across two `powershell.exe` hosts).
+Instead of keeping heavy background PowerShell processes alive, Ripple compiles a modular **64-bit native C# Win32/WinRT helper (`ripple_helper.exe`)** from `native/helper/` that multiplexes Windows System Media Transport Controls (SMTC), Core Audio volume/peak metering, WMI brightness events, webcam/mic privacy monitoring, unpackaged UI Automation toast mirroring, Precision Touchpad lookup hooks, drag-arming, and fullscreen detection over a single stdio pipe.
 
 ---
 
@@ -39,16 +40,23 @@ Instead of keeping heavy background PowerShell processes alive, Ripple compiles 
 
 - **Pill Mode & Notch Mode (Top Bezel):** Float `8px` below the top edge or anchor flush to `y = 0` with concave SVG bezel shoulders—built for laptops with thick top bezels.
 - **Priority Live Activities:** Automatically surfaces the highest-priority status when collapsed:
-  `Low Battery Alert` → `Toast / Track Peek / Update Ready` → `AI Busy` → `Playing Media` → `Hover Peek` → `Charging Aura` → `Standby` → `Idle`
+  `Low Battery Alert` → `Toast / Mirrored Notification / Track Peek / Update Ready` → `Hardware HUD (Volume / Brightness)` → `AI Busy` → `Playing Media` → `Hover Peek` → `Charging Aura` → `Standby` → `Idle`
 - **Unified Border & Power Animations:** Choose from `Off`, `Solid`, `Orbit Glow`, `Rainbow`, or `Pulse` with custom accent colors and speed presets. Charging auras and borders trace Notch Mode's curved ears seamlessly with zero top-edge bleed.
 - **Themes & Custom Styling:** Includes `Default`, `Invisible`, `Sleek Black`, and `Windows 95` themes, custom island/text colors, and HTTPS background image support.
 - **Multi-Monitor & Fullscreen Aware:** Pin Ripple to your primary monitor, lock to a specific display, or follow your cursor. Automatically hides whenever a fullscreen app or video runs on the same monitor.
+
+### Hardware HUD, Privacy Dots & Notification Mirror
+
+- **Volume, Mute & Brightness HUD:** Event-driven Core Audio COM (`IAudioEndpointVolumeCallback` with automatic endpoint rebinding via `IMMNotificationClient`) and WMI backlight (`WmiMonitorBrightnessEvent`) watchers morph the collapsed pill into a live level bar at 0% idle CPU.
+- **Live Camera & Microphone Privacy Dots:** Monitors Windows `ConsentStore` across both packaged UWP and Win32 (`NonPackaged`) apps, docking glowing green (camera) and amber (microphone) indicator dots on the collapsed pill with active app names on hover.
+- **Real-Time Audio Equalizer:** On-demand `IAudioMeterInformation` stereo peak metering drives live equalizer bar scaling in both the collapsed pill and Now Playing tab, automatically disabling polling when media is paused.
+- **Unpackaged Notification Mirror:** Listens for incoming Windows toast banners via UI Automation (`WindowOpenedEvent`) and mirrors them onto the island pill without requiring MSIX package identity.
 
 ### 9-Tab Swipe Carousel
 
 | # | Tab | Capabilities |
 | :---: | :--- | :--- |
-| **1** | **Now Playing** | Native Windows SMTC integration (Spotify, YouTube, browsers, local players), play/pause/skip controls, album art with Deezer artist-art fallback, Spotify badge, live equalizer, and collapsed track-change peeks. |
+| **1** | **Now Playing** | Native Windows SMTC integration (Spotify, YouTube, browsers, local players), play/pause/skip controls, album art with Deezer artist-art fallback, Spotify badge, real-time audio meter equalizer, and collapsed track-change peeks. |
 | **2** | **Dashboard** | Live 12h/24h clock synced to location timezone, auto or custom-city weather (`°C`/`°F`), battery percentage, charging status, and configurable low-battery alerts. |
 | **3** | **Launchers** | One-click desktop and web URI pins (Discord, Spotify, SMS, Tel, or custom schemes/URLs) with add, remove, reorder, and reset controls. |
 | **4** | **Search** | Instant web search and direct URL launcher from anywhere via global shortcut. |
@@ -77,9 +85,10 @@ Inspect words, code symbols, conversions, and on-screen images from any Windows 
 ### Privacy & Toggle
 - Selection fallback preserves your clipboard contents (text, HTML, and images) and never pollutes Ripple's Clipboard History.
 - Turn the feature on or off anytime under **Settings → Features → Ripple Lookup** (disabling immediately unregisters native Win32 hooks).
+
 ### Native Performance & Lifecycle
 
-- **Single Native Win32 Helper (`ripple_helper.exe`):** Handles SMTC media telemetry, transport commands, and foreground fullscreen checks in one compiled native binary.
+- **Modular Native Win32 Helper (`ripple_helper.exe`):** Compiles all C# modules in `native/helper/` into one native binary handling SMTC media telemetry, Core Audio volume/metering, WMI brightness, privacy monitoring, UIA toast mirroring, Lookup hooks, drag-arming, and fullscreen checks.
 - **Silent Background Auto-Updater:** Checks `update.electronjs.org` every 10 minutes in packaged builds, downloads updates silently, and surfaces an interactive **Update Ready** pill toast, system tray action, and Settings button.
 - **Zero-Friction Desktop Behavior:** Full mouse click-through while collapsed (`setIgnoreMouseEvents` with forwarding), horizontal swipe/drag tab navigation, Escape/blur auto-collapse, and customizable global hotkeys.
 
@@ -87,7 +96,7 @@ Inspect words, code symbols, conversions, and on-screen images from any Windows 
 
 ## Installation
 
-1. Download the latest **`ripple-x.x.x.Setup.exe`** from [**GitHub Releases**](https://github.com/Rajibul-Hossain/ripple/releases/latest).
+1. Download the latest **`ripple-1.4.0 Setup.exe`** from [**GitHub Releases**](https://github.com/Rajibul-Hossain/ripple/releases/latest).
 2. Run the installer—Ripple installs to `%LOCALAPPDATA%\ripple`, sets up shortcuts, and launches straight into the top edge and system tray.
 3. Subsequent updates download automatically in the background; click the **Update Ready** pill toast or **Restart to Update** in Settings / System Tray to apply.
 
@@ -101,7 +110,7 @@ Inspect words, code symbols, conversions, and on-screen images from any Windows 
 | :--- | :--- |
 | **Hover pill** | Expands into peek state with time & weather (or active track title) |
 | **Click pill** | Opens the active tab (or jumps directly to Media / Dashboard / Clipboard / Settings for live events) |
-| **Click & drag horizontally** | Swipes smoothly across all 8 tabs |
+| **Click & drag horizontally** | Swipes smoothly across all 9 tabs |
 | **Global Shortcut** (`Ctrl+Shift+Space` default) | Toggles and focuses Ripple from any app |
 | **`Esc` or click outside** | Collapses Ripple back to the top pill or notch |
 | **Tray icon right-click** | Toggle visibility, check/install updates, or quit |
@@ -113,9 +122,21 @@ Inspect words, code symbols, conversions, and on-screen images from any Windows 
 ```text
 ripple/
 ├── native/
-│   └── ripple_helper.cs          # Native C# Win32/WinRT helper (SMTC media + fullscreen probe)
+│   └── helper/                   # Modular C# Win32/WinRT native helper (compiled into ripple_helper.exe)
+│       ├── program.cs            # Entry point, thread lifecycle & stdin command router
+│       ├── win32_native.cs       # P/Invoke structs, constants & Win32/HID imports
+│       ├── utils.cs              # WinRT async bridge & JSON escaping
+│       ├── media_ctl.cs          # SMTC media session tracking & thumbnails
+│       ├── audio_monitor.cs      # Core Audio volume HUD + IAudioMeterInformation peak meter
+│       ├── brightness_monitor.cs # WMI monitor brightness event watcher
+│       ├── privacy_monitor.cs    # ConsentStore webcam & microphone watcher
+│       ├── toast_mirror.cs       # Unpackaged UIA Windows toast notification mirror
+│       ├── window_probes.cs      # Fullscreen & drag-arm monitors
+│       ├── selection_capture.cs  # UIA text selection & clean Ctrl+C injector
+│       ├── screen_inspector.cs   # Offline WinRT OCR & visual palette inspector
+│       └── lookup_engine.cs      # Precision Touchpad RawInput & hotkey hook
 ├── scripts/
-│   ├── build_helper.mjs          # Auto-compiles ripple_helper.exe via Windows' built-in csc.exe
+│   ├── build_helper.mjs          # Auto-discovers native/helper/*.cs & compiles via Windows' csc.exe
 │   └── convert_icon_bmp.ps1      # Builds classic 32-bit BMP-DIB multi-res icon.ico for Squirrel
 ├── src/
 │   ├── main.js                   # Electron main process lifecycle & service wiring
@@ -126,16 +147,16 @@ ripple/
 │   │   ├── tray_mgr.js           # System tray menu & live update state
 │   │   ├── ipc_handlers.js       # Validated IPC endpoints
 │   │   ├── platform/win32/       # Shared stdio helper_client.js & SMTC media adapter
-│   │   └── services/             # Store, weather, launchers, clipboard, tasks, Gemini view,
-│   │                             # startup, shortcuts, fullscreen, displays & auto-updater
+│   │   └── services/             # Store, weather, launchers, clipboard, tasks, shelf, lookup,
+│   │                             # Gemini view, startup, shortcuts, fullscreen & auto-updater
 │   └── renderer/
-│       ├── components/           # IslandShell (pill/notch/ears/borders), TabCarousel, Equalizer
-│       ├── tabs/                 # 8 modular tab views
-│       ├── hooks/                # Clock, weather, battery, media, clipboard, tasks, swipe physics
+│       ├── components/           # IslandShell (pill/notch/HUD/privacy dots), TabCarousel, Equalizer
+│       ├── tabs/                 # 9 modular tab views
+│       ├── hooks/                # Clock, weather, battery, media, hardware, clipboard, tasks, shelf, swipe
 │       ├── store/                # Zustand shell & optimistic settings stores
 │       ├── styles/               # Spring animations, themes, notch geometry & borders
 │       └── utils/                # Pill priority resolver & theme application
-└── tests/unit/                   # 28 Vitest suites (127 unit tests)
+└── tests/unit/                   # Vitest unit test suites
 ```
 
 ### Security Model
@@ -152,28 +173,28 @@ ripple/
 
 - **Windows 10 or 11 (x64)**
 - **Node.js 20+** (CI builds on Node 24)
-- **No external .NET SDK needed** — `scripts/build_helper.mjs` compiles `native/ripple_helper.cs` using Windows' built-in .NET Framework 4.x `csc.exe` and `C:\Windows\System32\WinMetadata`.
+- **No external .NET SDK needed** — `scripts/build_helper.mjs` auto-discovers and compiles `native/helper/*.cs` using Windows' built-in .NET Framework 4.x `csc.exe`, `System.Management.dll`, and `C:\Windows\System32\WinMetadata`.
 
 ### Run Locally
 
 ```powershell
-git clone https://github.com/Rajibul-Hossain/ripple.git
+git clone [https://github.com/Rajibul-Hossain/ripple.git](https://github.com/Rajibul-Hossain/ripple.git)
 cd ripple
 npm install
 npm start
 ```
 
-`prestart`, `prepackage`, and `premake` automatically compile `build/win32/ripple_helper.exe` whenever `native/ripple_helper.cs` changes.
+`prestart`, `prepackage`, and `premake` automatically compile `build/win32/ripple_helper.exe` whenever any `.cs` file in `native/helper/` changes.
 
 ### Scripts
 
 | Command | Description |
 | :--- | :--- |
 | `npm start` | Compiles `ripple_helper.exe` (if changed) and starts Ripple in dev mode |
-| `npm run build:helper` | Compiles `native/ripple_helper.cs` → `build/win32/ripple_helper.exe` |
+| `npm run build:helper` | Compiles `native/helper/*.cs` → `build/win32/ripple_helper.exe` |
 | `npm run lint` | Runs `oxlint` and `oxfmt --check` |
 | `npm run lint:fix` | Auto-fixes lint warnings and formats all files |
-| `npm test` | Runs all 28 Vitest unit test suites (127 tests) |
+| `npm test` | Runs all Vitest unit test suites |
 | `npm run make` | Packages the app and builds the Squirrel Windows installer in `out/make/` |
 
 ---
@@ -182,7 +203,7 @@ npm start
 
 - **Desktop Runtime:** Electron 45 · Electron Forge 8 · Squirrel.Windows
 - **UI & State:** React 19 · Vite 8 · Zustand 5 · Pure CSS spring animations & `@property` borders
-- **Native Windows Layer:** C# (.NET Framework 4.x `csc.exe`) · WinRT SMTC (`Windows.Media.Control`) · Win32 `user32.dll`
+- **Native Windows Layer:** C# (.NET Framework 4.x `csc.exe`) · WinRT SMTC & OCR · Core Audio COM · WMI · UI Automation · Win32 `user32.dll` / `hid.dll`
 - **Quality & CI/CD:** Vitest 5 · Oxlint · Oxfmt · GitHub Actions
 
 ---
@@ -198,4 +219,3 @@ Ripple is free and open-source software licensed under the GNU General Public Li
 You are free to use, modify, and redistribute this software under the terms of the GPL-3.0 license.
 
 See the [LICENSE](LICENSE) file for the complete license text.
-

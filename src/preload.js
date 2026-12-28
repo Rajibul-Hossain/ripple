@@ -48,12 +48,6 @@ contextBridge.exposeInMainWorld(
     },
     set_audio_meter: (enabled) =>
       ipcRenderer.send('ripple:set-audio-meter', Boolean(enabled)),
-    on_toast: (cb) => {
-      if (typeof cb !== 'function') return () => {};
-      const listener = (_event, payload) => cb(payload);
-      ipcRenderer.on('ripple:toast', listener);
-      return () => ipcRenderer.removeListener('ripple:toast', listener);
-    },
     get_path_for_file: (file) => {
       try {
         return webUtils.getPathForFile(file) || '';
@@ -74,6 +68,8 @@ contextBridge.exposeInMainWorld(
     },
     get_displays: () => ipcRenderer.invoke(ipc.get_displays),
     get_shortcut_status: () => ipcRenderer.invoke(ipc.get_shortcut_status),
+    get_vision_shortcut_status: () =>
+      ipcRenderer.invoke(ipc.get_vision_shortcut_status),
     get_settings: () => ipcRenderer.invoke(ipc.get_settings),
     update_settings: (patch) => ipcRenderer.invoke(ipc.update_settings, patch),
     reset_settings: () => ipcRenderer.invoke(ipc.reset_settings),

@@ -207,12 +207,6 @@ app.whenReady().then(async () => {
         win.webContents.send('ripple:audio-meter', payload);
       }
     });
-    win_helper.on_toast((payload) => {
-      const win = get_island_window();
-      if (win && !win.isDestroyed()) {
-        win.webContents.send('ripple:toast', payload);
-      }
-    });
   }
 
   updater_svc = create_updater_svc({
@@ -395,6 +389,7 @@ app.whenReady().then(async () => {
     gemini_view_svc,
     shelf_svc,
     lookup_svc,
+    vision_svc,
     startup_svc,
     shortcut_svc,
     fullscreen_svc,
@@ -404,10 +399,9 @@ app.whenReady().then(async () => {
 
   init_window(saved_settings.display_mode, saved_settings.notch_mode);
   lookup_svc?.set_enabled(saved_settings.lookup_enabled);
-  vision_svc.start(saved_settings.vision_shortcut || default_vision_shortcut);
+  vision_svc.start(saved_settings.vision_shortcut ?? default_vision_shortcut);
   win_helper?.set_hw_watch(true);
   win_helper?.set_privacy_watch(true);
-  win_helper?.set_toast_watch?.({ enabled: true, auto_dismiss: false });
   shortcut_svc.apply(saved_settings.global_shortcut);
   fullscreen_svc.set_enabled(saved_settings.hide_fullscreen);
   clipboard_svc.start();
@@ -416,6 +410,7 @@ app.whenReady().then(async () => {
   create_tray({
     is_dev: Boolean(MAIN_WINDOW_VITE_DEV_SERVER_URL),
     icon_path: resolve_tray_icon_path(),
+    on_trigger_vision: () => vision_svc?.trigger(),
     on_check_updates: () => updater_svc?.check_for_updates({ source: 'tray' }),
     on_install_update: () => updater_svc?.install_update(),
     on_quit: () => {

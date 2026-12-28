@@ -35,6 +35,7 @@ import { create_launcher_svc } from './main/services/launcher_svc.js';
 import { create_clipboard_svc } from './main/services/clipboard_svc.js';
 import { create_tasks_svc } from './main/services/tasks_svc.js';
 import { create_gemini_view_svc } from './main/services/gemini_view_svc.js';
+import { create_lens_view_svc } from './main/services/lens_view_svc.js';
 import { create_shelf_svc } from './main/services/shelf_svc.js';
 import { create_lookup_data_svc } from './main/services/lookup_data_svc.js';
 import { create_lookup_svc } from './main/services/lookup_svc.js';
@@ -66,6 +67,7 @@ let win_helper = null;
 let media_svc = null;
 let clipboard_svc = null;
 let gemini_view_svc = null;
+let lens_view_svc = null;
 let shelf_svc = null;
 let lookup_svc = null;
 let vision_svc = null;
@@ -130,6 +132,7 @@ function init_window(
   win.on('blur', () => {
     if (gemini_view_svc?.is_auth_open()) return;
     gemini_view_svc?.hide();
+    lens_view_svc?.hide();
     if (!win.isDestroyed()) {
       win.webContents.send(ipc.window_blurred);
     }
@@ -269,6 +272,24 @@ app.whenReady().then(async () => {
     },
   });
 
+  lens_view_svc = create_lens_view_svc({
+    WebContentsView,
+    shell,
+    get_window: get_island_window,
+    on_state: (state) => {
+      const win = get_island_window();
+      if (win && !win.isDestroyed()) {
+        win.webContents.send(ipc.vision_lens_state, state);
+      }
+    },
+    on_escape: () => {
+      const win = get_island_window();
+      if (win && !win.isDestroyed()) {
+        win.webContents.send(ipc.window_blurred);
+      }
+    },
+  });
+
   clipboard_svc = create_clipboard_svc({
     clipboard_api: clipboard,
     on_change: (payload) => {
@@ -333,10 +354,24 @@ app.whenReady().then(async () => {
 
   vision_svc = create_vision_svc({
     window_mgr: vision_window_mgr,
+    lens_view_svc,
     helper_client: win_helper,
     get_island_window,
     focus_island: focus_island_window,
+    clipboard_api: clipboard,
     global_shortcut: globalShortcut,
+    on_ask_gemini: async ({ data_url, prompt }) => {
+      gemini_view_svc?.send_vision_payload?.({ data_url, prompt });
+      focus_island_window();
+      const win = get_island_window();
+      if (win && !win.isDestroyed()) {
+        win.webContents.send(ipc.lookup_open_gemini, {
+          term: 'Ripple Vision',
+          prompt,
+          is_image: true,
+        });
+      }
+    },
   });
 
   media_svc = create_platform_media({
@@ -405,6 +440,7 @@ app.on('will-quit', () => {
 app.on('before-quit', () => {
   is_quitting = true;
   vision_svc?.dispose();
+  lens_view_svc?.dispose();
   lookup_svc?.stop();
   shortcut_svc?.dispose();
   fullscreen_svc?.dispose();

@@ -28,6 +28,7 @@ export function register_ipc_handlers({
   gemini_view_svc,
   shelf_svc,
   lookup_svc,
+  vision_svc = null,
   startup_svc,
   shortcut_svc,
   fullscreen_svc,
@@ -73,6 +74,15 @@ export function register_ipc_handlers({
       }
     );
   });
+  ipcMain.handle(ipc.get_vision_shortcut_status, () => {
+    return (
+      vision_svc?.get_status() ?? {
+        accelerator: 'off',
+        registered: false,
+        error: '',
+      }
+    );
+  });
 
   ipcMain.handle(ipc.get_settings, () => store_svc.get_settings());
 
@@ -83,6 +93,9 @@ export function register_ipc_handlers({
     }
     if (patch && typeof patch.global_shortcut === 'string') {
       shortcut_svc?.apply(saved.global_shortcut);
+    }
+    if (patch && typeof patch.vision_shortcut === 'string') {
+      vision_svc?.set_shortcut(saved.vision_shortcut);
     }
     if (patch && typeof patch.display_mode === 'string') {
       set_display_mode(saved.display_mode);
@@ -103,6 +116,7 @@ export function register_ipc_handlers({
     const saved = await store_svc.reset_settings();
     startup_svc?.apply(saved.auto_start);
     shortcut_svc?.apply(saved.global_shortcut);
+    vision_svc?.set_shortcut(saved.vision_shortcut);
     set_display_mode(saved.display_mode);
     set_notch_mode(saved.notch_mode);
     fullscreen_svc?.set_enabled(saved.hide_fullscreen);

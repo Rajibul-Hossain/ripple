@@ -21,6 +21,7 @@ export const ipc = {
   update_state: 'app:update-state',
   get_displays: 'app:get-displays',
   get_shortcut_status: 'app:get-shortcut-status',
+  get_vision_shortcut_status: 'app:get-vision-shortcut-status',
   get_settings: 'settings:get',
   update_settings: 'settings:update',
   reset_settings: 'settings:reset',

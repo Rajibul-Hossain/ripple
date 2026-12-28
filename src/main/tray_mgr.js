@@ -84,8 +84,16 @@ function rebuild_menu() {
 
   const items = [
     { label: 'Show / Hide Ripple', click: () => toggle_island_window() },
-    { label: 'Reset Position', click: () => reposition_island() },
   ];
+
+  if (typeof tray_opts.on_trigger_vision === 'function') {
+    items.push({
+      label: 'Ripple Vision (Circle to Search)',
+      click: () => tray_opts.on_trigger_vision(),
+    });
+  }
+
+  items.push({ label: 'Reset Position', click: () => reposition_island() });
 
   const update_item = build_update_item();
   if (update_item) items.push(update_item);
@@ -130,12 +138,14 @@ export function set_tray_update_state(next_state) {
 export function create_tray({
   is_dev = false,
   icon_path = '',
+  on_trigger_vision = null,
   on_check_updates = null,
   on_install_update = null,
   on_quit = null,
 } = {}) {
   tray_opts = {
     is_dev,
+    on_trigger_vision,
     on_check_updates,
     on_install_update,
     on_quit,

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { use_settings_store } from '../store/use_settings_store.js';
 import '../styles/vision_drawer.css';
 
 const GEMINI_PROMPTS = [
@@ -25,6 +26,11 @@ const GEMINI_PROMPTS = [
   },
 ];
 
+function format_shortcut_badge(accel) {
+  if (!accel || accel === 'off') return '';
+  return accel.replace(/CommandOrControl/g, 'Ctrl');
+}
+
 export default function VisionDrawer({
   result,
   is_active = false,
@@ -32,6 +38,11 @@ export default function VisionDrawer({
   on_close,
   on_recapture,
 }) {
+  const vision_shortcut = use_settings_store(
+    (s) => s.settings.vision_shortcut,
+  );
+  const shortcut_badge = format_shortcut_badge(vision_shortcut);
+
   const [mode, set_mode] = useState('overview');
   const [copied_key, set_copied_key] = useState('');
   const [lens_state, set_lens_state] = useState({
@@ -60,7 +71,6 @@ export default function VisionDrawer({
     }
   }, [result?.captured_at]);
 
-  // Wait for Island's 420-460ms spring expansion/carousel slide to settle
   useEffect(() => {
     if (is_active && !is_dragging) {
       settled_at_ref.current = performance.now() + 450;
@@ -156,7 +166,7 @@ export default function VisionDrawer({
             onClick={on_recapture}
           >
             Capture Screen
-            <kbd>Ctrl+Shift+V</kbd>
+            {shortcut_badge && <kbd>{shortcut_badge}</kbd>}
           </button>
         </div>
       </div>
@@ -233,7 +243,11 @@ export default function VisionDrawer({
           <button
             type="button"
             className="vd-icon-btn"
-            title="New selection (Ctrl+Shift+V)"
+            title={
+              shortcut_badge
+                ? `New selection (${shortcut_badge})`
+                : 'New selection'
+            }
             onClick={on_recapture}
           >
             +

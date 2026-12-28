@@ -14,7 +14,7 @@ import {
   extract_palette_from_image,
 } from './vision_intel.js';
 
-export const default_vision_shortcut = 'CommandOrControl+Shift+V';
+export const default_vision_shortcut = 'Alt+Shift+V';
 
 export function create_vision_svc({
   window_mgr,

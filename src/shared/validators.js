@@ -6,6 +6,7 @@ import {
   valid_shortcuts,
   valid_themes,
   valid_time_formats,
+  valid_vision_shortcuts,
   valid_weather_units,
 } from './defaults.js';
 
@@ -73,6 +74,9 @@ export function sanitize_settings(patch, base = default_settings) {
   if (typeof next.lookup_enabled !== 'boolean') {
     next.lookup_enabled = default_settings.lookup_enabled;
   }
+  if (!valid_vision_shortcuts.includes(next.vision_shortcut)) {
+    next.vision_shortcut = default_settings.vision_shortcut;
+  }
   if (!patch || typeof patch !== 'object') return next;
 
   if (valid_time_formats.includes(patch.time_format)) {
@@ -93,6 +97,10 @@ export function sanitize_settings(patch, base = default_settings) {
 
   if (valid_shortcuts.includes(patch.global_shortcut)) {
     next.global_shortcut = patch.global_shortcut;
+  }
+
+  if (valid_vision_shortcuts.includes(patch.vision_shortcut)) {
+    next.vision_shortcut = patch.vision_shortcut;
   }
 
   if (is_valid_display_mode(patch.display_mode)) {

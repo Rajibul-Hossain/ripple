@@ -16,6 +16,13 @@ export const valid_shortcuts = [
   'Alt+R',
   'CommandOrControl+Alt+R',
 ];
+export const valid_vision_shortcuts = [
+  'off',
+  'Alt+Shift+V',
+  'CommandOrControl+Alt+V',
+  'Alt+Shift+S',
+  'Alt+V',
+];
 
 export const border_color_presets = Object.freeze([
   '#38bdf8',
@@ -32,6 +39,7 @@ export const default_settings = Object.freeze({
   default_tab: 1,
   auto_start: false,
   global_shortcut: 'CommandOrControl+Shift+Space',
+  vision_shortcut: 'Alt+Shift+V',
   display_mode: 'primary',
   hide_fullscreen: true,
   track_peek: true,

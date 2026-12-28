@@ -33,6 +33,14 @@ const shortcut_options = [
   { value: 'CommandOrControl+Alt+R', label: 'Ctrl + Alt + R' },
 ];
 
+const vision_shortcut_options = [
+  { value: 'off', label: 'Off' },
+  { value: 'Alt+Shift+V', label: 'Alt + Shift + V' },
+  { value: 'CommandOrControl+Alt+V', label: 'Ctrl + Alt + V' },
+  { value: 'Alt+Shift+S', label: 'Alt + Shift + S' },
+  { value: 'Alt+V', label: 'Alt + V' },
+];
+
 function Toggle({ label, checked, on_change }) {
   return (
     <button
@@ -101,6 +109,7 @@ export default function SettingsTab() {
   const [app_version, set_app_version] = useState('');
   const [update_state, set_update_state] = useState(null);
   const [shortcut_err, set_shortcut_err] = useState('');
+  const [vision_shortcut_err, set_vision_shortcut_err] = useState('');
   const [notice, set_notice] = useState('');
 
   useEffect(() => {
@@ -148,6 +157,17 @@ export default function SettingsTab() {
     };
   }, [settings.global_shortcut]);
 
+  useEffect(() => {
+    let active = true;
+    window.ripple?.get_vision_shortcut_status?.().then((st) => {
+      if (!active || !st) return;
+      set_vision_shortcut_err(st.error || '');
+    });
+    return () => {
+      active = false;
+    };
+  }, [settings.vision_shortcut]);
+
   const on_color_change = (field, raw, set_local) => {
     set_local(raw);
     if (is_valid_color(raw)) {
@@ -181,6 +201,13 @@ export default function SettingsTab() {
     set_shortcut_err(st?.error || '');
   };
 
+  const on_vision_shortcut_change = async (val) => {
+    set_notice('');
+    await update_setting({ vision_shortcut: val });
+    const st = await window.ripple?.get_vision_shortcut_status?.();
+    set_vision_shortcut_err(st?.error || '');
+  };
+
   const on_update_action = async () => {
     set_notice('');
     if (update_state?.status === 'ready') {
@@ -192,8 +219,12 @@ export default function SettingsTab() {
 
   const on_reset = async () => {
     await reset_settings();
-    const st = await window.ripple?.get_shortcut_status?.();
+    const [st, vst] = await Promise.all([
+      window.ripple?.get_shortcut_status?.(),
+      window.ripple?.get_vision_shortcut_status?.(),
+    ]);
     set_shortcut_err(st?.error || '');
+    set_vision_shortcut_err(vst?.error || '');
     set_notice('Settings reset to defaults');
   };
 
@@ -210,7 +241,7 @@ export default function SettingsTab() {
 
   const update_copy = get_update_copy(update_state);
   const update_err = update_state?.status === 'error' ? update_copy.msg : '';
-  const status_err = error || shortcut_err || update_err;
+  const status_err = error || shortcut_err || vision_shortcut_err || update_err;
   const status_info =
     notice ||
     (update_state?.status &&
@@ -245,7 +276,9 @@ export default function SettingsTab() {
         </div>
 
         <div className="settings_row">
-          <span className="settings_label">Default Tab (1-8)</span>
+          <span className="settings_label">
+            Default Tab (1-{tabs.length})
+          </span>
           <select
             aria-label="Default Tab"
             className="settings_select"
@@ -271,6 +304,22 @@ export default function SettingsTab() {
             onChange={(e) => on_shortcut_change(e.target.value)}
           >
             {shortcut_options.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="settings_row">
+          <span className="settings_label">Vision Shortcut</span>
+          <select
+            aria-label="Vision Shortcut"
+            className="settings_select"
+            value={settings.vision_shortcut || 'Alt+Shift+V'}
+            onChange={(e) => on_vision_shortcut_change(e.target.value)}
+          >
+            {vision_shortcut_options.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
               </option>

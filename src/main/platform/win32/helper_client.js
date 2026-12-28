@@ -7,6 +7,7 @@ const request_timeout_ms = 2000;
 const uia_timeout_ms = 260;
 const copy_timeout_ms = 900;
 const screen_timeout_ms = 2600;
+const vision_ocr_timeout_ms = 2600;
 
 const empty_meter = Object.freeze({ peak: 0, left: 0, right: 0 });
 
@@ -35,6 +36,7 @@ export function create_win_helper_client({
   let pending_capture = null;
   let pending_copy = null;
   let pending_screen = null;
+  let pending_vision_ocr = null;
   let fs_listener = null;
   let drag_listener = null;
   let lookup_listener = null;
@@ -82,6 +84,14 @@ export function create_win_helper_client({
     cur.resolve(val);
   }
 
+  function settle_vision_ocr(val) {
+    if (!pending_vision_ocr) return;
+    const cur = pending_vision_ocr;
+    pending_vision_ocr = null;
+    clearTimeout(cur.timer);
+    cur.resolve(val);
+  }
+
   function cleanup_proc() {
     proc = null;
     warm = false;
@@ -90,6 +100,7 @@ export function create_win_helper_client({
     settle_capture(null);
     settle_copy(false);
     settle_screen(null);
+    settle_vision_ocr(null);
     drag_listener?.(false);
     meter_listener?.(empty_meter);
   }
@@ -215,6 +226,11 @@ export function create_win_helper_client({
 
     if (msg.type === 'lookup_screen') {
       settle_screen(msg);
+      return;
+    }
+
+    if (msg.type === 'vision_ocr') {
+      settle_vision_ocr(msg);
       return;
     }
 
@@ -506,6 +522,26 @@ export function create_win_helper_client({
     });
   }
 
+  function request_vision_ocr(file_path) {
+    if (disposed || !file_path) return Promise.resolve(null);
+    return new Promise((resolve) => {
+      const child = ensure_proc();
+      if (!child || !child.stdin?.writable) {
+        resolve(null);
+        return;
+      }
+      settle_vision_ocr(null);
+      const timer = setTimeout(
+        () => settle_vision_ocr(null),
+        vision_ocr_timeout_ms,
+      );
+      pending_vision_ocr = { resolve, timer };
+      if (!write_line(child, `vision:ocr ${file_path}`)) {
+        settle_vision_ocr(null);
+      }
+    });
+  }
+
   function reset_lookup() {
     if (!proc || proc.killed) return false;
     return write_line(proc, 'lookup:reset');
@@ -542,6 +578,7 @@ export function create_win_helper_client({
     settle_capture(null);
     settle_copy(false);
     settle_screen(null);
+    settle_vision_ocr(null);
 
     if (!child || child.killed) return;
     try {
@@ -576,6 +613,7 @@ export function create_win_helper_client({
     request_lookup_capture,
     request_lookup_copy,
     request_lookup_screen,
+    request_vision_ocr,
     reset_lookup,
     set_lookup_dismiss_watch,
     dispose,

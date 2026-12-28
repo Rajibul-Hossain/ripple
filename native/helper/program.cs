@@ -38,6 +38,8 @@ namespace RippleHelper {
       audio.Start();
       privacy.Start();
 
+      const string visionOcrPrefix = "vision:ocr ";
+
       while (true) {
         string line = Console.In.ReadLine();
         if (line == null) break;
@@ -185,6 +187,14 @@ namespace RippleHelper {
           bool allowVisual = parts.Length >= 4 && parts[3] == "1";
           ThreadPool.QueueUserWorkItem(delegate {
             WriteLineSafe(ScreenInspector.InspectJson(sx, sy, allowVisual));
+          });
+          continue;
+        }
+
+        if (line.StartsWith(visionOcrPrefix, StringComparison.Ordinal)) {
+          string imgPath = line.Substring(visionOcrPrefix.Length).Trim().Trim('"');
+          ThreadPool.QueueUserWorkItem(delegate {
+            WriteLineSafe(ScreenInspector.OcrFileJson(imgPath));
           });
         }
       }

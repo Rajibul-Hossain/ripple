@@ -74,15 +74,18 @@ namespace RippleHelper {
       return bmp;
     }
 
-    private static OcrResult RunOcr2x(Bitmap src) {
+    private static OcrResult RunOcrScaled(Bitmap src, int scaleFactor) {
       OcrEngine engine = GetOcrEngine();
       if (engine == null || src == null) return null;
 
       byte[] bmpBytes;
-      using (Bitmap scaled = new Bitmap(src.Width * 2, src.Height * 2, PixelFormat.Format32bppArgb)) {
+      int targetW = Math.Max(1, src.Width * scaleFactor);
+      int targetH = Math.Max(1, src.Height * scaleFactor);
+
+      using (Bitmap scaled = new Bitmap(targetW, targetH, PixelFormat.Format32bppArgb)) {
         using (Graphics g = Graphics.FromImage(scaled)) {
           g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-          g.DrawImage(src, 0, 0, scaled.Width, scaled.Height);
+          g.DrawImage(src, 0, 0, targetW, targetH);
         }
         using (MemoryStream ms = new MemoryStream()) {
           scaled.Save(ms, ImageFormat.Bmp);
@@ -107,7 +110,7 @@ namespace RippleHelper {
           1500
         );
         if (softBmp == null) return null;
-        return AsyncUtil.AwaitOp<OcrResult>(engine.RecognizeAsync(softBmp), 1800);
+        return AsyncUtil.AwaitOp<OcrResult>(engine.RecognizeAsync(softBmp), 2000);
       } catch {
         return null;
       } finally {
@@ -117,6 +120,45 @@ namespace RippleHelper {
         if (ras != null) {
           try { ras.Dispose(); } catch { }
         }
+      }
+    }
+
+    private static OcrResult RunOcr2x(Bitmap src) {
+      return RunOcrScaled(src, 2);
+    }
+
+    public static string OcrFileJson(string filePath) {
+      if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath)) {
+        return "{\"type\":\"vision_ocr\",\"text\":\"\"}";
+      }
+
+      try {
+        using (FileStream fs = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+        using (Bitmap bmp = new Bitmap(fs)) {
+          int scale = (Math.Max(bmp.Width, bmp.Height) <= 900) ? 2 : 1;
+          OcrResult ocr = RunOcrScaled(bmp, scale);
+          if (ocr == null || ocr.Lines == null || ocr.Lines.Count == 0) {
+            return "{\"type\":\"vision_ocr\",\"text\":\"\"}";
+          }
+
+          StringBuilder textBuilder = new StringBuilder(256);
+          for (int i = 0; i < ocr.Lines.Count; i++) {
+            string lineText = (ocr.Lines[i] != null ? ocr.Lines[i].Text : string.Empty) ?? string.Empty;
+            lineText = lineText.Trim();
+            if (lineText.Length == 0) continue;
+            if (textBuilder.Length > 0) textBuilder.Append('\n');
+            textBuilder.Append(lineText);
+          }
+
+          string finalText = textBuilder.ToString();
+          StringBuilder sb = new StringBuilder(64 + finalText.Length);
+          sb.Append("{\"type\":\"vision_ocr\",\"text\":\"")
+            .Append(JsonUtil.Escape(finalText))
+            .Append("\"}");
+          return sb.ToString();
+        }
+      } catch {
+        return "{\"type\":\"vision_ocr\",\"text\":\"\"}";
       }
     }
 

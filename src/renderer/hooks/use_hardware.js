@@ -23,14 +23,14 @@ export function use_hardware({ media_playing = false } = {}) {
       if (!payload || typeof payload !== 'object') return;
       const val = Number(payload.value);
       const kind = payload.kind === 'brightness' ? 'brightness' : 'volume';
-      const muted = !kind && Boolean(payload.muted);
+      const muted = kind === 'volume' && Boolean(payload.muted);
       const pct = Number.isFinite(val)
         ? Math.max(0, Math.min(100, Math.round(val)))
         : 0;
       set_hw_hud({
         kind,
         value: pct,
-        muted: payload.kind === 'brightness' ? false : muted,
+        muted,
         id: `${Date.now()}-${Math.random()}`,
       });
     });

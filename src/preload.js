@@ -4,22 +4,6 @@ import { ipc } from './shared/constants.js';
 contextBridge.exposeInMainWorld(
   'ripple',
   Object.freeze({
-    vision_trigger: () => ipcRenderer.invoke(ipc.vision_trigger),
-    vision_cancel: () => ipcRenderer.send(ipc.vision_cancel),
-    vision_submit_crop: (payload) =>
-      ipcRenderer.invoke(ipc.vision_submit_crop, payload ?? {}),
-    on_vision_start: (cb) => {
-      if (typeof cb !== 'function') return () => {};
-      const listener = (_event, payload) => cb(payload);
-      ipcRenderer.on(ipc.vision_start, listener);
-      return () => ipcRenderer.removeListener(ipc.vision_start, listener);
-    },
-    on_vision_result: (cb) => {
-      if (typeof cb !== 'function') return () => {};
-      const listener = (_event, payload) => cb(payload);
-      ipcRenderer.on(ipc.vision_result, listener);
-      return () => ipcRenderer.removeListener(ipc.vision_result, listener);
-    },
     set_ignore_mouse: (ignore) =>
       ipcRenderer.send(ipc.set_ignore_mouse, Boolean(ignore)),
     set_window_height: (height) =>
@@ -158,6 +142,34 @@ contextBridge.exposeInMainWorld(
       const listener = (_event, payload) => cb(payload);
       ipcRenderer.on(ipc.lookup_open_gemini, listener);
       return () => ipcRenderer.removeListener(ipc.lookup_open_gemini, listener);
+    },
+    vision_trigger: () => ipcRenderer.invoke(ipc.vision_trigger),
+    vision_cancel: () => ipcRenderer.send(ipc.vision_cancel),
+    vision_submit_crop: (payload) =>
+      ipcRenderer.invoke(ipc.vision_submit_crop, payload ?? {}),
+    vision_action: (payload) =>
+      ipcRenderer.invoke(ipc.vision_action, payload ?? {}),
+    vision_sync_lens: (payload) =>
+      ipcRenderer.invoke(ipc.vision_lens_sync, payload ?? {}),
+    vision_lens_action: (action) =>
+      ipcRenderer.invoke(ipc.vision_lens_action, action),
+    on_vision_start: (cb) => {
+      if (typeof cb !== 'function') return () => {};
+      const listener = (_event, payload) => cb(payload);
+      ipcRenderer.on(ipc.vision_start, listener);
+      return () => ipcRenderer.removeListener(ipc.vision_start, listener);
+    },
+    on_vision_result: (cb) => {
+      if (typeof cb !== 'function') return () => {};
+      const listener = (_event, payload) => cb(payload);
+      ipcRenderer.on(ipc.vision_result, listener);
+      return () => ipcRenderer.removeListener(ipc.vision_result, listener);
+    },
+    on_vision_lens_state: (cb) => {
+      if (typeof cb !== 'function') return () => {};
+      const listener = (_event, payload) => cb(payload);
+      ipcRenderer.on(ipc.vision_lens_state, listener);
+      return () => ipcRenderer.removeListener(ipc.vision_lens_state, listener);
     },
   }),
 );

@@ -65,6 +65,10 @@ export const ipc = {
   vision_submit_crop: 'vision:submit-crop',
   vision_cancel: 'vision:cancel',
   vision_result: 'vision:result',
+  vision_action: 'vision:action',
+  vision_lens_sync: 'vision:lens-sync',
+  vision_lens_action: 'vision:lens-action',
+  vision_lens_state: 'vision:lens-state',
 };
 
 export const tabs = [
@@ -77,6 +81,7 @@ export const tabs = [
   { id: 'tasks', label: 'Tasks' },
   { id: 'shelf', label: 'Shelf' },
   { id: 'settings', label: 'Settings' },
+  { id: 'vision', label: 'Vision' },
 ];
 
 export const default_tab_index = 1;

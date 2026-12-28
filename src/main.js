@@ -22,6 +22,7 @@ import {
   set_fullscreen_hidden,
 } from './main/window_mgr.js';
 import { create_lookup_window_mgr } from './main/lookup_window_mgr.js';
+import { create_vision_window_mgr } from './main/vision_window.js';
 import {
   create_tray,
   destroy_tray,
@@ -37,6 +38,10 @@ import { create_gemini_view_svc } from './main/services/gemini_view_svc.js';
 import { create_shelf_svc } from './main/services/shelf_svc.js';
 import { create_lookup_data_svc } from './main/services/lookup_data_svc.js';
 import { create_lookup_svc } from './main/services/lookup_svc.js';
+import {
+  create_vision_svc,
+  default_vision_shortcut,
+} from './main/services/vision_svc.js';
 import { create_startup_svc } from './main/services/startup_svc.js';
 import { create_updater_svc } from './main/services/updater_svc.js';
 import { create_shortcut_svc } from './main/services/shortcut_svc.js';
@@ -63,6 +68,7 @@ let clipboard_svc = null;
 let gemini_view_svc = null;
 let shelf_svc = null;
 let lookup_svc = null;
+let vision_svc = null;
 let updater_svc = null;
 let shortcut_svc = null;
 let fullscreen_svc = null;
@@ -273,14 +279,16 @@ app.whenReady().then(async () => {
     },
   });
 
+  const renderer_html_path = path.join(
+    __dirname,
+    `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`,
+  );
+
   if (process.platform === 'win32') {
     const lookup_window_mgr = create_lookup_window_mgr({
       preload_path: path.join(__dirname, 'preload.cjs'),
       dev_url: MAIN_WINDOW_VITE_DEV_SERVER_URL,
-      html_path: path.join(
-        __dirname,
-        `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`,
-      ),
+      html_path: renderer_html_path,
       ipc_state_channel: ipc.lookup_state,
     });
     const lookup_data_svc = create_lookup_data_svc();
@@ -316,6 +324,21 @@ app.whenReady().then(async () => {
     });
   }
 
+  const vision_window_mgr = create_vision_window_mgr({
+    preload_path: path.join(__dirname, 'preload.cjs'),
+    dev_url: MAIN_WINDOW_VITE_DEV_SERVER_URL,
+    html_path: renderer_html_path,
+    ipc_start_channel: ipc.vision_start,
+  });
+
+  vision_svc = create_vision_svc({
+    window_mgr: vision_window_mgr,
+    helper_client: win_helper,
+    get_island_window,
+    focus_island: focus_island_window,
+    global_shortcut: globalShortcut,
+  });
+
   media_svc = create_platform_media({
     platform: process.platform,
     helper_client: win_helper,
@@ -346,6 +369,7 @@ app.whenReady().then(async () => {
 
   init_window(saved_settings.display_mode, saved_settings.notch_mode);
   lookup_svc?.set_enabled(saved_settings.lookup_enabled);
+  vision_svc.start(saved_settings.vision_shortcut || default_vision_shortcut);
   win_helper?.set_hw_watch(true);
   win_helper?.set_privacy_watch(true);
   win_helper?.set_toast_watch?.({ enabled: true, auto_dismiss: false });
@@ -373,12 +397,14 @@ app.whenReady().then(async () => {
 });
 
 app.on('will-quit', () => {
+  vision_svc?.dispose();
   shortcut_svc?.dispose();
   globalShortcut.unregisterAll();
 });
 
 app.on('before-quit', () => {
   is_quitting = true;
+  vision_svc?.dispose();
   lookup_svc?.stop();
   shortcut_svc?.dispose();
   fullscreen_svc?.dispose();

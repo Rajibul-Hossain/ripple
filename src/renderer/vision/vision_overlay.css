@@ -1,0 +1,276 @@
+@property --vision-glow-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: transparent;
+  font-family: 'DM Sans', 'Product Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.vision-root {
+  position: fixed;
+  inset: 0;
+  cursor: crosshair;
+  overflow: hidden;
+  animation: vision-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes vision-enter {
+  from {
+    opacity: 0;
+    transform: scale(1.015);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.vision-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.vision-dimmer {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(8, 11, 19, 0.14) 0%,
+    rgba(6, 8, 16, 0.34) 100%
+  );
+  transition: background 240ms ease, backdrop-filter 260ms ease;
+  pointer-events: none;
+}
+
+.vision-root.phase-snapped .vision-dimmer,
+.vision-root.phase-flying .vision-dimmer {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(6, 8, 15, 0.36) 0%,
+    rgba(4, 6, 12, 0.62) 100%
+  );
+  backdrop-filter: blur(10px) saturate(1.1);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+}
+
+.vision-edge-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  padding: 5px;
+  background: conic-gradient(
+    from var(--vision-glow-angle),
+    #38bdf8,
+    #818cf8,
+    #d946ef,
+    #fb7185,
+    #fbbf24,
+    #38bdf8
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  filter: blur(12px) saturate(1.5);
+  opacity: 0.92;
+  animation: vision-glow-spin 3.8s linear infinite;
+  transition: opacity 220ms ease;
+}
+
+.vision-root.phase-flying .vision-edge-glow {
+  opacity: 0;
+}
+
+@keyframes vision-glow-spin {
+  to {
+    --vision-glow-angle: 360deg;
+  }
+}
+
+.vision-canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.vision-spotlight {
+  position: absolute;
+  z-index: 3;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1.5px rgba(255, 255, 255, 0.94),
+    0 24px 64px rgba(0, 0, 0, 0.52),
+    0 0 36px rgba(129, 140, 248, 0.45);
+  pointer-events: none;
+  transform-origin: center center;
+  animation: vision-snap-in 210ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    transform 340ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 260ms ease,
+    border-radius 340ms ease,
+    box-shadow 340ms ease;
+}
+
+@keyframes vision-snap-in {
+  0% {
+    transform: scale(1.045);
+    opacity: 0.7;
+  }
+  65% {
+    transform: scale(0.992);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.vision-spotlight.is-flying {
+  transform: translate3d(var(--fly-tx, 0px), var(--fly-ty, 0px), 0) scale(0.12);
+  border-radius: 999px;
+  opacity: 0;
+}
+
+.vision-spotlight-preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Prismatic light sweep across snapped selection */
+.vision-scan-sweep {
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.45) 48%,
+    rgba(129, 140, 248, 0.35) 52%,
+    transparent 65%
+  );
+  transform: translateX(-65%);
+  animation: vision-sweep 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  mix-blend-mode: screen;
+}
+
+@keyframes vision-sweep {
+  to {
+    transform: translateX(75%);
+  }
+}
+
+.vision-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: rgba(255, 255, 255, 0.96);
+  border-style: solid;
+  border-width: 0;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.5));
+}
+
+.vision-corner.tl {
+  top: 7px;
+  left: 7px;
+  border-top-width: 2.5px;
+  border-left-width: 2.5px;
+  border-top-left-radius: 7px;
+}
+
+.vision-corner.tr {
+  top: 7px;
+  right: 7px;
+  border-top-width: 2.5px;
+  border-right-width: 2.5px;
+  border-top-right-radius: 7px;
+}
+
+.vision-corner.bl {
+  bottom: 7px;
+  left: 7px;
+  border-bottom-width: 2.5px;
+  border-left-width: 2.5px;
+  border-bottom-left-radius: 7px;
+}
+
+.vision-corner.br {
+  bottom: 7px;
+  right: 7px;
+  border-bottom-width: 2.5px;
+  border-right-width: 2.5px;
+  border-bottom-right-radius: 7px;
+}
+
+.vision-hint {
+  position: fixed;
+  bottom: 36px;
+  left: 50%;
+  z-index: 5;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(12, 15, 24, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.vision-hint.is-hidden {
+  opacity: 0;
+  transform: translateX(-50%) translateY(10px) scale(0.96);
+}
+
+.vision-hint-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #38bdf8, #d946ef, #fbbf24);
+  box-shadow: 0 0 12px rgba(217, 70, 239, 0.85);
+}
+
+.vision-hint kbd {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-family: inherit;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.82);
+}

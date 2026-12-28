@@ -60,6 +60,11 @@ export const ipc = {
   lookup_action: 'lookup:action',
   lookup_set_ignore_mouse: 'lookup:set-ignore-mouse',
   lookup_open_gemini: 'lookup:open-gemini',
+  vision_start: 'vision:start',
+  vision_trigger: 'vision:trigger',
+  vision_submit_crop: 'vision:submit-crop',
+  vision_cancel: 'vision:cancel',
+  vision_result: 'vision:result',
 };
 
 export const tabs = [

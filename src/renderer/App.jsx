@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import IslandShell from './components/IslandShell.jsx';
 import BatteryAlert from './components/BatteryAlert.jsx';
+import VisionDrawer from './components/VisionDrawer.jsx';
 import MediaTab from './tabs/MediaTab.jsx';
 import DashboardTab from './tabs/DashboardTab.jsx';
 import LaunchersTab from './tabs/LaunchersTab.jsx';
@@ -24,6 +25,7 @@ import { tab_index_by_id } from './utils/pill_activity.js';
 import { apply_theme_to_root } from './utils/theme_utils.js';
 
 const shelf_tab_index = tab_index_by_id('shelf') ?? 7;
+const vision_tab_index = tab_index_by_id('vision') ?? 9;
 
 export default function App() {
   const expanded = use_app_store((s) => s.expanded);
@@ -39,10 +41,12 @@ export default function App() {
   const [pill_toast, set_pill_toast] = useState(null);
   const [active_hw_hud, set_active_hw_hud] = useState(null);
   const [carousel_dragging, set_carousel_dragging] = useState(false);
+  const [vision_result, set_vision_result] = useState(null);
   const toast_timer = useRef(null);
   const hw_hud_timer = useRef(null);
   const last_track_ref = useRef(null);
   const notified_update_ref = useRef('');
+  const last_vision_ts_ref = useRef(0);
 
   useEffect(() => {
     load_settings();
@@ -66,11 +70,21 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const unsub = window.ripple?.on_lookup_open_gemini?.(({ term }) => {
+    const unsub = window.ripple?.on_lookup_open_gemini?.(({ term, is_image }) => {
       const ai_idx = tab_index_by_id('ai') ?? 4;
       set_tab(ai_idx);
       set_expanded(true);
-      if (term) {
+      if (is_image) {
+        trigger_toast(
+          {
+            kind: 'info',
+            label: 'Sent to Gemini',
+            detail: 'Image ready (Ctrl+V if composer did not auto-attach)',
+            tab_id: 'ai',
+          },
+          3000,
+        );
+      } else if (term) {
         trigger_toast(
           {
             kind: 'info',
@@ -85,7 +99,26 @@ export default function App() {
     return () => unsub?.();
   }, [set_tab, set_expanded, trigger_toast]);
 
+  useEffect(() => {
+    const unsub = window.ripple?.on_vision_result?.((payload) => {
+      if (!payload) return;
+      const is_new_capture = payload.captured_at !== last_vision_ts_ref.current;
+      last_vision_ts_ref.current = payload.captured_at;
+
+      set_vision_result((prev) =>
+        !is_new_capture && prev ? { ...prev, ...payload } : payload,
+      );
+
+      if (is_new_capture) {
+        set_tab(vision_tab_index);
+        set_expanded(true);
+      }
+    });
+    return () => unsub?.();
+  }, [set_tab, set_expanded]);
+
   const collapse_island = useCallback(() => {
+    window.ripple?.vision_sync_lens?.({ visible: false });
     set_expanded(false);
     set_peeked(false);
     window.ripple?.set_ignore_mouse(true);
@@ -379,6 +412,20 @@ export default function App() {
       if (tab.id === 'settings') {
         return <SettingsTab />;
       }
+      if (tab.id === 'vision') {
+        return (
+          <VisionDrawer
+            result={vision_result}
+            is_active={expanded && active_tab === vision_tab_index}
+            is_dragging={carousel_dragging}
+            on_close={collapse_island}
+            on_recapture={() => {
+              collapse_island();
+              setTimeout(() => window.ripple?.vision_trigger?.(), 60);
+            }}
+          />
+        );
+      }
       return null;
     },
     [
@@ -421,6 +468,8 @@ export default function App() {
       reveal_shelf_item,
       copy_shelf_text,
       mark_drag_out_start,
+      vision_result,
+      collapse_island,
       expanded,
       active_tab,
     ],
@@ -445,7 +494,9 @@ export default function App() {
       hw_hud={active_hw_hud}
       privacy={privacy}
       audio_meter={audio_meter}
-      web_view_active={expanded && active_tab === 4}
+      web_view_active={
+        expanded && (active_tab === 4 || active_tab === vision_tab_index)
+      }
       drag_armed={drag_armed}
       dragging_out={dragging_out}
       shelf_count={shelf_items.length}

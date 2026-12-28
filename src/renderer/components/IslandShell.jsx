@@ -1,11 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { window_cfg } from '../../shared/constants.js';
+import { tabs, window_cfg } from '../../shared/constants.js';
 import { get_island_dims, use_app_store } from '../store/use_app_store.js';
 import { use_swipe } from '../hooks/use_swipe.js';
 import { resolve_pill_activity } from '../utils/pill_activity.js';
 import DropPortal from './DropPortal.jsx';
 import Equalizer from './Equalizer.jsx';
 import TabCarousel from './TabCarousel.jsx';
+
+const ai_tab_idx_raw = tabs.findIndex((t) => t.id === 'ai');
+const vision_tab_idx_raw = tabs.findIndex((t) => t.id === 'vision');
+const ai_tab_index = ai_tab_idx_raw >= 0 ? ai_tab_idx_raw : 4;
+const vision_tab_index = vision_tab_idx_raw >= 0 ? vision_tab_idx_raw : 9;
 
 function NotchEar({ side }) {
   return (
@@ -454,6 +459,7 @@ export default function IslandShell({
   useEffect(() => {
     if (drop_portal_open && web_view_active) {
       window.ripple?.sync_gemini_view?.({ visible: false });
+      window.ripple?.vision_sync_lens?.({ visible: false });
     }
   }, [drop_portal_open, web_view_active]);
 
@@ -470,13 +476,16 @@ export default function IslandShell({
   });
 
   const has_privacy_dot = Boolean(privacy?.cam || privacy?.mic);
+  const dims_tab_index =
+    active_tab === vision_tab_index ? ai_tab_index : active_tab;
+
   const dims = drop_portal_open
     ? { width: 396, height: 144, radius: 26 }
     : expanded
       ? get_island_dims({
           expanded: true,
           peeked: false,
-          active_tab,
+          active_tab: dims_tab_index,
           standby_mode,
           large_standby,
         })
@@ -527,6 +536,8 @@ export default function IslandShell({
     clearTimeout(leave_timer.current);
     set_dom_drag_over(false);
     drag_depth.current = 0;
+    window.ripple?.sync_gemini_view?.({ visible: false });
+    window.ripple?.vision_sync_lens?.({ visible: false });
     set_expanded(false);
     set_peeked(false);
     window.ripple?.set_ignore_mouse(true);

@@ -10,17 +10,15 @@
 [![Windows x64](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078d4?style=for-the-badge&logo=windows)](https://github.com/Rajibul-Hossain/ripple/releases/latest)
 [![License: GPL v3](https://img.shields.io/github/license/Rajibul-Hossain/ripple?style=for-the-badge&color=a855f7)](LICENSE)
 
-[Download Latest Installer](https://github.com/Rajibul-Hossain/ripple/releases/latest) · [Demo](#demo) · [Features](#features) · [Architecture](#architecture) · [Build from Source](#development)
+[Download Latest Installer](https://github.com/Rajibul-Hossain/ripple/releases/latest) · [Demo](#demo) · [Features](#features) · [Ripple Vision](#ripple-vision) · [Architecture](#architecture) · [Build from Source](#development)
 
 </div>
 
-> **Project Status:** `v1.4.0` is the final release of Ripple. Active development has concluded, and the repository remains open-source under GPL-3.0 for anyone who wants to fork or build on top of it.
+> **Project Status:** `v1.5.0` is the final release of Ripple. Active development has concluded, and the repository remains open-source under GPL-3.0 for anyone who wants to fork or build on top of it.
 
 ---
 
 ## Demo
-
-<!-- Paste your GitHub user-attachments MP4 URL on its own line below (keep blank lines above and below so GitHub renders an inline HD video player) -->
 
 https://github.com/user-attachments/assets/73a1e727-4945-4532-a2f4-72196db82f7a
 
@@ -28,9 +26,9 @@ https://github.com/user-attachments/assets/73a1e727-4945-4532-a2f4-72196db82f7a
 
 ## Overview
 
-Ripple sits at the top center of your Windows desktop—either as a floating **Dynamic Island pill** or snapped flush to the top screen edge in **Notch Mode**—and expands with spring-driven animations into a 9-tab productivity drawer.
+Ripple sits at the top center of your Windows desktop—either as a floating **Dynamic Island pill** or snapped flush to the top screen edge in **Notch Mode**—and expands with spring-driven animations into a 10-tab productivity drawer.
 
-Instead of keeping heavy background PowerShell processes alive, Ripple compiles a modular **64-bit native C# Win32/WinRT helper (`ripple_helper.exe`)** from `native/helper/` that multiplexes Windows System Media Transport Controls (SMTC), Core Audio volume/peak metering, WMI brightness events, webcam/mic privacy monitoring, unpackaged UI Automation toast mirroring, Precision Touchpad lookup hooks, drag-arming, and fullscreen detection over a single stdio pipe.
+Instead of keeping heavy background PowerShell processes alive, Ripple compiles a modular **64-bit native C# Win32/WinRT helper (`ripple_helper.exe`)** from `native/helper/` that multiplexes Windows System Media Transport Controls (SMTC), Core Audio volume/peak metering, WMI brightness events, webcam/mic privacy monitoring, offline WinRT OCR, Precision Touchpad lookup hooks, drag-arming, and fullscreen detection over a single stdio pipe.
 
 ---
 
@@ -40,19 +38,18 @@ Instead of keeping heavy background PowerShell processes alive, Ripple compiles 
 
 - **Pill Mode & Notch Mode (Top Bezel):** Float `8px` below the top edge or anchor flush to `y = 0` with concave SVG bezel shoulders—built for laptops with thick top bezels.
 - **Priority Live Activities:** Automatically surfaces the highest-priority status when collapsed:
-  `Low Battery Alert` → `Toast / Mirrored Notification / Track Peek / Update Ready` → `Hardware HUD (Volume / Brightness)` → `AI Busy` → `Playing Media` → `Hover Peek` → `Charging Aura` → `Standby` → `Idle`
+  `Low Battery Alert` → `Toast / Track Peek / Update Ready` → `Hardware HUD (Volume / Brightness)` → `AI Busy` → `Playing Media` → `Hover Peek` → `Charging Aura` → `Standby` → `Idle`
 - **Unified Border & Power Animations:** Choose from `Off`, `Solid`, `Orbit Glow`, `Rainbow`, or `Pulse` with custom accent colors and speed presets. Charging auras and borders trace Notch Mode's curved ears seamlessly with zero top-edge bleed.
 - **Themes & Custom Styling:** Includes `Default`, `Invisible`, `Sleek Black`, and `Windows 95` themes, custom island/text colors, and HTTPS background image support.
 - **Multi-Monitor & Fullscreen Aware:** Pin Ripple to your primary monitor, lock to a specific display, or follow your cursor. Automatically hides whenever a fullscreen app or video runs on the same monitor.
 
-### Hardware HUD, Privacy Dots & Notification Mirror
+### Hardware HUD, Privacy Dots & Real-Time Equalizer
 
 - **Volume, Mute & Brightness HUD:** Event-driven Core Audio COM (`IAudioEndpointVolumeCallback` with automatic endpoint rebinding via `IMMNotificationClient`) and WMI backlight (`WmiMonitorBrightnessEvent`) watchers morph the collapsed pill into a live level bar at 0% idle CPU.
 - **Live Camera & Microphone Privacy Dots:** Monitors Windows `ConsentStore` across both packaged UWP and Win32 (`NonPackaged`) apps, docking glowing green (camera) and amber (microphone) indicator dots on the collapsed pill with active app names on hover.
 - **Real-Time Audio Equalizer:** On-demand `IAudioMeterInformation` stereo peak metering drives live equalizer bar scaling in both the collapsed pill and Now Playing tab, automatically disabling polling when media is paused.
-- **Unpackaged Notification Mirror:** Listens for incoming Windows toast banners via UI Automation (`WindowOpenedEvent`) and mirrors them onto the island pill without requiring MSIX package identity.
 
-### 9-Tab Swipe Carousel
+### 10-Tab Swipe Carousel
 
 | # | Tab | Capabilities |
 | :---: | :--- | :--- |
@@ -60,18 +57,39 @@ Instead of keeping heavy background PowerShell processes alive, Ripple compiles 
 | **2** | **Dashboard** | Live 12h/24h clock synced to location timezone, auto or custom-city weather (`°C`/`°F`), battery percentage, charging status, and configurable low-battery alerts. |
 | **3** | **Launchers** | One-click desktop and web URI pins (Discord, Spotify, SMS, Tel, or custom schemes/URLs) with add, remove, reorder, and reset controls. |
 | **4** | **Search** | Instant web search and direct URL launcher from anywhere via global shortcut. |
-| **5** | **Gemini** | Embedded Gemini Web drawer powered by Electron `WebContentsView` with back, reload, open-in-browser, and session reset controls. |
+| **5** | **Gemini** | Embedded Gemini Web drawer powered by Electron `WebContentsView` with back, reload, open-in-browser, session reset, and direct Ripple Vision image handoff. |
 | **6** | **Clipboard** | Real-time clipboard history tracker with external-copy pill toasts, one-click re-copy, per-item delete, and clear-all. |
 | **7** | **Tasks** | Lightweight inline task manager with completion tracking, live stats, and one-click clear-completed. |
 | **8** | **Shelf** | Magnetic top-edge Drop Shelf for parking local files, folders, screenshots, browser images, links, or text while switching apps—with native Windows file icons and one-drag OS drag-out directly into any window. |
-| **9** | **Settings** | Auto-saving preferences for layout, Notch Mode, themes, animated borders, global shortcuts, displays, launch-at-startup, weather, and built-in updater controls. |
+| **9** | **Settings** | Auto-saving preferences for layout, Notch Mode, themes, animated borders, global & Vision shortcuts, displays, launch-at-startup, weather, and built-in updater controls. |
+| **10** | **Vision** | Expanded **Ripple Vision** workspace showing captured crops, dominant hex color swatches, offline WinRT OCR text, smart detected entities, 1-click Gemini prompts, and embedded Google Lens results. |
+
+---
+
+## Ripple Vision
+
+Circle-to-Search built natively for Windows—freeze any monitor, circle or drag over anything on screen, and get instant offline analysis plus live Google Lens and Gemini inside the expanded Island.
+
+| Trigger | Behavior |
+| :--- | :--- |
+| **`Alt + Shift + V`** *(default)* | Freezes the active cursor display inside a pre-warmed transparent fullscreen overlay (configurable or disableable in **Settings → General → Vision Shortcut**). |
+| **System Tray → Ripple Vision** | Launches screen capture directly from the Windows tray menu. |
+| **Circle / Drag** | Draws a 60fps Catmull-Rom spline lasso with iridescent glow and sparkle particles, snaps into a spotlight cutout with a specular scan sweep, and flies the crop into the Island. |
+| **Right-Click / `Esc`** | Cancels capture immediately without disturbing active windows. |
+
+### 3-Layer Vision Pipeline
+- **Instant Local Engine (Offline):** Quantizes the top 5 dominant hex color swatches directly from the cropped bitmap and runs offline Windows WinRT OCR (`vision:ocr` in `ripple_helper.exe`) with smart chips for URLs, emails, hex codes, and code snippets.
+- **Embedded Google Lens:** Smoothly expands the Island into tall mode with a rounded inline `WebContentsView` that automatically uploads your selection for visual product, object, and reverse-image matching.
+- **1-Click Gemini & Shelf Actions:** Copy the crop as an image, drop it straight onto the **Shelf**, or click **Explain**, **Extract Code / Text**, **Solve**, or **Translate** to attach the crop and prompt inside Ripple's **Gemini** tab.
+
+---
 
 ## Ripple Lookup
 
 Inspect words, code symbols, conversions, and on-screen images from any Windows app without stealing focus from your active window.
 
 | Action | Behavior |
-|---|---|
+| :--- | :--- |
 | **3-Finger Hold** *(Precision Touchpad)* | Stationary hold smoothly morphs the card from **Quick → Details → Deep** (swipes auto-cancel). |
 | **`Ctrl + Alt + Space`** *(Hold)* | Universal keyboard trigger that works on every mouse, laptop, and desktop setup. |
 | **Scroll / Segmented Pill** | Scrub smoothly between tiers once the card is pinned. |
@@ -86,9 +104,11 @@ Inspect words, code symbols, conversions, and on-screen images from any Windows 
 - Selection fallback preserves your clipboard contents (text, HTML, and images) and never pollutes Ripple's Clipboard History.
 - Turn the feature on or off anytime under **Settings → Features → Ripple Lookup** (disabling immediately unregisters native Win32 hooks).
 
+---
+
 ### Native Performance & Lifecycle
 
-- **Modular Native Win32 Helper (`ripple_helper.exe`):** Compiles all C# modules in `native/helper/` into one native binary handling SMTC media telemetry, Core Audio volume/metering, WMI brightness, privacy monitoring, UIA toast mirroring, Lookup hooks, drag-arming, and fullscreen checks.
+- **Modular Native Win32 Helper (`ripple_helper.exe`):** Compiles all C# modules in `native/helper/` into one native binary handling SMTC media telemetry, Core Audio volume/metering, WMI brightness, privacy monitoring, offline WinRT OCR, Lookup hooks, drag-arming, and fullscreen checks.
 - **Silent Background Auto-Updater:** Checks `update.electronjs.org` every 10 minutes in packaged builds, downloads updates silently, and surfaces an interactive **Update Ready** pill toast, system tray action, and Settings button.
 - **Zero-Friction Desktop Behavior:** Full mouse click-through while collapsed (`setIgnoreMouseEvents` with forwarding), horizontal swipe/drag tab navigation, Escape/blur auto-collapse, and customizable global hotkeys.
 
@@ -96,9 +116,9 @@ Inspect words, code symbols, conversions, and on-screen images from any Windows 
 
 ## Installation
 
-1. Download the latest **`ripple-1.4.0 Setup.exe`** from [**GitHub Releases**](https://github.com/Rajibul-Hossain/ripple/releases/latest).
+1. Download the latest **`ripple-1.5.0 Setup.exe`** from [**GitHub Releases**](https://github.com/Rajibul-Hossain/ripple/releases/latest).
 2. Run the installer—Ripple installs to `%LOCALAPPDATA%\ripple`, sets up shortcuts, and launches straight into the top edge and system tray.
-3. Subsequent updates download automatically in the background; click the **Update Ready** pill toast or **Restart to Update** in Settings / System Tray to apply.
+3. Existing installations receive `v1.5.0` automatically in the background; click the **Update Ready** pill toast or **Restart to Update** in Settings / System Tray to apply.
 
 > **Windows SmartScreen Note:** Releases are currently unsigned open-source builds. If SmartScreen prompts on first run, select **More info → Run anyway** or build locally from source below.
 
@@ -110,10 +130,11 @@ Inspect words, code symbols, conversions, and on-screen images from any Windows 
 | :--- | :--- |
 | **Hover pill** | Expands into peek state with time & weather (or active track title) |
 | **Click pill** | Opens the active tab (or jumps directly to Media / Dashboard / Clipboard / Settings for live events) |
-| **Click & drag horizontally** | Swipes smoothly across all 9 tabs |
+| **Click & drag horizontally** | Swipes smoothly across all 10 tabs |
 | **Global Shortcut** (`Ctrl+Shift+Space` default) | Toggles and focuses Ripple from any app |
-| **`Esc` or click outside** | Collapses Ripple back to the top pill or notch |
-| **Tray icon right-click** | Toggle visibility, check/install updates, or quit |
+| **Vision Shortcut** (`Alt+Shift+V` default) | Triggers Ripple Vision (Circle to Search) on the active monitor |
+| **`Esc` or click outside** | Collapses Ripple or cancels an active Ripple Vision capture |
+| **Tray icon right-click** | Toggle visibility, launch Ripple Vision, reset position, check/install updates, or quit |
 
 ---
 
@@ -130,38 +151,43 @@ ripple/
 │       ├── audio_monitor.cs      # Core Audio volume HUD + IAudioMeterInformation peak meter
 │       ├── brightness_monitor.cs # WMI monitor brightness event watcher
 │       ├── privacy_monitor.cs    # ConsentStore webcam & microphone watcher
-│       ├── toast_mirror.cs       # Unpackaged UIA Windows toast notification mirror
 │       ├── window_probes.cs      # Fullscreen & drag-arm monitors
 │       ├── selection_capture.cs  # UIA text selection & clean Ctrl+C injector
-│       ├── screen_inspector.cs   # Offline WinRT OCR & visual palette inspector
+│       ├── screen_inspector.cs   # Offline WinRT OCR (Lookup & Vision) + visual palette inspector
 │       └── lookup_engine.cs      # Precision Touchpad RawInput & hotkey hook
 ├── scripts/
 │   ├── build_helper.mjs          # Auto-discovers native/helper/*.cs & compiles via Windows' csc.exe
 │   └── convert_icon_bmp.ps1      # Builds classic 32-bit BMP-DIB multi-res icon.ico for Squirrel
 ├── src/
 │   ├── main.js                   # Electron main process lifecycle & service wiring
-│   ├── preload.js                # Sandboxed contextBridge API (window.ripple)
+│   ├── preload.js                # Isolated contextBridge API (window.ripple)
 │   ├── shared/                   # IPC channel constants, defaults, strict validators
 │   ├── main/
 │   │   ├── window_mgr.js         # Transparent overlay bounds, Notch Mode & multi-monitor sync
-│   │   ├── tray_mgr.js           # System tray menu & live update state
+│   │   ├── lookup_window_mgr.js  # Frameless Ripple Lookup popover window manager
+│   │   ├── vision_window.js      # Pre-warmed fullscreen Ripple Vision overlay manager
+│   │   ├── tray_mgr.js           # System tray menu, Vision trigger & live update state
 │   │   ├── ipc_handlers.js       # Validated IPC endpoints
 │   │   ├── platform/win32/       # Shared stdio helper_client.js & SMTC media adapter
 │   │   └── services/             # Store, weather, launchers, clipboard, tasks, shelf, lookup,
-│   │                             # Gemini view, startup, shortcuts, fullscreen & auto-updater
+│   │                             # vision, vision_intel, lens_view, gemini_view, startup,
+│   │                             # shortcuts, fullscreen & auto-updater
 │   └── renderer/
-│       ├── components/           # IslandShell (pill/notch/HUD/privacy dots), TabCarousel, Equalizer
-│       ├── tabs/                 # 9 modular tab views
+│       ├── components/           # IslandShell, TabCarousel, Equalizer, DropPortal, VisionDrawer
+│       ├── vision/               # VisionOverlay.jsx, Catmull-Rom lasso_engine.js & overlay styles
+│       ├── lookup/               # LookupApp.jsx popover surface
+│       ├── tabs/                 # Modular tab views (Media, Dashboard, Launchers, Search, AI,
+│       │                         # Clipboard, Tasks, Shelf, Settings)
 │       ├── hooks/                # Clock, weather, battery, media, hardware, clipboard, tasks, shelf, swipe
 │       ├── store/                # Zustand shell & optimistic settings stores
-│       ├── styles/               # Spring animations, themes, notch geometry & borders
+│       ├── styles/               # Spring animations, themes, notch geometry, borders & Vision drawer
 │       └── utils/                # Pill priority resolver & theme application
 └── tests/unit/                   # Vitest unit test suites
 ```
 
 ### Security Model
 
-- Renderer runs with `contextIsolation: true`, `nodeIntegration: false`, and `sandbox: true`.
+- Renderer windows run with `contextIsolation: true` and `nodeIntegration: false`, with `sandbox: true` enforced on embedded `WebContentsView` web surfaces (Gemini & Google Lens).
 - Production Electron Fuses enabled (`RunAsNode: false`, `EnableCookieEncryption: true`, `EnableEmbeddedAsarIntegrityValidation: true`, `OnlyLoadAppFromAsar: true`).
 - Strict validation on all IPC channels, CSS colors, HTTPS background URLs, and whitelisted launcher URI schemes.
 
@@ -202,7 +228,7 @@ npm start
 ## Tech Stack
 
 - **Desktop Runtime:** Electron 45 · Electron Forge 8 · Squirrel.Windows
-- **UI & State:** React 19 · Vite 8 · Zustand 5 · Pure CSS spring animations & `@property` borders
+- **UI & State:** React 19 · Vite 8 · Zustand 5 · Canvas 2D Spline Engine · Pure CSS spring animations & `@property` borders
 - **Native Windows Layer:** C# (.NET Framework 4.x `csc.exe`) · WinRT SMTC & OCR · Core Audio COM · WMI · UI Automation · Win32 `user32.dll` / `hid.dll`
 - **Quality & CI/CD:** Vitest 5 · Oxlint · Oxfmt · GitHub Actions
 

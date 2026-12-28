@@ -57,6 +57,7 @@ export function create_gemini_view_svc({
   let attached = false;
   let loaded = false;
   let auth_opening_until = 0;
+  let pending_vision = null;
   const auth_windows = new Set();
 
   let state = {
@@ -78,6 +79,63 @@ export function create_gemini_view_svc({
       return wc.navigationHistory.canGoBack();
     }
     return typeof wc.canGoBack === 'function' ? wc.canGoBack() : false;
+  }
+
+  async function inject_vision_into_composer(payload) {
+    if (!view || view.webContents?.isDestroyed?.() || !payload) return false;
+
+    const script = `
+      (async () => {
+        try {
+          const editor =
+            document.querySelector('rich-textarea .ql-editor') ||
+            document.querySelector('[contenteditable="true"][role="textbox"]') ||
+            document.querySelector('[contenteditable="true"]');
+          if (!editor) return false;
+
+          editor.focus();
+
+          if (${JSON.stringify(Boolean(payload.data_url))}) {
+            const res = await fetch(${JSON.stringify(payload.data_url || '')});
+            const blob = await res.blob();
+            const file = new File([blob], 'ripple-vision.png', { type: 'image/png' });
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            const paste_ev = new ClipboardEvent('paste', {
+              bubbles: true,
+              cancelable: true,
+              clipboardData: dt,
+            });
+            editor.dispatchEvent(paste_ev);
+          }
+
+          const prompt_text = ${JSON.stringify(payload.prompt || '')};
+          if (prompt_text) {
+            document.execCommand('insertText', false, prompt_text);
+          }
+          return true;
+        } catch {
+          return false;
+        }
+      })();
+    `;
+
+    try {
+      return Boolean(await view.webContents.executeJavaScript(script, true));
+    } catch {
+      return false;
+    }
+  }
+
+  function flush_pending_vision() {
+    if (!pending_vision || !view || view.webContents?.isDestroyed?.()) return;
+    if (!state.ready || !attached) return;
+
+    const payload = pending_vision;
+    pending_vision = null;
+    setTimeout(() => {
+      void inject_vision_into_composer(payload);
+    }, 320);
   }
 
   function ensure_view() {
@@ -157,6 +215,7 @@ export function create_gemini_view_svc({
         can_go_back: read_can_go_back(wc),
         url: wc.getURL?.() || state.url,
       });
+      flush_pending_vision();
     });
 
     wc.on?.('did-navigate', (_e, url) => {
@@ -203,6 +262,8 @@ export function create_gemini_view_svc({
       loaded = true;
       emit_state({ loading: true, error: '' });
       v.webContents?.loadURL?.(gemini_url);
+    } else {
+      flush_pending_vision();
     }
     return true;
   }
@@ -224,6 +285,12 @@ export function create_gemini_view_svc({
     }
     const ok = show(payload.bounds);
     return { ok, visible: ok, state };
+  }
+
+  function send_vision_payload(payload) {
+    if (!payload) return;
+    pending_vision = payload;
+    flush_pending_vision();
   }
 
   async function action(kind) {
@@ -287,6 +354,7 @@ export function create_gemini_view_svc({
 
   function dispose() {
     hide();
+    pending_vision = null;
     for (const child_win of auth_windows) {
       if (!child_win.isDestroyed?.()) {
         child_win.close?.();
@@ -304,6 +372,7 @@ export function create_gemini_view_svc({
     sync,
     hide,
     action,
+    send_vision_payload,
     is_auth_open,
     get_state,
     dispose,

@@ -33,18 +33,17 @@ export function Navbar() {
       }`}
     >
       <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between px-5 sm:px-8 lg:px-12">
-        <Link
-          to="/"
-          className="flex items-center gap-2.5 font-semibold tracking-tight text-[var(--text-primary)]"
-        >
-          <svg width="20" height="20" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <rect width="64" height="64" rx="16" fill="#0B0B0D" />
-            <circle cx="32" cy="32" r="20" stroke="#2997FF" strokeWidth="3.5" strokeOpacity="0.35" />
-            <circle cx="32" cy="32" r="12" stroke="#2997FF" strokeWidth="4" strokeOpacity="0.75" />
-            <circle cx="32" cy="32" r="5" fill="#2997FF" />
-          </svg>
-          <span>{BRAND.name}</span>
-        </Link>
+<Link
+  to="/"
+  className="flex items-center gap-2.5 font-semibold tracking-tight text-[var(--text-primary)]"
+>
+  <img
+    src="/favicon.svg"
+    alt={BRAND.name}
+    className="h-6 w-6 rounded-md object-contain"
+  />
+  <span>{BRAND.name}</span>
+</Link>
 
         <nav className="hidden md:flex items-center gap-7" aria-label="Primary">
           {PRIMARY_NAV.map((item) => (

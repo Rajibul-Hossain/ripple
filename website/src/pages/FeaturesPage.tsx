@@ -84,11 +84,16 @@ const TEN_TABS: TabItem[] = [
   },
 ];
 
-const FLUID_SPRING = {
-  type: 'spring' as const,
-  stiffness: 280,
-  damping: 29,
-  mass: 0.82,
+const OPEN_TRANSITION = {
+  x: { type: 'spring' as const, stiffness: 175, damping: 24, mass: 1 },
+  y: { type: 'spring' as const, stiffness: 175, damping: 24, mass: 1 },
+  scale: { type: 'spring' as const, stiffness: 175, damping: 24, mass: 1 },
+  opacity: { duration: 0.28, ease: [0.16, 1, 0.3, 1] as const },
+};
+
+const CLOSE_TRANSITION = {
+  duration: 0.32,
+  ease: [0.22, 1, 0.36, 1] as const,
 };
 
 export function FeaturesPage() {
@@ -207,9 +212,8 @@ export function FeaturesPage() {
           <m.div
             key="tab-modal-backdrop"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            animate={{ opacity: 1, transition: { duration: 0.38, ease: [0.16, 1, 0.3, 1] } }}
+            exit={{ opacity: 0, transition: CLOSE_TRANSITION }}
             onClick={() => set_modal(null)}
             className="glass-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8"
           >
@@ -218,44 +222,36 @@ export function FeaturesPage() {
               role="dialog"
               aria-modal="true"
               aria-labelledby="tab-modal-title"
-              initial={{ opacity: 0, x: modal.dx, y: modal.dy, scale: 0.04 }}
-              animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-              exit={{ opacity: 0, x: modal.dx, y: modal.dy, scale: 0.04 }}
-              transition={FLUID_SPRING}
+              initial={{ opacity: 0, x: modal.dx, y: modal.dy, scale: 0.24 }}
+              animate={{ opacity: 1, x: 0, y: 0, scale: 1, transition: OPEN_TRANSITION }}
+              exit={{ opacity: 0, scale: 0.9, transition: CLOSE_TRANSITION }}
               onClick={(e) => e.stopPropagation()}
               className="glass-panel relative w-full max-w-4xl overflow-hidden rounded-[28px] p-5 sm:p-8"
             >
-              <m.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.24, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <div className="mb-5 flex items-start justify-between gap-4">
-                  <div>
-                    <h3 id="tab-modal-title" className="text-xl font-semibold text-[#1d1d1f]">
-                      {modal.tab.name}
-                    </h3>
-                    <p className="mt-1 text-sm text-[#6e6e73]">{modal.tab.desc}</p>
-                  </div>
-
-                  <button
-                    type="button"
-                    aria-label="Close preview"
-                    onClick={() => set_modal(null)}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black/8 text-[#1d1d1f] transition-colors hover:bg-black/15"
-                  >
-                    <X size={18} />
-                  </button>
+              <div className="mb-5 flex items-start justify-between gap-4">
+                <div>
+                  <h3 id="tab-modal-title" className="text-xl font-semibold text-[#1d1d1f]">
+                    {modal.tab.name}
+                  </h3>
+                  <p className="mt-1 text-sm text-[#6e6e73]">{modal.tab.desc}</p>
                 </div>
 
-                <DesktopFrame
-                  src={modal.tab.img}
-                  alt={`${modal.tab.name} screenshot`}
-                  placeholderNote={`Drop screenshot at public${modal.tab.img}`}
-                  aspect="wide"
-                />
-              </m.div>
+                <button
+                  type="button"
+                  aria-label="Close preview"
+                  onClick={() => set_modal(null)}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black/6 text-[#1d1d1f] transition-colors hover:bg-black/12"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <DesktopFrame
+                src={modal.tab.img}
+                alt={`${modal.tab.name} screenshot`}
+                placeholderNote={`Drop screenshot at public${modal.tab.img}`}
+                aspect="wide"
+              />
             </m.div>
           </m.div>
         )}

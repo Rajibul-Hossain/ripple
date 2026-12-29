@@ -5,10 +5,13 @@ import { BRAND } from '@/config/brand';
 import { PRIMARY_NAV } from '@/config/navigation';
 import { Button } from '@/components/buttons/Button';
 
+const DARK_ROUTES = new Set(['/showcase']);
+
 export function Navbar() {
   const [is_open, set_open] = useState(false);
   const [scrolled, set_scrolled] = useState(false);
   const loc = useLocation();
+  const is_dark = DARK_ROUTES.has(loc.pathname);
 
   useEffect(() => {
     set_open(false);
@@ -22,6 +25,7 @@ export function Navbar() {
 
   return (
     <header
+      data-surface={is_dark ? 'dark' : undefined}
       className={`fixed inset-x-0 top-0 z-50 h-14 transition-colors duration-200 backdrop-blur-xl ${
         scrolled
           ? 'bg-[var(--nav-bg)] border-b border-[var(--border-subtle)]/70'
@@ -29,8 +33,16 @@ export function Navbar() {
       }`}
     >
       <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between px-5 sm:px-8 lg:px-12">
-        <Link to="/" className="flex items-center gap-2.5 font-semibold tracking-tight text-[var(--text-primary)]">
-          <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent-primary)]" aria-hidden="true" />
+        <Link
+          to="/"
+          className="flex items-center gap-2.5 font-semibold tracking-tight text-[var(--text-primary)]"
+        >
+          <svg width="20" height="20" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect width="64" height="64" rx="16" fill="#0B0B0D" />
+            <circle cx="32" cy="32" r="20" stroke="#2997FF" strokeWidth="3.5" strokeOpacity="0.35" />
+            <circle cx="32" cy="32" r="12" stroke="#2997FF" strokeWidth="4" strokeOpacity="0.75" />
+            <circle cx="32" cy="32" r="5" fill="#2997FF" />
+          </svg>
           <span>{BRAND.name}</span>
         </Link>
 

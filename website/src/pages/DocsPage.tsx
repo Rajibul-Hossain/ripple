@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { DOC_ARTICLES } from '@/config/docs';
 import { useDocumentMeta } from '@/hooks/useDocumentMeta';
 import { Section } from '@/components/layout/Section';
@@ -7,9 +7,10 @@ import { Container } from '@/components/layout/Container';
 const GROUPS = ['Getting Started', 'Guides', 'Development'] as const;
 
 export function DocsPage() {
-  useDocumentMeta('Documentation — Ripple', 'Guides and development documentation for Ripple.');
-  const [slug, set_slug] = useState(DOC_ARTICLES[0].slug);
+  const { slug } = useParams<{ slug?: string }>();
   const active = DOC_ARTICLES.find((a) => a.slug === slug) ?? DOC_ARTICLES[0];
+
+  useDocumentMeta(`${active.title} — Ripple Docs`, active.summary);
 
   return (
     <Section surface="light" className="pt-28 md:pt-36">
@@ -25,17 +26,16 @@ export function DocsPage() {
                   <ul className="mt-2.5 space-y-1">
                     {DOC_ARTICLES.filter((a) => a.group === grp).map((art) => (
                       <li key={art.slug}>
-                        <button
-                          type="button"
-                          onClick={() => set_slug(art.slug)}
-                          className={`w-full rounded-lg px-3 py-1.5 text-left text-sm transition-colors ${
+                        <Link
+                          to={`/docs/${art.slug}`}
+                          className={`block rounded-lg px-3 py-1.5 text-sm transition-colors ${
                             art.slug === active.slug
                               ? 'bg-[var(--bg-secondary)] font-medium text-[var(--text-primary)]'
                               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                           }`}
                         >
                           {art.title}
-                        </button>
+                        </Link>
                       </li>
                     ))}
                   </ul>

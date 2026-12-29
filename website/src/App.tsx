@@ -35,6 +35,7 @@ export function App() {
                 <Route path="/download" element={<DownloadPage />} />
                 <Route path="/changelog" element={<ChangelogPage />} />
                 <Route path="/docs" element={<DocsPage />} />
+                <Route path="/docs/:slug" element={<DocsPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </main>

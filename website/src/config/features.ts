@@ -2,51 +2,68 @@ import type { FeatureItem } from '@/types/content';
 
 export const VERIFIED_FEATURES: FeatureItem[] = [
   {
-    id: 'island-shell',
-    eyebrow: 'Dynamic Desktop Companion',
-    title: 'Always within reach. Never in the way.',
+    id: 'ripple-vision',
+    eyebrow: 'Ripple Vision · Circle to Search',
+    title: 'Circle anything on screen. Search it instantly.',
     description:
-      'Ripple sits quietly at the top of your Windows display and expands smoothly when you need media controls, clipboard history, tasks, or quick utilities.',
+      'Press Alt + Shift + V to freeze your active display, draw a 60fps Catmull-Rom spline lasso around anything on screen, and fly the crop straight into the expanded Island.',
     detail:
-      'Built with native Win32 positioning and fullscreen awareness so it stays out of your way during games and full-screen video.',
-    mediaAlt: 'Ripple compact pill expanding on a Windows desktop',
-    placeholderNote: 'Drop real capture at public/screenshots/island-shell.png',
-    surface: 'light',
-  },
-  {
-    id: 'media-controls',
-    eyebrow: 'Media & Audio',
-    title: 'Control playback without switching windows.',
-    description:
-      'View active track details, live equalizer motion, and native Windows media controls directly from the island.',
-    detail:
-      'Backed by a lightweight C# native helper hooked into Windows media and audio APIs for instant response.',
-    mediaAlt: 'Ripple Media tab showing active playback controls',
-    placeholderNote: 'Drop real capture at public/screenshots/media-tab.png',
+      'Runs a 3-layer pipeline: offline WinRT OCR and top-5 dominant hex swatches locally, embedded Google Lens inside the Island, and 1-click Gemini or Shelf handoff.',
+    mediaSrc: '/screenshots/ripple-vision.png',
+    mediaAlt: 'Ripple Vision Circle to Search lasso and results drawer',
+    placeholderNote: 'Drop capture at public/screenshots/ripple-vision.png',
     surface: 'dark',
   },
   {
-    id: 'clipboard-shelf',
-    eyebrow: 'Clipboard & File Shelf',
-    title: 'Keep what you copy and drag right at the top.',
+    id: 'ripple-lookup',
+    eyebrow: 'Ripple Lookup',
+    title: 'Inspect words, code, and images without losing focus.',
     description:
-      'Access recent clipboard entries in a focused dark panel and drop files onto the temporary shelf while moving between apps.',
+      'Hold 3 fingers on a Precision Touchpad or press Ctrl + Alt + Space to morph seamlessly from Quick to Details to Deep over any Windows app.',
     detail:
-      'Designed for fast multi-window workflows with keyboard shortcuts and drag-and-drop portal support.',
-    mediaAlt: 'Ripple Clipboard and Shelf panels',
-    placeholderNote: 'Drop real capture at public/screenshots/clipboard-shelf.png',
+      'Combines Dictionary and Wikipedia with instant offline cards for hex colors, unit conversions, math, Unix timestamps, code identifiers, and WinRT OCR over non-selectable images.',
+    mediaSrc: '/screenshots/ripple-lookup.png',
+    mediaAlt: 'Ripple Lookup popover card over Windows desktop',
+    placeholderNote: 'Drop capture at public/screenshots/ripple-lookup.png',
     surface: 'light',
   },
   {
-    id: 'lookup-vision',
-    eyebrow: 'Lookup & Screen Vision',
-    title: 'Inspect, look up, and act on anything on screen.',
+    id: 'adaptive-shell',
+    eyebrow: 'Pill Mode & Notch Mode',
+    title: 'Float as a pill or anchor flush to the top bezel.',
     description:
-      'Trigger instant word lookup from selected text or invoke the screen vision lasso to inspect visual content without leaving your workflow.',
+      'Switch between a floating Dynamic Island and Notch Mode with concave SVG bezel shoulders, priority live activities, and unified animated borders.',
     detail:
-      'Combines native selection capture with dedicated lookup and vision overlays.',
-    mediaAlt: 'Ripple Word Lookup and Vision Overlay in action',
-    placeholderNote: 'Drop real capture at public/screenshots/lookup-vision.png',
+      'Includes Default, Invisible, Sleek Black, and Windows 95 themes, multi-monitor pinning, and automatic fullscreen hiding.',
+    mediaSrc: '/screenshots/island-notch.png',
+    mediaAlt: 'Ripple Pill Mode and Notch Mode on Windows',
+    placeholderNote: 'Drop capture at public/screenshots/island-notch.png',
+    surface: 'dark',
+  },
+  {
+    id: 'hardware-hud',
+    eyebrow: 'Native C# Win32 Helper',
+    title: 'Hardware HUD, privacy dots, and live audio metering.',
+    description:
+      'Event-driven Core Audio volume, WMI brightness, and Windows ConsentStore webcam/mic privacy dots run through a single native C# helper at 0% idle CPU.',
+    detail:
+      'Includes on-demand stereo peak metering for the live equalizer and native SMTC media controls for Spotify, browsers, and local players.',
+    mediaSrc: '/screenshots/hardware-hud.png',
+    mediaAlt: 'Ripple Volume HUD, privacy dots, and live equalizer',
+    placeholderNote: 'Drop capture at public/screenshots/hardware-hud.png',
+    surface: 'light',
+  },
+  {
+    id: 'shelf-clipboard',
+    eyebrow: 'Magnetic Drop Shelf & Clipboard',
+    title: 'Park files at the top edge. Reach every copy.',
+    description:
+      'Drag local files, screenshots, browser images, or links onto the magnetic Drop Shelf with native Windows icons and one-drag OS drag-out into any window.',
+    detail:
+      'Paired with real-time clipboard history, external-copy pill toasts, and one-click re-copy.',
+    mediaSrc: '/screenshots/clipboard-shelf.png',
+    mediaAlt: 'Ripple Clipboard history and magnetic Drop Shelf',
+    placeholderNote: 'Drop capture at public/screenshots/clipboard-shelf.png',
     surface: 'dark',
   },
 ];

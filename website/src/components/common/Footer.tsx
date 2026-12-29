@@ -7,10 +7,20 @@ export function Footer() {
   return (
     <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-primary)] py-12 text-[13px] text-[var(--text-secondary)]">
       <Container className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <span className="font-semibold text-[var(--text-primary)]">{BRAND.name}</span>
           <span>·</span>
-          <span>© {BRAND.copyrightYear} {BRAND.name}</span>
+          <span>
+            © {BRAND.copyrightYear}{' '}
+            <a
+              href={`https://github.com/${BRAND.repoOwner}`}
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-[var(--text-primary)] transition-colors"
+            >
+              Rajibul
+            </a>
+          </span>
         </div>
 
         <nav className="flex flex-wrap items-center gap-x-6 gap-y-2" aria-label="Footer">

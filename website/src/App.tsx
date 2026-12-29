@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { LazyMotion, MotionConfig, domAnimation } from 'motion/react';
 import { Navbar } from '@/components/navigation/Navbar';
 import { Footer } from '@/components/common/Footer';
+import { CommandPalette } from '@/components/common/CommandPalette';
 import { HomePage } from '@/pages/HomePage';
 import { FeaturesPage } from '@/pages/FeaturesPage';
 import { ShowcasePage } from '@/pages/ShowcasePage';
@@ -25,6 +26,7 @@ export function App() {
       <LazyMotion features={domAnimation}>
         <BrowserRouter>
           <ScrollToTop />
+          <CommandPalette />
           <div className="flex min-h-screen flex-col">
             <Navbar />
             <main className="flex-1">

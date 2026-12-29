@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { m, useScroll, useTransform } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { BRAND } from '@/config/brand';
@@ -6,11 +6,13 @@ import { EASE_APPLE } from '@/animations/presets';
 import { Container } from '@/components/layout/Container';
 import { Button } from '@/components/buttons/Button';
 
-const DEMO_VIDEO =
-  'https://github.com/user-attachments/assets/73a1e727-4945-4532-a2f4-72196db82f7a';
+const DEMO_VIDEO = '/videos/demo.mp4';
+const DEMO_POSTER = '/screenshots/ripple-vision.png';
 
 export function Hero() {
   const stage_ref = useRef<HTMLDivElement>(null);
+  const video_ref = useRef<HTMLVideoElement>(null);
+
   const { scrollYProgress } = useScroll({
     target: stage_ref,
     offset: ['start end', 'center center'],
@@ -19,6 +21,25 @@ export function Hero() {
   const frame_scale = useTransform(scrollYProgress, [0, 1], [0.92, 1]);
   const frame_y = useTransform(scrollYProgress, [0, 1], [36, 0]);
   const frame_opacity = useTransform(scrollYProgress, [0, 0.35], [0.65, 1]);
+
+  useEffect(() => {
+    const vid = video_ref.current;
+    if (!vid) return;
+
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          vid.play().catch(() => {});
+        } else {
+          vid.pause();
+        }
+      },
+      { threshold: 0.25 }
+    );
+
+    obs.observe(vid);
+    return () => obs.disconnect();
+  }, []);
 
   return (
     <>
@@ -59,8 +80,8 @@ export function Hero() {
             className="mt-10 flex flex-wrap items-center justify-center gap-4"
           >
             <Button to="/download">Download Ripple</Button>
-            <Button variant="secondary" href="#interactive">
-              Try the island
+            <Button variant="secondary" href="#vision-playground">
+              Try Ripple Vision
               <ArrowRight size={15} />
             </Button>
           </m.div>
@@ -75,11 +96,13 @@ export function Hero() {
           >
             <div className="relative aspect-video w-full overflow-hidden rounded-[16px] bg-black ring-1 ring-white/10">
               <video
+                ref={video_ref}
                 src={DEMO_VIDEO}
-                autoPlay
+                poster={DEMO_POSTER}
                 loop
                 muted
                 playsInline
+                preload="metadata"
                 className="h-full w-full object-cover"
               />
             </div>

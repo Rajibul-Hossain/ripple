@@ -275,8 +275,60 @@ function PrivacyDots({ privacy }) {
       title={parts.join(' · ')}
       aria-hidden="true"
     >
-      {cam && <span className="pill_privacy_dot is_cam" />}
-      {mic && <span className="pill_privacy_dot is_mic" />}
+      {cam && (
+        <span className="pill_privacy_item is_cam">
+          <svg
+            className="pill_privacy_icon"
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+          >
+            <path
+              d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.2-1.8a1.5 1.5 0 0 1 1.25-.7h2.9a1.5 1.5 0 0 1 1.25.7L15.9 6h1.6A2.5 2.5 0 0 1 20 8.5v9A2.5 2.5 0 0 1 17.5 20h-11A2.5 2.5 0 0 1 4 17.5v-9Z"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
+            <circle
+              cx="12"
+              cy="12.8"
+              r="3.2"
+              stroke="currentColor"
+              strokeWidth="2"
+            />
+          </svg>
+          <span className="pill_privacy_dot is_cam" />
+        </span>
+      )}
+      {mic && (
+        <span className="pill_privacy_item is_mic">
+          <svg
+            className="pill_privacy_icon"
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+          >
+            <rect
+              x="9"
+              y="3"
+              width="6"
+              height="11"
+              rx="3"
+              stroke="currentColor"
+              strokeWidth="2"
+            />
+            <path
+              d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+          </svg>
+          <span className="pill_privacy_dot is_mic" />
+        </span>
+      )}
     </span>
   );
 }
@@ -475,7 +527,10 @@ export default function IslandShell({
     large_standby,
   });
 
-  const has_privacy_dot = Boolean(privacy?.cam || privacy?.mic);
+  const privacy_count = (privacy?.cam ? 1 : 0) + (privacy?.mic ? 1 : 0);
+  const has_privacy_dot = privacy_count > 0;
+  const privacy_extra_w =
+    privacy_count === 2 ? 78 : privacy_count === 1 ? 42 : 0;
   const dims_tab_index =
     active_tab === vision_tab_index ? ai_tab_index : active_tab;
 
@@ -490,7 +545,7 @@ export default function IslandShell({
           large_standby,
         })
       : {
-          width: activity.width + (has_privacy_dot ? 18 : 0),
+          width: activity.width + privacy_extra_w,
           height: activity.height,
           radius: activity.radius,
         };
@@ -776,6 +831,9 @@ export default function IslandShell({
     is_shell_expanded ? 'is_expanded' : 'is_collapsed',
     notch_mode ? 'is_notch' : '',
     !notch_mode && show_border && active_border === 'off' ? 'has_border' : '',
+    !is_shell_expanded && privacy_count > 0
+      ? `has_privacy_${privacy_count}`
+      : '',
     glow_cls,
     dragging ? 'is_dragging' : '',
     is_hidden ? 'is_hidden' : '',

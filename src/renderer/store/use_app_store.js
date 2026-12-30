@@ -10,6 +10,7 @@ import {
 const tab_heights = {
   media: 176,
   dashboard: 176,
+  timer: 236,
   launchers: 176,
   search: 176,
   ai: 560,
@@ -21,6 +22,7 @@ const tab_heights = {
 };
 
 const tab_widths = {
+  timer: 392,
   ai: 400,
   shelf: 396,
   vision: 400,

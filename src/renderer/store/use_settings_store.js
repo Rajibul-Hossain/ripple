@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { default_settings } from '../../shared/defaults.js';
 import { sanitize_settings } from '../../shared/validators.js';
-import { clamp_tab, use_app_store } from './use_app_store.js';
+import { use_app_store } from './use_app_store.js';
 
 function resolve_api(api) {
   return api ?? globalThis.window?.ripple ?? null;
@@ -15,11 +15,13 @@ function sync_shell_flags(settings, jump_to_default = false) {
     hide_inactive: settings.hide_inactive,
   });
 
-  if (jump_to_default) {
-    app.set_default_tab(settings.default_tab);
-  } else {
-    use_app_store.setState({ default_tab: clamp_tab(settings.default_tab) });
-  }
+  app.set_tab_layout({
+    tab_order: settings.tab_order,
+    hidden_tabs: settings.hidden_tabs,
+    show_tab_dock: settings.show_tab_dock,
+    canonical_default_tab: settings.default_tab,
+    jump_to_default,
+  });
 }
 
 export const use_settings_store = create((set, get) => ({

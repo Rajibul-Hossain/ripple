@@ -74,6 +74,7 @@ let vision_svc = null;
 let updater_svc = null;
 let shortcut_svc = null;
 let fullscreen_svc = null;
+let last_privacy_state = null;
 
 function resolve_tray_icon_path() {
   if (app.isPackaged) {
@@ -111,6 +112,12 @@ function init_window(
     ),
     initial_display_mode,
     initial_notch_mode,
+  });
+
+  win.webContents.on('did-finish-load', () => {
+    if (last_privacy_state && !win.isDestroyed()) {
+      win.webContents.send('ripple:privacy-state', last_privacy_state);
+    }
   });
 
   win.webContents.on('before-input-event', (event, input) => {
@@ -196,6 +203,7 @@ app.whenReady().then(async () => {
       }
     });
     win_helper.on_privacy_state((payload) => {
+      last_privacy_state = payload;
       const win = get_island_window();
       if (win && !win.isDestroyed()) {
         win.webContents.send('ripple:privacy-state', payload);

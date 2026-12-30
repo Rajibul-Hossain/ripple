@@ -35,6 +35,7 @@ export const default_tab_order = Object.freeze([
   'shelf',
   'settings',
   'vision',
+  'timer',
 ]);
 
 export const locked_tab_ids = Object.freeze(['settings']);

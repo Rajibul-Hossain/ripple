@@ -49,7 +49,7 @@ export function Navbar() {
           className="flex items-center gap-2.5 font-semibold tracking-tight text-[var(--text-primary)]"
         >
           <img
-            src="/logo.png"
+            src="/favicon.svg"
             alt={BRAND.name}
             className="h-6 w-6 rounded-md object-contain"
           />

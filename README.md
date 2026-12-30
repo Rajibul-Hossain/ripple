@@ -23,8 +23,7 @@
 ---
 
 ## Demo
-
-https://github.com/user-attachments/assets/8b54e8d1-a00f-43b0-98f1-6ea2c416e46d
+https://github.com/user-attachments/assets/3704510d-c3c5-42f1-9168-41fd85eab380
 ---
 
 ## Overview

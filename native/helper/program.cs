@@ -42,7 +42,7 @@ namespace RippleHelper {
       while (true) {
         string line = Console.In.ReadLine();
         if (line == null) break;
-        line = line.Trim();
+        line = line.Trim().Trim('\uFEFF');
         if (line.Length == 0) continue;
         if (line == "quit") break;
 

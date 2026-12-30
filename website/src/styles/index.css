@@ -179,3 +179,26 @@ h1, h2, h3 {
     transparent 100%
   );
 }
+.squircle-card {
+  border-radius: 28px;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 260ms ease;
+}
+
+.squircle-card:active {
+  transform: scale(0.985);
+}
+
+.tactile-press {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tactile-press:active {
+  transform: scale(0.965);
+}
+
+.surface-fade-to-dark {
+  background: linear-gradient(180deg, var(--bg-primary) 0%, #0b0b0d 100%);
+}

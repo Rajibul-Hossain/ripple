@@ -11,6 +11,8 @@ import { DownloadPage } from '@/pages/DownloadPage';
 import { ChangelogPage } from '@/pages/ChangelogPage';
 import { DocsPage } from '@/pages/DocsPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
+import { ScrollProgress } from './components/common/ScrollProgress';
+
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -26,6 +28,7 @@ export function App() {
       <LazyMotion features={domAnimation}>
         <BrowserRouter>
           <ScrollToTop />
+          <ScrollProgress/>
           <CommandPalette />
           <div className="flex min-h-screen flex-col">
             <Navbar />

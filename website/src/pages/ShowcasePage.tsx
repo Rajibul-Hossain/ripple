@@ -1,11 +1,30 @@
 import { useDocumentMeta } from '@/hooks/useDocumentMeta';
 import { Section } from '@/components/layout/Section';
 import { Container } from '@/components/layout/Container';
+import { BeforeAfterSlider } from '@/components/showcase/BeforeAfterSlider';
 import { DesktopFrame } from '@/components/showcase/DesktopFrame';
+const DEMO_VIDEO = '/videos/demo.mp4';
+<Section surface="dark">
+  <Container size="wide">
+    <div className="mx-auto max-w-2xl text-center">
+      <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
+        Before &amp; After
+      </p>
+      <h2 className="type-h2 mt-2">See what disappears from your desktop.</h2>
+      <p className="type-lead mt-3">
+        Drag the handle to compare a standard Windows desktop against Ripple&apos;s unified top
+        surface.
+      </p>
+    </div>
 
-const DEMO_VIDEO =
-  'https://github.com/user-attachments/assets/73a1e727-4945-4532-a2f4-72196db82f7a';
-
+    <div className="mt-12">
+      <BeforeAfterSlider
+        beforeSrc="/screenshots/before-windows.png"
+        afterSrc="/screenshots/island-notch.png"
+      />
+    </div>
+  </Container>
+</Section>
 const GALLERY = [
   {
     title: 'Full Desktop Walkthrough',

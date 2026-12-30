@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { LazyMotion, MotionConfig, domAnimation } from 'motion/react';
 import { Navbar } from '@/components/navigation/Navbar';
 import { Footer } from '@/components/common/Footer';
+import { ScrollProgress } from '@/components/common/ScrollProgress';
 import { CommandPalette } from '@/components/common/CommandPalette';
 import { HomePage } from '@/pages/HomePage';
 import { FeaturesPage } from '@/pages/FeaturesPage';
@@ -11,8 +12,6 @@ import { DownloadPage } from '@/pages/DownloadPage';
 import { ChangelogPage } from '@/pages/ChangelogPage';
 import { DocsPage } from '@/pages/DocsPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
-import { ScrollProgress } from './components/common/ScrollProgress';
-
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -28,7 +27,7 @@ export function App() {
       <LazyMotion features={domAnimation}>
         <BrowserRouter>
           <ScrollToTop />
-          <ScrollProgress/>
+          <ScrollProgress />
           <CommandPalette />
           <div className="flex min-h-screen flex-col">
             <Navbar />

@@ -1,6 +1,8 @@
 import { tabs } from './constants.js';
 import {
   default_settings,
+  default_tab_order,
+  locked_tab_ids,
   valid_border_speeds,
   valid_border_styles,
   valid_shortcuts,
@@ -25,6 +27,10 @@ const allowed_launcher_protocols = new Set([
   'mailto:',
   'ms-chat:',
 ]);
+
+const tab_by_id = new Map(tabs.map((tab) => [tab.id, tab]));
+const known_tab_ids = new Set(tabs.map((tab) => tab.id));
+const locked_tab_set = new Set(locked_tab_ids);
 
 export function is_valid_color(val) {
   if (typeof val !== 'string') return false;
@@ -69,6 +75,75 @@ export function is_valid_display_mode(val) {
   );
 }
 
+export function sanitize_tab_order(raw, fallback = default_tab_order) {
+  const source = Array.isArray(raw) ? raw : fallback;
+  const seen = new Set();
+  const ordered = [];
+
+  if (Array.isArray(source)) {
+    for (const id of source) {
+      if (typeof id === 'string' && known_tab_ids.has(id) && !seen.has(id)) {
+        seen.add(id);
+        ordered.push(id);
+      }
+    }
+  }
+
+  for (const id of default_tab_order) {
+    if (!seen.has(id)) {
+      seen.add(id);
+      ordered.push(id);
+    }
+  }
+
+  return ordered;
+}
+
+export function sanitize_hidden_tabs(raw, fallback = []) {
+  const source = Array.isArray(raw) ? raw : fallback;
+  const seen = new Set();
+  const hidden = [];
+
+  if (Array.isArray(source)) {
+    for (const id of source) {
+      if (
+        typeof id === 'string' &&
+        known_tab_ids.has(id) &&
+        !locked_tab_set.has(id) &&
+        !seen.has(id)
+      ) {
+        seen.add(id);
+        hidden.push(id);
+      }
+    }
+  }
+
+  return hidden;
+}
+
+export function resolve_visible_tabs(
+  tab_order = default_tab_order,
+  hidden_tabs = [],
+  transient_tab_id = null,
+) {
+  const clean_order = sanitize_tab_order(tab_order);
+  const hidden_set = new Set(sanitize_hidden_tabs(hidden_tabs));
+  const result = [];
+
+  for (const id of clean_order) {
+    if (hidden_set.has(id) && id !== transient_tab_id) continue;
+    const item = tab_by_id.get(id);
+    if (item) result.push(item);
+  }
+
+  if (result.length === 0) {
+    const settings_tab = tab_by_id.get('settings') || tabs[0];
+    if (settings_tab) result.push(settings_tab);
+  }
+
+  return result;
+}
+
 export function sanitize_settings(patch, base = default_settings) {
   const next = { ...default_settings, ...base };
   if (typeof next.lookup_enabled !== 'boolean') {
@@ -77,6 +152,12 @@ export function sanitize_settings(patch, base = default_settings) {
   if (!valid_vision_shortcuts.includes(next.vision_shortcut)) {
     next.vision_shortcut = default_settings.vision_shortcut;
   }
+  if (typeof next.show_tab_dock !== 'boolean') {
+    next.show_tab_dock = default_settings.show_tab_dock;
+  }
+  next.tab_order = sanitize_tab_order(next.tab_order);
+  next.hidden_tabs = sanitize_hidden_tabs(next.hidden_tabs);
+
   if (!patch || typeof patch !== 'object') return next;
 
   if (valid_time_formats.includes(patch.time_format)) {
@@ -89,6 +170,17 @@ export function sanitize_settings(patch, base = default_settings) {
     patch.default_tab < tabs.length
   ) {
     next.default_tab = patch.default_tab;
+  }
+
+  if (Array.isArray(patch.tab_order)) {
+    next.tab_order = sanitize_tab_order(patch.tab_order, next.tab_order);
+  }
+
+  if (Array.isArray(patch.hidden_tabs)) {
+    next.hidden_tabs = sanitize_hidden_tabs(
+      patch.hidden_tabs,
+      next.hidden_tabs,
+    );
   }
 
   if (valid_themes.includes(patch.theme)) {
@@ -109,6 +201,7 @@ export function sanitize_settings(patch, base = default_settings) {
 
   for (const key of [
     'lookup_enabled',
+    'show_tab_dock',
     'auto_start',
     'hide_fullscreen',
     'track_peek',

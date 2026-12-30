@@ -24,6 +24,21 @@ export const valid_vision_shortcuts = [
   'Alt+V',
 ];
 
+export const default_tab_order = Object.freeze([
+  'media',
+  'dashboard',
+  'launchers',
+  'search',
+  'ai',
+  'clipboard',
+  'tasks',
+  'shelf',
+  'settings',
+  'vision',
+]);
+
+export const locked_tab_ids = Object.freeze(['settings']);
+
 export const border_color_presets = Object.freeze([
   '#38bdf8',
   '#a855f7',
@@ -37,6 +52,9 @@ export const default_settings = Object.freeze({
   lookup_enabled: true,
   time_format: '12h',
   default_tab: 1,
+  show_tab_dock: true,
+  tab_order: default_tab_order,
+  hidden_tabs: Object.freeze([]),
   auto_start: false,
   global_shortcut: 'CommandOrControl+Shift+Space',
   vision_shortcut: 'Alt+Shift+V',

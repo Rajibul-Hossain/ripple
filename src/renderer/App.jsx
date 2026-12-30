@@ -21,18 +21,17 @@ import { use_hardware } from './hooks/use_hardware.js';
 import { use_clipboard } from './hooks/use_clipboard.js';
 import { use_tasks } from './hooks/use_tasks.js';
 import { use_shelf } from './hooks/use_shelf.js';
-import { tab_index_by_id } from './utils/pill_activity.js';
 import { apply_theme_to_root } from './utils/theme_utils.js';
-
-const shelf_tab_index = tab_index_by_id('shelf') ?? 7;
-const vision_tab_index = tab_index_by_id('vision') ?? 9;
 
 export default function App() {
   const expanded = use_app_store((s) => s.expanded);
   const active_tab = use_app_store((s) => s.active_tab);
+  const visible_tabs = use_app_store((s) => s.visible_tabs);
   const set_expanded = use_app_store((s) => s.set_expanded);
   const set_peeked = use_app_store((s) => s.set_peeked);
-  const set_tab = use_app_store((s) => s.set_tab);
+  const set_tab_by_id = use_app_store((s) => s.set_tab_by_id);
+
+  const active_tab_id = visible_tabs[active_tab]?.id ?? '';
 
   const settings = use_settings_store((s) => s.settings);
   const loaded = use_settings_store((s) => s.loaded);
@@ -70,34 +69,35 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const unsub = window.ripple?.on_lookup_open_gemini?.(({ term, is_image }) => {
-      const ai_idx = tab_index_by_id('ai') ?? 4;
-      set_tab(ai_idx);
-      set_expanded(true);
-      if (is_image) {
-        trigger_toast(
-          {
-            kind: 'info',
-            label: 'Sent to Gemini',
-            detail: 'Image ready (Ctrl+V if composer did not auto-attach)',
-            tab_id: 'ai',
-          },
-          3000,
-        );
-      } else if (term) {
-        trigger_toast(
-          {
-            kind: 'info',
-            label: 'Prompt Copied',
-            detail: `Press Ctrl+V in Gemini for "${term}"`,
-            tab_id: 'ai',
-          },
-          3000,
-        );
-      }
-    });
+    const unsub = window.ripple?.on_lookup_open_gemini?.(
+      ({ term, is_image }) => {
+        set_tab_by_id('ai');
+        set_expanded(true);
+        if (is_image) {
+          trigger_toast(
+            {
+              kind: 'info',
+              label: 'Sent to Gemini',
+              detail: 'Image ready (Ctrl+V if composer did not auto-attach)',
+              tab_id: 'ai',
+            },
+            3000,
+          );
+        } else if (term) {
+          trigger_toast(
+            {
+              kind: 'info',
+              label: 'Prompt Copied',
+              detail: `Press Ctrl+V in Gemini for "${term}"`,
+              tab_id: 'ai',
+            },
+            3000,
+          );
+        }
+      },
+    );
     return () => unsub?.();
-  }, [set_tab, set_expanded, trigger_toast]);
+  }, [set_tab_by_id, set_expanded, trigger_toast]);
 
   useEffect(() => {
     const unsub = window.ripple?.on_vision_result?.((payload) => {
@@ -110,12 +110,12 @@ export default function App() {
       );
 
       if (is_new_capture) {
-        set_tab(vision_tab_index);
+        set_tab_by_id('vision');
         set_expanded(true);
       }
     });
     return () => unsub?.();
-  }, [set_tab, set_expanded]);
+  }, [set_tab_by_id, set_expanded]);
 
   const collapse_island = useCallback(() => {
     window.ripple?.vision_sync_lens?.({ visible: false });
@@ -198,7 +198,7 @@ export default function App() {
     play_pause,
     next_track,
     prev_track,
-  } = use_media({ expanded, active_tab });
+  } = use_media({ expanded, active_tab: active_tab_id === 'media' ? 0 : 1 });
 
   const { hw_hud, privacy, audio_meter } = use_hardware({
     media_playing: Boolean(media?.active && media?.playing),
@@ -223,7 +223,9 @@ export default function App() {
         {
           kind: 'update_ready',
           label: 'Update Ready',
-          detail: st.version ? `v${st.version} · Click to restart` : 'Click to restart',
+          detail: st.version
+            ? `v${st.version} · Click to restart`
+            : 'Click to restart',
           tab_id: 'settings',
         },
         6000,
@@ -308,11 +310,11 @@ export default function App() {
 
   const on_shelf_drop = useCallback(
     async (data_transfer) => {
-      set_tab(shelf_tab_index);
+      set_tab_by_id('shelf');
       set_expanded(true);
       await handle_shelf_drop(data_transfer);
     },
-    [handle_shelf_drop, set_tab, set_expanded],
+    [handle_shelf_drop, set_tab_by_id, set_expanded],
   );
 
   const render_tab = useCallback(
@@ -346,7 +348,7 @@ export default function App() {
       if (tab.id === 'launchers') {
         return (
           <LaunchersTab
-            is_active={expanded && active_tab === 2}
+            is_active={expanded && active_tab_id === 'launchers'}
             on_launched={on_launched}
           />
         );
@@ -354,7 +356,7 @@ export default function App() {
       if (tab.id === 'search') {
         return (
           <SearchTab
-            is_active={expanded && active_tab === 3}
+            is_active={expanded && active_tab_id === 'search'}
             on_searched={on_searched}
           />
         );
@@ -362,7 +364,7 @@ export default function App() {
       if (tab.id === 'ai') {
         return (
           <AITab
-            is_active={expanded && active_tab === 4}
+            is_active={expanded && active_tab_id === 'ai'}
             is_dragging={carousel_dragging}
           />
         );
@@ -372,7 +374,7 @@ export default function App() {
           <ClipboardTab
             items={clip_items}
             busy={clip_busy}
-            is_active={expanded && active_tab === 5}
+            is_active={expanded && active_tab_id === 'clipboard'}
             on_copy={copy_clip}
             on_remove={remove_clip}
             on_clear={clear_clips}
@@ -386,7 +388,7 @@ export default function App() {
             stats={task_stats}
             busy={tasks_busy}
             err={tasks_err}
-            is_active={expanded && active_tab === 6}
+            is_active={expanded && active_tab_id === 'tasks'}
             on_clear_err={() => set_tasks_err('')}
             on_add={add_task}
             on_toggle={toggle_task}
@@ -416,7 +418,7 @@ export default function App() {
         return (
           <VisionDrawer
             result={vision_result}
-            is_active={expanded && active_tab === vision_tab_index}
+            is_active={expanded && active_tab_id === 'vision'}
             is_dragging={carousel_dragging}
             on_close={collapse_island}
             on_recapture={() => {
@@ -471,7 +473,7 @@ export default function App() {
       vision_result,
       collapse_island,
       expanded,
-      active_tab,
+      active_tab_id,
     ],
   );
 
@@ -495,12 +497,12 @@ export default function App() {
       privacy={privacy}
       audio_meter={audio_meter}
       web_view_active={
-        expanded && (active_tab === 4 || active_tab === vision_tab_index)
+        expanded && (active_tab_id === 'ai' || active_tab_id === 'vision')
       }
       drag_armed={drag_armed}
       dragging_out={dragging_out}
       shelf_count={shelf_items.length}
-      on_shelf_tab={active_tab === shelf_tab_index}
+      on_shelf_tab={active_tab_id === 'shelf'}
       on_shelf_drop={on_shelf_drop}
       on_dragging_change={set_carousel_dragging}
       render_tab={render_tab}

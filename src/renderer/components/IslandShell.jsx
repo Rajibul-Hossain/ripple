@@ -7,11 +7,6 @@ import DropPortal from './DropPortal.jsx';
 import Equalizer from './Equalizer.jsx';
 import TabCarousel from './TabCarousel.jsx';
 
-const ai_tab_idx_raw = tabs.findIndex((t) => t.id === 'ai');
-const vision_tab_idx_raw = tabs.findIndex((t) => t.id === 'vision');
-const ai_tab_index = ai_tab_idx_raw >= 0 ? ai_tab_idx_raw : 4;
-const vision_tab_index = vision_tab_idx_raw >= 0 ? vision_tab_idx_raw : 9;
-
 function NotchEar({ side }) {
   return (
     <svg
@@ -466,6 +461,8 @@ export default function IslandShell({
   const peeked = use_app_store((s) => s.peeked);
   const hidden = use_app_store((s) => s.hidden);
   const active_tab = use_app_store((s) => s.active_tab);
+  const visible_tabs = use_app_store((s) => s.visible_tabs);
+  const show_tab_dock = use_app_store((s) => s.show_tab_dock);
   const standby_mode = use_app_store((s) => s.standby_mode);
   const large_standby = use_app_store((s) => s.large_standby);
   const hide_inactive = use_app_store((s) => s.hide_inactive);
@@ -474,6 +471,7 @@ export default function IslandShell({
   const set_peeked = use_app_store((s) => s.set_peeked);
   const set_hidden = use_app_store((s) => s.set_hidden);
   const set_tab = use_app_store((s) => s.set_tab);
+  const set_tab_by_id = use_app_store((s) => s.set_tab_by_id);
   const step_tab = use_app_store((s) => s.step_tab);
 
   const [dom_drag_over, set_dom_drag_over] = useState(false);
@@ -531,8 +529,6 @@ export default function IslandShell({
   const has_privacy_dot = privacy_count > 0;
   const privacy_extra_w =
     privacy_count === 2 ? 78 : privacy_count === 1 ? 42 : 0;
-  const dims_tab_index =
-    active_tab === vision_tab_index ? ai_tab_index : active_tab;
 
   const dims = drop_portal_open
     ? { width: 396, height: 144, radius: 26 }
@@ -540,9 +536,11 @@ export default function IslandShell({
       ? get_island_dims({
           expanded: true,
           peeked: false,
-          active_tab: dims_tab_index,
+          active_tab,
           standby_mode,
           large_standby,
+          visible_tabs,
+          show_tab_dock,
         })
       : {
           width: activity.width + privacy_extra_w,
@@ -587,6 +585,15 @@ export default function IslandShell({
     [step_tab, trigger_blur],
   );
 
+  const handle_select_tab = useCallback(
+    (index) => {
+      if (index === active_tab) return;
+      trigger_blur();
+      set_tab(index);
+    },
+    [active_tab, set_tab, trigger_blur],
+  );
+
   const handle_collapse = useCallback(() => {
     clearTimeout(leave_timer.current);
     set_dom_drag_over(false);
@@ -614,7 +621,7 @@ export default function IslandShell({
   }, [handle_collapse, trigger_blur, set_expanded]);
 
   const { drag_x, dragging, bind } = use_swipe({
-    enabled: expanded && !drop_portal_open,
+    enabled: expanded && !drop_portal_open && visible_tabs.length > 1,
     on_step: handle_step,
     on_escape: handle_collapse,
   });
@@ -743,7 +750,8 @@ export default function IslandShell({
       return;
     }
     if (activity.target_tab !== null) {
-      set_tab(activity.target_tab);
+      const target_id = tabs[activity.target_tab]?.id;
+      if (target_id) set_tab_by_id(target_id);
     }
     trigger_blur();
     set_expanded(true);
@@ -907,10 +915,14 @@ export default function IslandShell({
             <DropPortal item_count={shelf_count} on_drop={handle_portal_drop} />
           ) : expanded ? (
             <TabCarousel
+              visible_tabs={visible_tabs}
               active_tab={active_tab}
               drag_x={drag_x}
               dragging={dragging}
               blurring={blurring}
+              show_dock={show_tab_dock}
+              on_select_tab={handle_select_tab}
+              on_step_tab={handle_step}
               render_tab={render_tab}
             />
           ) : (

@@ -502,9 +502,18 @@
   transition: transform 65ms linear;
 }
 
-.island_viewport {
+.island_carousel_shell {
   width: 100%;
   height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.island_viewport {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
   transition:
     filter 180ms ease,
@@ -534,6 +543,89 @@
   height: 100%;
   padding: 16px;
   overflow: hidden;
+}
+
+.island_carousel_shell.has_dock .island_slide {
+  padding-bottom: 10px;
+}
+
+.tab_dock {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 12px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+}
+
+.tab_dock_rail {
+  width: 100%;
+  height: 28px;
+  padding: 2px 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 999px;
+  background: var(--island-surface);
+  border: 1px solid var(--island-border);
+  overflow: hidden;
+}
+
+.tab_dock_btn {
+  height: 22px;
+  min-width: 24px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--island-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  flex-shrink: 1;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    padding 240ms var(--ease-spring-soft),
+    transform 160ms ease;
+}
+
+.tab_dock_btn svg {
+  flex-shrink: 0;
+}
+
+.tab_dock_btn:hover:not(.is_active) {
+  color: var(--island-text);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.tab_dock_btn:active {
+  transform: scale(0.95);
+}
+
+.tab_dock_btn.is_active {
+  padding: 0 9px;
+  flex-shrink: 0;
+  background: var(--island-btn-bg);
+  color: var(--island-btn-text);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
+}
+
+.tab_dock_label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+[data-theme='win95'] .tab_dock_rail,
+[data-theme='win95'] .tab_dock_btn {
+  border-radius: 0;
 }
 
 .tab_placeholder {
@@ -575,6 +667,7 @@
   .island_track,
   .island_notch_ear,
   .pill_hw_fill,
+  .tab_dock_btn,
   .eq_bars.is_live_meter .eq_bar {
     transition-duration: 120ms;
     transition-timing-function: ease-out;

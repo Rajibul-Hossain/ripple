@@ -18,8 +18,7 @@ export function CommandPalette() {
   const [query, set_query] = useState('');
   const [copied, set_copied] = useState(false);
   const nav = useNavigate();
-
-  useEffect(() => {
+useEffect(() => {
     const on_key = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -28,10 +27,15 @@ export function CommandPalette() {
         set_open(false);
       }
     };
-    window.addEventListener('keydown', on_key);
-    return () => window.removeEventListener('keydown', on_key);
-  }, []);
+    const on_custom_open = () => set_open(true);
 
+    window.addEventListener('keydown', on_key);
+    window.addEventListener('open-command-palette', on_custom_open);
+    return () => {
+      window.removeEventListener('keydown', on_key);
+      window.removeEventListener('open-command-palette', on_custom_open);
+    };
+  }, []);
   const go = (path: string) => {
     set_open(false);
     set_query('');

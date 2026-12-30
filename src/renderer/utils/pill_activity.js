@@ -15,6 +15,7 @@ export function resolve_pill_activity({
   pill_event = null,
   hw_hud = null,
   ai_busy = false,
+  timer = null,
   media = null,
   battery = null,
   peeked = false,
@@ -105,6 +106,37 @@ export function resolve_pill_activity({
       glow: charging_glow,
       target_tab: tab_index_by_id('ai'),
       payload: { label: 'Thinking...' },
+    };
+  }
+
+  if (timer?.active && (timer.running || timer.finished)) {
+    const is_done = Boolean(timer.finished);
+    const width = is_done
+      ? 256
+      : peeked
+        ? 252
+        : standby_mode && large_standby
+          ? 272
+          : 220;
+    return {
+      mode: 'timer',
+      width,
+      height: base_height,
+      radius: base_radius,
+      wake: true,
+      glow: is_done ? 'amber_loop' : charging_glow,
+      target_tab: tab_index_by_id('timer'),
+      payload: {
+        mode: timer.mode || 'timer',
+        label: timer.label || 'Timer',
+        display: timer.display || '00:00',
+        progress: Number.isFinite(timer.progress)
+          ? Math.max(0, Math.min(100, timer.progress))
+          : 0,
+        accent: timer.accent || 'amber',
+        running: Boolean(timer.running),
+        finished: is_done,
+      },
     };
   }
 

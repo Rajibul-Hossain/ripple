@@ -1,6 +1,10 @@
 <div align="center">
 
 # Ripple
+[![Website](https://img.shields.io/badge/Website-ripple--v3r.pages.dev-0071E3?style=for-the-badge&logo=cloudflarepages&logoColor=white)](https://ripple-v3r.pages.dev)
+[![Platform](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://ripple-v3r.pages.dev/download)
+
+**Official Website:** [https://ripple-v3r.pages.dev](https://ripple-v3r.pages.dev)
 
 **A native-feeling Dynamic Island & top-bezel notch overlay for Windows 10 & 11.**
 
@@ -20,8 +24,7 @@
 
 ## Demo
 
-https://github.com/user-attachments/assets/73a1e727-4945-4532-a2f4-72196db82f7a
-
+https://github.com/user-attachments/assets/8b54e8d1-a00f-43b0-98f1-6ea2c416e46d
 ---
 
 ## Overview

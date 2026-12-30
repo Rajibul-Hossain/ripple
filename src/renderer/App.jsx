@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import IslandShell from './components/IslandShell.jsx';
 import BatteryAlert from './components/BatteryAlert.jsx';
 import VisionDrawer from './components/VisionDrawer.jsx';
 import MediaTab from './tabs/MediaTab.jsx';
 import DashboardTab from './tabs/DashboardTab.jsx';
+import TimerTab from './tabs/TimerTab.jsx';
 import LaunchersTab from './tabs/LaunchersTab.jsx';
 import SearchTab from './tabs/SearchTab.jsx';
 import AITab from './tabs/AITab.jsx';
@@ -13,6 +14,10 @@ import ShelfTab from './tabs/ShelfTab.jsx';
 import SettingsTab from './tabs/SettingsTab.jsx';
 import { use_app_store } from './store/use_app_store.js';
 import { use_settings_store } from './store/use_settings_store.js';
+import {
+  get_timer_pill_state,
+  use_timer_store,
+} from './store/use_timer_store.js';
 import { use_clock } from './hooks/use_clock.js';
 import { format_temp_badge, use_weather } from './hooks/use_weather.js';
 import { use_battery } from './hooks/use_battery.js';
@@ -22,6 +27,7 @@ import { use_clipboard } from './hooks/use_clipboard.js';
 import { use_tasks } from './hooks/use_tasks.js';
 import { use_shelf } from './hooks/use_shelf.js';
 import { apply_theme_to_root } from './utils/theme_utils.js';
+import { play_timer_chime } from './utils/timer_sound.js';
 
 export default function App() {
   const expanded = use_app_store((s) => s.expanded);
@@ -36,6 +42,16 @@ export default function App() {
   const settings = use_settings_store((s) => s.settings);
   const loaded = use_settings_store((s) => s.loaded);
   const load_settings = use_settings_store((s) => s.load_settings);
+
+  const timer_mode = use_timer_store((s) => s.mode);
+  const timer_running = use_timer_store((s) => s.running);
+  const timer_finished = use_timer_store((s) => s.finished);
+  const timer_duration_ms = use_timer_store((s) => s.timer_duration_ms);
+  const timer_remaining_ms = use_timer_store((s) => s.timer_remaining_ms);
+  const pomo_phase = use_timer_store((s) => s.pomo_phase);
+  const pomo_cycle = use_timer_store((s) => s.pomo_cycle);
+  const pomo_remaining_ms = use_timer_store((s) => s.pomo_remaining_ms);
+  const sw_elapsed_ms = use_timer_store((s) => s.sw_elapsed_ms);
 
   const [pill_toast, set_pill_toast] = useState(null);
   const [active_hw_hud, set_active_hw_hud] = useState(null);
@@ -67,6 +83,57 @@ export default function App() {
     set_pill_toast({ ...evt, id: Date.now() });
     toast_timer.current = setTimeout(() => set_pill_toast(null), duration_ms);
   }, []);
+
+  useEffect(() => {
+    if (!timer_running) return undefined;
+
+    const interval_ms = timer_mode === 'stopwatch' ? 50 : 250;
+    const id = setInterval(() => {
+      const res = use_timer_store.getState().tick(Date.now());
+      if (res?.completed) {
+        if (use_timer_store.getState().sound_enabled) {
+          play_timer_chime(res.kind);
+        }
+        trigger_toast(
+          {
+            kind: 'timer_done',
+            label: res.label,
+            detail: res.detail,
+            tab_id: 'timer',
+          },
+          4200,
+        );
+      }
+    }, interval_ms);
+
+    return () => clearInterval(id);
+  }, [timer_running, timer_mode, trigger_toast]);
+
+  const timer_pill = useMemo(
+    () =>
+      get_timer_pill_state({
+        mode: timer_mode,
+        running: timer_running,
+        finished: timer_finished,
+        timer_duration_ms,
+        timer_remaining_ms,
+        pomo_phase,
+        pomo_cycle,
+        pomo_remaining_ms,
+        sw_elapsed_ms,
+      }),
+    [
+      timer_mode,
+      timer_running,
+      timer_finished,
+      timer_duration_ms,
+      timer_remaining_ms,
+      pomo_phase,
+      pomo_cycle,
+      pomo_remaining_ms,
+      sw_elapsed_ms,
+    ],
+  );
 
   useEffect(() => {
     const unsub = window.ripple?.on_lookup_open_gemini?.(
@@ -345,6 +412,9 @@ export default function App() {
           />
         );
       }
+      if (tab.id === 'timer') {
+        return <TimerTab />;
+      }
       if (tab.id === 'launchers') {
         return (
           <LaunchersTab
@@ -491,6 +561,7 @@ export default function App() {
       notch_mode={settings.notch_mode}
       alert_node={alert_node}
       media={media}
+      timer={timer_pill}
       battery={battery}
       pill_event={power_event || pill_toast}
       hw_hud={active_hw_hud}

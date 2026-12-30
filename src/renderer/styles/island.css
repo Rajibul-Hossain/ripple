@@ -45,6 +45,32 @@
   }
 }
 
+@keyframes ripple_notch_aura_amber {
+  0%,
+  100% {
+    filter: drop-shadow(0 3px 8px rgba(245, 158, 11, 0.36));
+  }
+  50% {
+    filter: drop-shadow(0 4px 14px rgba(251, 191, 36, 0.78));
+  }
+}
+
+@keyframes ripple_pill_glow_amber {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 0 0 1.5px rgba(251, 191, 36, 0.65),
+      0 0 14px rgba(245, 158, 11, 0.36),
+      var(--island-shadow);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 1.5px rgba(251, 191, 36, 1),
+      0 0 22px rgba(245, 158, 11, 0.62),
+      var(--island-shadow);
+  }
+}
+
 @keyframes ripple_notch_rim_loop {
   0%,
   100% {
@@ -79,6 +105,18 @@
   }
 }
 
+@keyframes ripple_timer_dot_pulse {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.16);
+  }
+}
+
 .island_stage {
   display: flex;
   justify-content: center;
@@ -107,6 +145,10 @@
   animation: ripple_notch_aura_full 1.6s ease-out forwards;
 }
 
+.island_hover_zone.is_notch.is_glow_amber {
+  animation: ripple_notch_aura_amber 1.4s ease-in-out infinite;
+}
+
 .island_notch_ear {
   display: block;
   flex-shrink: 0;
@@ -119,7 +161,7 @@
   z-index: 32;
   transition:
     opacity 220ms ease,
-    transform 380ms var(--ease-spring),
+    transform 460ms var(--ease-jelly),
     color 200ms ease;
 }
 
@@ -162,6 +204,11 @@
   animation: ripple_notch_rim_full 1.6s ease-out forwards;
 }
 
+.island_hover_zone.is_notch.rim_glow_amber .island_notch_ear_stroke {
+  stroke: #fbbf24;
+  animation: ripple_notch_rim_loop 1.4s ease-in-out infinite;
+}
+
 .island_hover_zone.is_wake_zone .island_notch_ear.is_left {
   opacity: 0;
   transform: translateY(-100%);
@@ -181,17 +228,18 @@
   position: relative;
   z-index: 1;
   overflow: hidden;
+  transform-origin: center top;
   background-color: var(--island-bg);
   background-position: center;
   background-size: cover;
   color: var(--island-text);
   box-shadow: var(--island-shadow);
   transition:
-    width 460ms var(--ease-spring),
-    height 420ms var(--ease-spring-soft),
-    border-radius 440ms var(--ease-spring-soft),
+    width 520ms var(--ease-jelly),
+    height 480ms var(--ease-jelly),
+    border-radius 480ms var(--ease-spring-soft),
     opacity 220ms ease,
-    transform 380ms var(--ease-spring),
+    transform 460ms var(--ease-jelly),
     background-color 200ms ease,
     color 200ms ease;
   will-change: width, height, border-radius, transform;
@@ -203,9 +251,14 @@
     var(--island-shadow);
 }
 
+.island_box.has_glow_amber {
+  animation: ripple_pill_glow_amber 1.4s ease-in-out infinite;
+}
+
 .island_box.is_notch.has_border,
 .island_box.is_notch.has_glow_loop,
-.island_box.is_notch.has_glow_full {
+.island_box.is_notch.has_glow_full,
+.island_box.is_notch.has_glow_amber {
   border: none;
   box-shadow: none;
   animation: none;
@@ -214,7 +267,9 @@
 .island_box.is_notch.has_glow_loop::before,
 .island_box.is_notch.has_glow_loop::after,
 .island_box.is_notch.has_glow_full::before,
-.island_box.is_notch.has_glow_full::after {
+.island_box.is_notch.has_glow_full::after,
+.island_box.is_notch.has_glow_amber::before,
+.island_box.is_notch.has_glow_amber::after {
   animation: none;
   opacity: 0;
   content: none;
@@ -255,6 +310,11 @@
 .island_notch_rim.is_glow_full {
   border-color: #4ade80;
   animation: ripple_notch_rim_full 1.6s ease-out forwards;
+}
+
+.island_notch_rim.is_glow_amber {
+  border-color: #fbbf24;
+  animation: ripple_notch_rim_loop 1.4s ease-in-out infinite;
 }
 
 .island_notch_border_clip {
@@ -350,6 +410,12 @@
   cursor: pointer;
 }
 
+.island_box.is_collapsed:not(.is_notch):active {
+  transform: scale(0.97, 0.94);
+  transition-duration: 180ms;
+  transition-timing-function: var(--ease-jelly-snap);
+}
+
 .island_box.is_expanded {
   cursor: grab;
 }
@@ -411,7 +477,7 @@
   height: 100%;
   border-radius: inherit;
   background: currentColor;
-  transition: width 120ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 150ms var(--ease-jelly-snap);
 }
 
 .pill_hw_fill.is_muted {
@@ -424,6 +490,99 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
   opacity: 0.9;
+}
+
+.pill_timer {
+  --pill-timer-accent: #f59e0b;
+  --pill-timer-glow: rgba(245, 158, 11, 0.65);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 15px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.pill_timer.accent_rose {
+  --pill-timer-accent: #f43f5e;
+  --pill-timer-glow: rgba(244, 63, 94, 0.68);
+}
+
+.pill_timer.accent_emerald {
+  --pill-timer-accent: #10b981;
+  --pill-timer-glow: rgba(16, 185, 129, 0.65);
+}
+
+.pill_timer.accent_sky {
+  --pill-timer-accent: #38bdf8;
+  --pill-timer-glow: rgba(56, 189, 248, 0.65);
+}
+
+.pill_timer_left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.pill_timer_dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: var(--pill-timer-accent);
+  box-shadow: 0 0 8px var(--pill-timer-glow);
+}
+
+.pill_timer_dot.is_live {
+  animation: ripple_timer_dot_pulse 1.5s ease-in-out infinite;
+}
+
+.pill_timer_label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--island-text);
+  opacity: 0.88;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pill_timer_digits {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--pill-timer-accent);
+}
+
+.pill_timer_track {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pill_timer_fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--pill-timer-accent);
+  box-shadow: 0 0 6px var(--pill-timer-glow);
+  transition: width 260ms var(--ease-spring-soft);
+}
+
+.pill_timer_fill.is_fast {
+  transition: width 60ms linear;
 }
 
 .pill_privacy_dots {
@@ -485,14 +644,16 @@
 .island_box.has_privacy_1 .island_pill_content,
 .island_box.has_privacy_1 .pill_activity,
 .island_box.has_privacy_1 .pill_hw_hud,
-.island_box.has_privacy_1 .pill_power {
+.island_box.has_privacy_1 .pill_power,
+.island_box.has_privacy_1 .pill_timer {
   padding-right: 52px;
 }
 
 .island_box.has_privacy_2 .island_pill_content,
 .island_box.has_privacy_2 .pill_activity,
 .island_box.has_privacy_2 .pill_hw_hud,
-.island_box.has_privacy_2 .pill_power {
+.island_box.has_privacy_2 .pill_power,
+.island_box.has_privacy_2 .pill_timer {
   padding-right: 90px;
 }
 
@@ -516,20 +677,20 @@
   min-height: 0;
   overflow: hidden;
   transition:
-    filter 180ms ease,
-    opacity 180ms ease;
+    filter 190ms ease,
+    opacity 190ms ease;
 }
 
 .island_viewport.is_blurring {
-  filter: blur(8px);
-  opacity: 0.72;
+  filter: blur(7px);
+  opacity: 0.74;
 }
 
 .island_track {
   display: flex;
   width: 100%;
   height: 100%;
-  transition: transform 420ms var(--ease-spring-soft);
+  transition: transform 480ms var(--ease-jelly);
   will-change: transform;
 }
 
@@ -590,8 +751,8 @@
   transition:
     background-color 180ms ease,
     color 180ms ease,
-    padding 240ms var(--ease-spring-soft),
-    transform 160ms ease;
+    padding 340ms var(--ease-jelly-snap),
+    transform 240ms var(--ease-jelly-snap);
 }
 
 .tab_dock_btn svg {
@@ -604,7 +765,7 @@
 }
 
 .tab_dock_btn:active {
-  transform: scale(0.95);
+  transform: scale(0.91);
 }
 
 .tab_dock_btn.is_active {
@@ -624,7 +785,9 @@
 }
 
 [data-theme='win95'] .tab_dock_rail,
-[data-theme='win95'] .tab_dock_btn {
+[data-theme='win95'] .tab_dock_btn,
+[data-theme='win95'] .pill_timer_track,
+[data-theme='win95'] .pill_timer_fill {
   border-radius: 0;
 }
 
@@ -667,17 +830,22 @@
   .island_track,
   .island_notch_ear,
   .pill_hw_fill,
+  .pill_timer_fill,
   .tab_dock_btn,
   .eq_bars.is_live_meter .eq_bar {
     transition-duration: 120ms;
     transition-timing-function: ease-out;
   }
 
+  .island_box.has_glow_amber,
   .island_hover_zone.is_notch.is_glow_loop,
   .island_hover_zone.is_notch.is_glow_full,
+  .island_hover_zone.is_notch.is_glow_amber,
   .island_notch_rim.is_glow_loop,
   .island_notch_rim.is_glow_full,
-  .pill_privacy_dot {
+  .island_notch_rim.is_glow_amber,
+  .pill_privacy_dot,
+  .pill_timer_dot.is_live {
     animation: none;
   }
 }

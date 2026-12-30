@@ -251,6 +251,34 @@ function HwHudPill({ payload }) {
   );
 }
 
+function TimerPill({ payload }) {
+  const accent = payload.accent || 'amber';
+  const progress = Math.max(0, Math.min(100, Number(payload.progress) || 0));
+  const is_fast = payload.mode === 'stopwatch' && payload.running;
+
+  return (
+    <div
+      className={`pill_timer accent_${accent}${payload.finished ? ' is_finished' : ''}`}
+    >
+      <div className="pill_timer_left">
+        <span
+          className={`pill_timer_dot${payload.running || payload.finished ? ' is_live' : ''}`}
+        />
+        <span className="pill_timer_label">{payload.label}</span>
+      </div>
+
+      <span className="pill_timer_digits">{payload.display}</span>
+
+      <div className="pill_timer_track" aria-hidden="true">
+        <div
+          className={`pill_timer_fill${is_fast ? ' is_fast' : ''}`}
+          style={{ width: `${payload.finished ? 100 : progress}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
 function PrivacyDots({ privacy }) {
   const cam = Boolean(privacy?.cam);
   const mic = Boolean(privacy?.mic);
@@ -349,6 +377,10 @@ function CollapsedPill({
     return <HwHudPill payload={activity.payload} />;
   }
 
+  if (activity.mode === 'timer') {
+    return <TimerPill payload={activity.payload} />;
+  }
+
   if (activity.mode === 'toast') {
     if (activity.payload.kind === 'full_charge') {
       return <PowerPill payload={activity.payload} />;
@@ -442,6 +474,7 @@ export default function IslandShell({
   notch_mode = false,
   alert_node = null,
   media = null,
+  timer = null,
   battery = null,
   pill_event = null,
   hw_hud = null,
@@ -518,6 +551,7 @@ export default function IslandShell({
     pill_event,
     hw_hud,
     ai_busy,
+    timer,
     media,
     battery,
     peeked,
@@ -566,7 +600,7 @@ export default function IslandShell({
     resize_timer.current = setTimeout(() => {
       last_win_h.current = target_win_h;
       window.ripple?.set_window_height?.(target_win_h);
-    }, 460);
+    }, 520);
 
     return () => clearTimeout(resize_timer.current);
   }, [target_win_h]);
@@ -812,7 +846,9 @@ export default function IslandShell({
         ? 'has_glow_full'
         : activity.glow === 'green_loop'
           ? 'has_glow_loop'
-          : ''
+          : activity.glow === 'amber_loop'
+            ? 'has_glow_amber'
+            : ''
       : '';
 
   const active_border =
@@ -829,6 +865,8 @@ export default function IslandShell({
       notch_rim_kind = 'glow_full';
     } else if (active_border === 'off' && glow_cls === 'has_glow_loop') {
       notch_rim_kind = 'glow_loop';
+    } else if (active_border === 'off' && glow_cls === 'has_glow_amber') {
+      notch_rim_kind = 'glow_amber';
     } else if (active_border === 'off' && show_border) {
       notch_rim_kind = 'subtle';
     }
@@ -854,6 +892,7 @@ export default function IslandShell({
     notch_mode ? 'is_notch' : '',
     notch_mode && glow_cls === 'has_glow_loop' ? 'is_glow_loop' : '',
     notch_mode && glow_cls === 'has_glow_full' ? 'is_glow_full' : '',
+    notch_mode && glow_cls === 'has_glow_amber' ? 'is_glow_amber' : '',
     notch_mode && notch_rim_kind ? `rim_${notch_rim_kind}` : '',
     is_hidden ? 'is_wake_zone' : '',
   ]

@@ -3,6 +3,7 @@ import { useRef } from 'react';
 const short_labels = {
   media: 'Media',
   dashboard: 'Home',
+  timer: 'Timer',
   launchers: 'Apps',
   search: 'Search',
   ai: 'Gemini',
@@ -56,13 +57,49 @@ export function TabGlyph({ id, size = 13 }) {
           fill="none"
           aria-hidden="true"
         >
-          <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="2" />
+          <circle
+            cx="12"
+            cy="12"
+            r="8.5"
+            stroke="currentColor"
+            strokeWidth="2"
+          />
           <path
             d="M12 7.5V12l3 2"
             stroke="currentColor"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
+          />
+        </svg>
+      );
+    case 'timer':
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M9.5 3h5M12 3v2.5M18.2 7.2l1.3-1.3"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+          <circle
+            cx="12"
+            cy="13.5"
+            r="7"
+            stroke="currentColor"
+            strokeWidth="2"
+          />
+          <path
+            d="M12 13.5 15 10.8"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
           />
         </svg>
       );
@@ -122,7 +159,13 @@ export function TabGlyph({ id, size = 13 }) {
           fill="none"
           aria-hidden="true"
         >
-          <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="2" />
+          <circle
+            cx="11"
+            cy="11"
+            r="6.5"
+            stroke="currentColor"
+            strokeWidth="2"
+          />
           <path
             d="m16 16 4 4"
             stroke="currentColor"
@@ -183,7 +226,13 @@ export function TabGlyph({ id, size = 13 }) {
           fill="none"
           aria-hidden="true"
         >
-          <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="2" />
+          <circle
+            cx="12"
+            cy="12"
+            r="8.5"
+            stroke="currentColor"
+            strokeWidth="2"
+          />
           <path
             d="m8.6 12.2 2.3 2.3 4.6-4.8"
             stroke="currentColor"
@@ -232,7 +281,13 @@ export function TabGlyph({ id, size = 13 }) {
             strokeWidth="2"
             strokeLinecap="round"
           />
-          <circle cx="12" cy="12" r="2.6" stroke="currentColor" strokeWidth="2" />
+          <circle
+            cx="12"
+            cy="12"
+            r="2.6"
+            stroke="currentColor"
+            strokeWidth="2"
+          />
         </svg>
       );
     case 'settings':
@@ -251,8 +306,20 @@ export function TabGlyph({ id, size = 13 }) {
             strokeWidth="2"
             strokeLinecap="round"
           />
-          <circle cx="16" cy="7" r="2.2" stroke="currentColor" strokeWidth="2" />
-          <circle cx="10" cy="17" r="2.2" stroke="currentColor" strokeWidth="2" />
+          <circle
+            cx="16"
+            cy="7"
+            r="2.2"
+            stroke="currentColor"
+            strokeWidth="2"
+          />
+          <circle
+            cx="10"
+            cy="17"
+            r="2.2"
+            stroke="currentColor"
+            strokeWidth="2"
+          />
         </svg>
       );
   }
@@ -271,7 +338,8 @@ export default function TabDock({
   }
 
   const handle_wheel = (e) => {
-    const dominant = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    const dominant =
+      Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
     if (Math.abs(dominant) < 10) return;
 
     const now = performance.now();

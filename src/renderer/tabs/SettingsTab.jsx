@@ -1,8 +1,21 @@
 import { useEffect, useState } from 'react';
 import { tabs } from '../../shared/constants.js';
-import { border_color_presets } from '../../shared/defaults.js';
-import { is_safe_https_url, is_valid_color } from '../../shared/validators.js';
+import {
+  border_color_presets,
+  locked_tab_ids,
+} from '../../shared/defaults.js';
+import {
+  is_safe_https_url,
+  is_valid_color,
+  resolve_visible_tabs,
+  sanitize_tab_order,
+} from '../../shared/validators.js';
+import { TabGlyph } from '../components/TabDock.jsx';
 import { use_settings_store } from '../store/use_settings_store.js';
+
+const tab_by_id = new Map(tabs.map((tab) => [tab.id, tab]));
+const canonical_index_by_id = new Map(tabs.map((tab, idx) => [tab.id, idx]));
+const locked_set = new Set(locked_tab_ids);
 
 const theme_options = [
   { value: 'default', label: 'Default' },
@@ -41,15 +54,16 @@ const vision_shortcut_options = [
   { value: 'Alt+V', label: 'Alt + V' },
 ];
 
-function Toggle({ label, checked, on_change }) {
+function Toggle({ label, checked, disabled = false, on_change }) {
   return (
     <button
       type="button"
       role="switch"
       aria-label={label}
       aria-checked={checked}
+      disabled={disabled}
       className={`settings_toggle${checked ? ' is_on' : ''}`}
-      onClick={() => on_change(!checked)}
+      onClick={() => !disabled && on_change(!checked)}
     />
   );
 }
@@ -208,6 +222,45 @@ export default function SettingsTab() {
     set_vision_shortcut_err(st?.error || '');
   };
 
+  const ordered_ids = sanitize_tab_order(settings.tab_order);
+  const hidden_set = new Set(settings.hidden_tabs ?? []);
+  const visible_tabs = resolve_visible_tabs(ordered_ids, settings.hidden_tabs);
+
+  const on_move_tab = (tab_id, delta) => {
+    const idx = ordered_ids.indexOf(tab_id);
+    const target = idx + delta;
+    if (idx < 0 || target < 0 || target >= ordered_ids.length) return;
+    const next_order = [...ordered_ids];
+    [next_order[idx], next_order[target]] = [
+      next_order[target],
+      next_order[idx],
+    ];
+    update_setting({ tab_order: next_order });
+  };
+
+  const on_toggle_tab_visible = (tab_id, visible) => {
+    if (locked_set.has(tab_id)) return;
+    const next_hidden = new Set(hidden_set);
+    if (visible) {
+      next_hidden.delete(tab_id);
+    } else {
+      next_hidden.add(tab_id);
+    }
+    const hidden_list = Array.from(next_hidden);
+    const patch = { hidden_tabs: hidden_list };
+
+    const current_def_id = tabs[settings.default_tab]?.id;
+    if (!visible && current_def_id === tab_id) {
+      const next_vis = resolve_visible_tabs(ordered_ids, hidden_list);
+      const fallback_idx = canonical_index_by_id.get(next_vis[0]?.id);
+      if (Number.isInteger(fallback_idx)) {
+        patch.default_tab = fallback_idx;
+      }
+    }
+
+    update_setting(patch);
+  };
+
   const on_update_action = async () => {
     set_notice('');
     if (update_state?.status === 'ready') {
@@ -250,6 +303,12 @@ export default function SettingsTab() {
       ? update_copy.msg
       : '');
 
+  const active_default_tab = visible_tabs.some(
+    (tab) => canonical_index_by_id.get(tab.id) === settings.default_tab,
+  )
+    ? settings.default_tab
+    : (canonical_index_by_id.get(visible_tabs[0]?.id) ?? 0);
+
   return (
     <div className="settings_wrap">
       <div className="settings_group">
@@ -276,19 +335,17 @@ export default function SettingsTab() {
         </div>
 
         <div className="settings_row">
-          <span className="settings_label">
-            Default Tab (1-{tabs.length})
-          </span>
+          <span className="settings_label">Default Tab</span>
           <select
             aria-label="Default Tab"
             className="settings_select"
-            value={settings.default_tab}
+            value={active_default_tab}
             onChange={(e) =>
               update_setting({ default_tab: Number(e.target.value) })
             }
           >
-            {tabs.map((tab, idx) => (
-              <option key={tab.id} value={idx}>
+            {visible_tabs.map((tab, idx) => (
+              <option key={tab.id} value={canonical_index_by_id.get(tab.id)}>
                 {idx + 1}. {tab.label}
               </option>
             ))}
@@ -352,6 +409,90 @@ export default function SettingsTab() {
             checked={settings.auto_start}
             on_change={(val) => update_setting({ auto_start: val })}
           />
+        </div>
+      </div>
+
+      <div className="settings_group">
+        <h3 className="settings_group_title">Tabs &amp; Dock</h3>
+
+        <div className="settings_row">
+          <span className="settings_label">Bottom Navigation Dock</span>
+          <Toggle
+            label="Bottom Navigation Dock"
+            checked={Boolean(settings.show_tab_dock)}
+            on_change={(val) => update_setting({ show_tab_dock: val })}
+          />
+        </div>
+
+        <div className="settings_tab_list" data-no-swipe="true">
+          {ordered_ids.map((tab_id, idx) => {
+            const tab = tab_by_id.get(tab_id);
+            if (!tab) return null;
+            const is_locked = locked_set.has(tab_id);
+            const is_visible = is_locked || !hidden_set.has(tab_id);
+
+            return (
+              <div
+                key={tab_id}
+                className={`settings_tab_item${is_visible ? '' : ' is_hidden'}`}
+              >
+                <div className="settings_tab_info">
+                  <span className="settings_tab_icon">
+                    <TabGlyph id={tab_id} size={12} />
+                  </span>
+                  <span className="settings_tab_name">{tab.label}</span>
+                  {is_locked && (
+                    <span className="settings_tab_lock">Always on</span>
+                  )}
+                </div>
+
+                <div className="settings_tab_controls">
+                  <button
+                    type="button"
+                    className="settings_tab_move_btn"
+                    aria-label={`Move ${tab.label} up`}
+                    title="Move up"
+                    disabled={idx === 0}
+                    onClick={() => on_move_tab(tab_id, -1)}
+                  >
+                    <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+                      <path
+                        d="M3 7.5 6 4.5l3 3"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    className="settings_tab_move_btn"
+                    aria-label={`Move ${tab.label} down`}
+                    title="Move down"
+                    disabled={idx === ordered_ids.length - 1}
+                    onClick={() => on_move_tab(tab_id, 1)}
+                  >
+                    <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+                      <path
+                        d="M3 4.5 6 7.5l3-3"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </button>
+                  <Toggle
+                    label={`Show ${tab.label} tab`}
+                    checked={is_visible}
+                    disabled={is_locked}
+                    on_change={(val) => on_toggle_tab_visible(tab_id, val)}
+                  />
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 

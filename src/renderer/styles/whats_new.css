@@ -1,18 +1,11 @@
-@keyframes wn_jelly_enter {
-  0% {
+@keyframes wn_fade_in {
+  from {
     opacity: 0;
-    transform: translateY(-8px) scale(0.95, 0.92);
+    transform: translateY(-5px);
   }
-  50% {
+  to {
     opacity: 1;
-    transform: translateY(2px) scale(1.024, 1.028);
-  }
-  78% {
-    transform: translateY(-1px) scale(0.994, 0.992);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1, 1);
+    transform: translateY(0);
   }
 }
 
@@ -26,8 +19,7 @@
   gap: 8px;
   cursor: default;
   overflow: hidden;
-  transform-origin: center top;
-  animation: wn_jelly_enter 440ms var(--ease-jelly-wobble) both;
+  animation: wn_fade_in 260ms var(--ease-spring-soft) both;
 }
 
 .wn_head {
@@ -88,17 +80,16 @@
   transition:
     background-color 140ms ease,
     color 140ms ease,
-    transform 280ms var(--ease-jelly-wobble);
+    transform 150ms var(--ease-jelly-snap);
 }
 
 .wn_close_btn:hover {
   background: var(--island-surface-hover);
   color: var(--island-text);
-  transform: scale(1.06);
 }
 
 .wn_close_btn:active {
-  transform: scale(0.88);
+  transform: scale(0.92);
 }
 
 .wn_subtitle {
@@ -134,13 +125,12 @@
   background: var(--island-surface);
   border: 1px solid var(--island-border);
   transition:
-    background-color 150ms ease,
-    transform 260ms var(--ease-jelly-snap);
+    background-color 140ms ease,
+    border-color 140ms ease;
 }
 
 .wn_item:hover {
   background: var(--island-surface-hover);
-  transform: translateX(2px);
 }
 
 .wn_item_tag {
@@ -198,17 +188,16 @@
   font-weight: 700;
   cursor: pointer;
   transition:
-    opacity 150ms ease,
-    transform 280ms var(--ease-jelly-wobble);
+    opacity 140ms ease,
+    transform 150ms var(--ease-jelly-snap);
 }
 
 .wn_cta_btn:hover {
-  opacity: 0.95;
-  transform: scale(1.04);
+  opacity: 0.92;
 }
 
 .wn_cta_btn:active {
-  transform: scale(0.92);
+  transform: scale(0.95);
 }
 
 [data-theme='win95'] .wn_pill_badge,
@@ -225,7 +214,6 @@
   }
 
   .wn_close_btn,
-  .wn_item,
   .wn_cta_btn {
     transition-duration: 120ms;
     transition-timing-function: ease-out;

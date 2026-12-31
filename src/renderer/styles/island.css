@@ -93,6 +93,24 @@
   }
 }
 
+@keyframes ripple_jelly_expand {
+  0% {
+    transform: scale(0.95, 0.91);
+  }
+  34% {
+    transform: scale(1.032, 1.045);
+  }
+  64% {
+    transform: scale(0.99, 0.985);
+  }
+  84% {
+    transform: scale(1.008, 1.006);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
 .island_stage {
   display: flex;
   justify-content: center;
@@ -137,7 +155,7 @@
   z-index: 32;
   transition:
     opacity 220ms ease,
-    transform 460ms var(--ease-jelly),
+    transform 480ms var(--ease-jelly-wobble),
     color 200ms ease;
 }
 
@@ -208,17 +226,23 @@
   background-color: var(--island-bg);
   background-position: center;
   background-size: cover;
+  backdrop-filter: var(--island-blur);
+  -webkit-backdrop-filter: var(--island-blur);
   color: var(--island-text);
   box-shadow: var(--island-shadow);
   transition:
-    width 520ms var(--ease-jelly),
-    height 480ms var(--ease-jelly),
+    width 540ms var(--ease-jelly-wobble),
+    height 500ms var(--ease-jelly),
     border-radius 480ms var(--ease-spring-soft),
-    opacity 220ms ease,
-    transform 460ms var(--ease-jelly),
+    opacity 200ms ease,
+    transform 480ms var(--ease-jelly-wobble),
     background-color 200ms ease,
     color 200ms ease;
   will-change: width, height, border-radius, transform;
+}
+
+.island_box.is_expanded {
+  animation: ripple_jelly_expand 520ms var(--ease-jelly-wobble) both;
 }
 
 .island_box.has_border {
@@ -387,8 +411,8 @@
 }
 
 .island_box.is_collapsed:not(.is_notch):active {
-  transform: scale(0.97, 0.94);
-  transition-duration: 180ms;
+  transform: scale(0.96, 0.92);
+  transition-duration: 160ms;
   transition-timing-function: var(--ease-jelly-snap);
 }
 
@@ -414,20 +438,20 @@
   min-height: 0;
   overflow: hidden;
   transition:
-    filter 190ms ease,
-    opacity 190ms ease;
+    opacity 180ms ease,
+    transform 240ms var(--ease-spring-soft);
 }
 
 .island_viewport.is_blurring {
-  filter: blur(7px);
-  opacity: 0.74;
+  opacity: 0.72;
+  transform: scale(0.992);
 }
 
 .island_track {
   display: flex;
   width: 100%;
   height: 100%;
-  transition: transform 480ms var(--ease-jelly);
+  transition: transform 500ms var(--ease-jelly-wobble);
   will-change: transform;
 }
 
@@ -488,8 +512,8 @@
   transition:
     background-color 180ms ease,
     color 180ms ease,
-    padding 340ms var(--ease-jelly-snap),
-    transform 240ms var(--ease-jelly-snap);
+    padding 360ms var(--ease-jelly-wobble),
+    transform 260ms var(--ease-jelly-snap);
 }
 
 .tab_dock_btn svg {
@@ -502,7 +526,7 @@
 }
 
 .tab_dock_btn:active {
-  transform: scale(0.91);
+  transform: scale(0.9);
 }
 
 .tab_dock_btn.is_active {
@@ -564,11 +588,13 @@
   .island_box,
   .island_track,
   .island_notch_ear,
-  .tab_dock_btn {
+  .tab_dock_btn,
+  .island_viewport {
     transition-duration: 120ms;
     transition-timing-function: ease-out;
   }
 
+  .island_box.is_expanded,
   .island_box.has_glow_amber,
   .island_hover_zone.is_notch.is_glow_loop,
   .island_hover_zone.is_notch.is_glow_full,

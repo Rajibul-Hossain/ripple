@@ -1,11 +1,18 @@
 @keyframes warp_drop_in {
-  from {
+  0% {
     opacity: 0;
-    transform: translateY(-6px) scale(0.98);
+    transform: translateY(-8px) scale(0.95, 0.92);
   }
-  to {
+  52% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(2px) scale(1.022, 1.028);
+  }
+  80% {
+    transform: translateY(-1px) scale(0.995, 0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1, 1);
   }
 }
 
@@ -19,7 +26,8 @@
   gap: 7px;
   cursor: default;
   overflow: hidden;
-  animation: warp_drop_in 260ms var(--ease-jelly-snap);
+  transform-origin: center top;
+  animation: warp_drop_in 420ms var(--ease-jelly-wobble) both;
 }
 
 .warp_head {
@@ -107,16 +115,17 @@
   transition:
     background-color 140ms ease,
     color 140ms ease,
-    transform 220ms var(--ease-jelly-snap);
+    transform 300ms var(--ease-jelly-wobble);
 }
 
 .warp_icon_btn:hover:not(:disabled) {
   background: var(--island-surface-hover);
   color: var(--island-text);
+  transform: scale(1.06);
 }
 
 .warp_icon_btn:active:not(:disabled) {
-  transform: scale(0.9);
+  transform: scale(0.88);
 }
 
 .warp_icon_btn:disabled {
@@ -176,16 +185,17 @@
   transition:
     background-color 140ms ease,
     border-color 140ms ease,
-    transform 220ms var(--ease-jelly-snap);
+    transform 300ms var(--ease-jelly-wobble);
 }
 
 .warp_chip:hover:not(:disabled) {
   background: var(--island-surface-hover);
   border-color: rgba(255, 255, 255, 0.22);
+  transform: translateY(-1px) scale(1.02);
 }
 
 .warp_chip:active:not(:disabled) {
-  transform: scale(0.95);
+  transform: scale(0.93, 0.96);
 }
 
 .warp_chip:disabled {

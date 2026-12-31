@@ -3,7 +3,7 @@
 }
 
 [data-theme='default'] {
-  --island-bg: #000000;
+  --island-bg: rgba(0, 0, 0, 0.88);
   --island-text: #fafafa;
   --island-muted: rgba(250, 250, 250, 0.52);
   --island-surface: rgba(255, 255, 255, 0.08);
@@ -12,6 +12,7 @@
   --island-btn-bg: #fafafa;
   --island-btn-text: #000000;
   --island-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+  --island-blur: blur(24px) saturate(155%);
 }
 
 [data-theme='invisible'] {
@@ -24,20 +25,24 @@
   --island-btn-bg: rgba(255, 255, 255, 0.9);
   --island-btn-text: #000000;
   --island-shadow: none;
+  --island-blur: blur(22px) saturate(140%);
 }
 
 [data-theme='invisible'] .island_box.is_collapsed {
   background-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   box-shadow: none;
 }
 
 [data-theme='invisible'] .island_box.is_expanded {
-  backdrop-filter: blur(20px);
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
   box-shadow: inset 0 0 0 1px var(--island-border);
 }
 
 [data-theme='sleek_black'] {
-  --island-bg: #050507;
+  --island-bg: rgba(5, 5, 7, 0.92);
   --island-text: #ffffff;
   --island-muted: rgba(255, 255, 255, 0.54);
   --island-surface: rgba(255, 255, 255, 0.06);
@@ -47,6 +52,81 @@
   --island-btn-text: #050507;
   --island-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 34px rgba(0, 0, 0, 0.65);
+  --island-blur: blur(28px) saturate(165%);
+}
+
+[data-theme='milky_glass'] {
+  --island-bg: rgba(248, 250, 252, 0.85);
+  --island-text: #0b101b;
+  --island-muted: rgba(15, 23, 42, 0.62);
+  --island-surface: rgba(15, 23, 42, 0.06);
+  --island-surface-hover: rgba(15, 23, 42, 0.11);
+  --island-border: rgba(15, 23, 42, 0.14);
+  --island-btn-bg: #0f172a;
+  --island-btn-text: #f8fafc;
+  --island-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.06),
+    0 12px 32px rgba(15, 23, 42, 0.22);
+  --island-blur: blur(30px) saturate(175%);
+}
+
+[data-theme='milky_glass'] .settings_select option {
+  background: #f8fafc;
+  color: #0b101b;
+}
+
+[data-theme='botanical_frost'] {
+  --island-bg: rgba(11, 27, 22, 0.84);
+  --island-text: #f1f8f5;
+  --island-muted: rgba(209, 236, 223, 0.6);
+  --island-surface: rgba(134, 239, 172, 0.08);
+  --island-surface-hover: rgba(134, 239, 172, 0.15);
+  --island-border: rgba(134, 239, 172, 0.18);
+  --island-btn-bg: #86efac;
+  --island-btn-text: #062117;
+  --island-shadow:
+    inset 0 1px 0 rgba(187, 247, 208, 0.16),
+    0 12px 32px rgba(3, 14, 10, 0.56);
+  --island-blur: blur(26px) saturate(160%);
+}
+
+[data-theme='clay_soft'] {
+  --island-bg: rgba(34, 37, 48, 0.9);
+  --island-text: #f5f6fa;
+  --island-muted: rgba(226, 230, 242, 0.58);
+  --island-surface: rgba(255, 255, 255, 0.07);
+  --island-surface-hover: rgba(255, 255, 255, 0.13);
+  --island-border: rgba(255, 255, 255, 0.12);
+  --island-btn-bg: #e2e8f0;
+  --island-btn-text: #181a22;
+  --island-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.14),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.35),
+    0 14px 28px rgba(9, 11, 16, 0.48);
+  --island-blur: blur(24px) saturate(150%);
+}
+
+[data-theme='clay_soft'] .island_box.is_expanded .island_slide > div > button,
+[data-theme='clay_soft'] .island_box.is_expanded .settings_tab_list {
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.12),
+    0 4px 10px rgba(0, 0, 0, 0.24);
+}
+
+[data-theme='amber_crt'] {
+  --island-bg: rgba(17, 13, 7, 0.92);
+  --island-text: #fef3c7;
+  --island-muted: rgba(253, 230, 138, 0.58);
+  --island-surface: rgba(245, 158, 11, 0.08);
+  --island-surface-hover: rgba(245, 158, 11, 0.15);
+  --island-border: rgba(245, 158, 11, 0.24);
+  --island-btn-bg: #fbbf24;
+  --island-btn-text: #110d07;
+  --island-shadow:
+    inset 0 1px 0 rgba(253, 230, 138, 0.14),
+    0 12px 32px rgba(0, 0, 0, 0.65);
+  --island-blur: blur(24px) saturate(145%);
 }
 
 [data-theme='win95'] {
@@ -61,6 +141,7 @@
   --island-shadow:
     inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080, inset 2px 2px 0 #dfdfdf,
     inset -2px -2px 0 #000000;
+  --island-blur: none;
 }
 
 [data-theme='win95'] .island_box {

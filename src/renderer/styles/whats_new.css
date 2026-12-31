@@ -1,0 +1,233 @@
+@keyframes wn_jelly_enter {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.95, 0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(2px) scale(1.024, 1.028);
+  }
+  78% {
+    transform: translateY(-1px) scale(0.994, 0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+.wn_card {
+  width: 100%;
+  height: 100%;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: default;
+  overflow: hidden;
+  transform-origin: center top;
+  animation: wn_jelly_enter 440ms var(--ease-jelly-wobble) both;
+}
+
+.wn_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.wn_title_group {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.wn_pill_badge {
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  color: #38bdf8;
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.wn_title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--island-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wn_close_btn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--island-border);
+  border-radius: 999px;
+  background: var(--island-surface);
+  color: var(--island-muted);
+  font-size: 14px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    transform 280ms var(--ease-jelly-wobble);
+}
+
+.wn_close_btn:hover {
+  background: var(--island-surface-hover);
+  color: var(--island-text);
+  transform: scale(1.06);
+}
+
+.wn_close_btn:active {
+  transform: scale(0.88);
+}
+
+.wn_subtitle {
+  margin: 0;
+  font-size: 11px;
+  color: var(--island-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+
+.wn_list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.wn_list::-webkit-scrollbar {
+  display: none;
+}
+
+.wn_item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: var(--island-surface);
+  border: 1px solid var(--island-border);
+  transition:
+    background-color 150ms ease,
+    transform 260ms var(--ease-jelly-snap);
+}
+
+.wn_item:hover {
+  background: var(--island-surface-hover);
+  transform: translateX(2px);
+}
+
+.wn_item_tag {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--island-surface-hover);
+  color: var(--island-text);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.wn_item_copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.wn_item_title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--island-text);
+}
+
+.wn_item_detail {
+  margin-top: 2px;
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--island-muted);
+}
+
+.wn_foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.wn_foot_hint {
+  font-size: 10px;
+  color: var(--island-muted);
+}
+
+.wn_cta_btn {
+  height: 26px;
+  padding: 0 13px;
+  border: none;
+  border-radius: 999px;
+  background: var(--island-btn-bg);
+  color: var(--island-btn-text);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    opacity 150ms ease,
+    transform 280ms var(--ease-jelly-wobble);
+}
+
+.wn_cta_btn:hover {
+  opacity: 0.95;
+  transform: scale(1.04);
+}
+
+.wn_cta_btn:active {
+  transform: scale(0.92);
+}
+
+[data-theme='win95'] .wn_pill_badge,
+[data-theme='win95'] .wn_close_btn,
+[data-theme='win95'] .wn_item,
+[data-theme='win95'] .wn_item_tag,
+[data-theme='win95'] .wn_cta_btn {
+  border-radius: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wn_card {
+    animation: none;
+  }
+
+  .wn_close_btn,
+  .wn_item,
+  .wn_cta_btn {
+    transition-duration: 120ms;
+    transition-timing-function: ease-out;
+  }
+}

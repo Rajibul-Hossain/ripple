@@ -515,7 +515,12 @@ export function create_win_helper_client({
     const clean_path =
       typeof target_path === 'string' ? target_path.trim() : '';
     const num_hwnd = Number(hwnd);
-    if (disposed || !clean_path || !Number.isFinite(num_hwnd) || num_hwnd <= 0) {
+    if (
+      disposed ||
+      !clean_path ||
+      !Number.isFinite(num_hwnd) ||
+      num_hwnd <= 0
+    ) {
       return Promise.resolve({ ok: false, error: 'invalid_args' });
     }
 

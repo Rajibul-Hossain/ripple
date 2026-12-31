@@ -10,6 +10,7 @@ const screen_timeout_ms = 2600;
 const vision_ocr_timeout_ms = 2600;
 const dlg_folders_timeout_ms = 1400;
 const dlg_warp_timeout_ms = 1600;
+const pair_timeout_ms = 1200;
 
 const empty_meter = Object.freeze({ peak: 0, left: 0, right: 0 });
 
@@ -41,6 +42,7 @@ export function create_win_helper_client({
   let pending_vision_ocr = null;
   let pending_dlg_folders = null;
   let pending_dlg_warp = null;
+  let pending_pair = null;
   let fs_listener = null;
   let drag_listener = null;
   let lookup_listener = null;
@@ -114,6 +116,14 @@ export function create_win_helper_client({
     cur.resolve(val);
   }
 
+  function settle_pair(val) {
+    if (!pending_pair) return;
+    const cur = pending_pair;
+    pending_pair = null;
+    clearTimeout(cur.timer);
+    cur.resolve(val);
+  }
+
   function cleanup_proc() {
     proc = null;
     warm = false;
@@ -125,6 +135,7 @@ export function create_win_helper_client({
     settle_vision_ocr(null);
     settle_dlg_folders([]);
     settle_dlg_warp({ ok: false, error: 'helper_closed' });
+    settle_pair({ ok: false, error: 'helper_closed' });
     drag_listener?.(false);
     meter_listener?.(empty_meter);
   }
@@ -258,6 +269,11 @@ export function create_win_helper_client({
 
     if (msg.type === 'dlg_warp') {
       settle_dlg_warp(msg);
+      return;
+    }
+
+    if (msg.type === 'pair_res') {
+      settle_pair(msg);
       return;
     }
 
@@ -523,6 +539,54 @@ export function create_win_helper_client({
     });
   }
 
+  function request_pair_action({
+    action = '',
+    primary_hwnd = 0,
+    companion_hwnd = 0,
+  } = {}) {
+    const prim = Number(primary_hwnd);
+    const comp = Number(companion_hwnd);
+    if (disposed || !action) {
+      return Promise.resolve({ ok: false, error: 'invalid_args' });
+    }
+
+    let cmd = '';
+    if (action === 'peek' && Number.isFinite(comp) && comp > 0) {
+      cmd = `pair:peek ${Math.trunc(comp)} ${Number.isFinite(prim) && prim > 0 ? Math.trunc(prim) : 0}`;
+    } else if (action === 'unpeek' && Number.isFinite(comp) && comp > 0) {
+      cmd = `pair:unpeek ${Math.trunc(comp)} ${Number.isFinite(prim) && prim > 0 ? Math.trunc(prim) : 0}`;
+    } else if (
+      action === 'split' &&
+      Number.isFinite(prim) &&
+      prim > 0 &&
+      Number.isFinite(comp) &&
+      comp > 0
+    ) {
+      cmd = `pair:split ${Math.trunc(prim)} ${Math.trunc(comp)}`;
+    } else if (action === 'unsplit' && Number.isFinite(prim) && prim > 0) {
+      cmd = `pair:unsplit ${Math.trunc(prim)}`;
+    } else {
+      return Promise.resolve({ ok: false, error: 'invalid_args' });
+    }
+
+    return new Promise((resolve) => {
+      const child = ensure_proc();
+      if (!child || !child.stdin?.writable) {
+        resolve({ ok: false, error: 'helper_unavailable' });
+        return;
+      }
+      settle_pair({ ok: false, error: 'superseded' });
+      const timer = setTimeout(
+        () => settle_pair({ ok: false, error: 'timeout' }),
+        pair_timeout_ms,
+      );
+      pending_pair = { resolve, timer };
+      if (!write_line(child, cmd)) {
+        settle_pair({ ok: false, error: 'write_failed' });
+      }
+    });
+  }
+
   function on_hw_hud(cb) {
     hw_listener = typeof cb === 'function' ? cb : null;
   }
@@ -718,6 +782,7 @@ export function create_win_helper_client({
     settle_vision_ocr(null);
     settle_dlg_folders([]);
     settle_dlg_warp({ ok: false, error: 'disposed' });
+    settle_pair({ ok: false, error: 'disposed' });
 
     if (!child || child.killed) return;
     try {
@@ -744,6 +809,7 @@ export function create_win_helper_client({
     request_os_context_snap,
     request_explorer_folders,
     request_dialog_warp,
+    request_pair_action,
     on_hw_hud,
     set_hw_watch,
     on_privacy_state,

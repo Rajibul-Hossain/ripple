@@ -10,7 +10,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .dash_weather_btn {
@@ -27,18 +28,88 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
+  flex-shrink: 0;
   transition:
     background-color 150ms ease,
-    opacity 150ms ease;
+    opacity 150ms ease,
+    transform 220ms var(--ease-jelly-snap);
 }
 
 .dash_weather_btn:hover {
   background: var(--island-surface-hover);
 }
 
+.dash_weather_btn:active {
+  transform: scale(0.94);
+}
+
 .dash_weather_btn:disabled {
   opacity: 0.65;
   cursor: wait;
+}
+
+.dash_status_group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.dash_conn_btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border: 1px solid var(--island-border);
+  border-radius: 999px;
+  background: var(--island-surface);
+  color: var(--island-text);
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 240ms var(--ease-jelly-snap);
+}
+
+.dash_conn_btn:hover {
+  background: var(--island-surface-hover);
+}
+
+.dash_conn_btn:active {
+  transform: scale(0.92);
+}
+
+.dash_conn_btn.is_offline {
+  background: rgba(244, 63, 94, 0.18);
+  border-color: rgba(244, 63, 94, 0.42);
+  color: #fb7185;
+}
+
+.dash_conn_btn.is_bt_off {
+  color: var(--island-muted);
+  border-color: transparent;
+}
+
+.dash_conn_btn.is_bt_linked {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.44);
+  color: #38bdf8;
+}
+
+.dash_conn_text {
+  max-width: 68px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1;
 }
 
 .dash_center {
@@ -80,7 +151,7 @@
 }
 
 .dash_meta {
-  margin-top: 3px;
+  margin-top: 2px;
   font-size: 11px;
   color: var(--island-muted);
   opacity: 0.85;
@@ -90,6 +161,15 @@
   white-space: nowrap;
 }
 
-[data-theme='win95'] .dash_weather_btn {
+[data-theme='win95'] .dash_weather_btn,
+[data-theme='win95'] .dash_conn_btn {
   border-radius: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash_weather_btn,
+  .dash_conn_btn {
+    transition-duration: 120ms;
+    transition-timing-function: ease-out;
+  }
 }

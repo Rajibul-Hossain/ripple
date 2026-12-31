@@ -42,10 +42,18 @@ describe('file_dialog_plugin', () => {
   it('merges recent files with Shelf files on Open dialogs and strips files on Save As', () => {
     const merged = build_dialog_attach_files(
       [
-        { path: 'C:\\Users\\Me\\Downloads\\report.pdf', name: 'report.pdf', source: 'Downloads' },
+        {
+          path: 'C:\\Users\\Me\\Downloads\\report.pdf',
+          name: 'report.pdf',
+          source: 'Downloads',
+        },
       ],
       [
-        { kind: 'file', path: 'c:\\users\\me\\downloads\\report.pdf', name: 'report.pdf' },
+        {
+          kind: 'file',
+          path: 'c:\\users\\me\\downloads\\report.pdf',
+          name: 'report.pdf',
+        },
         { kind: 'file', path: 'D:\\Projects\\spec.png', name: 'spec.png' },
         { kind: 'text', text: 'ignore plain text' },
       ],
@@ -53,7 +61,11 @@ describe('file_dialog_plugin', () => {
 
     expect(merged).toHaveLength(2);
     expect(merged[0].source).toBe('Downloads');
-    expect(merged[1]).toMatchObject({ name: 'spec.png', ext: 'png', source: 'Shelf' });
+    expect(merged[1]).toMatchObject({
+      name: 'spec.png',
+      ext: 'png',
+      source: 'Shelf',
+    });
 
     const open_ctx = normalize_os_context({
       hwnd: 444,
@@ -72,15 +84,25 @@ describe('file_dialog_plugin', () => {
 
     const state = {
       dialog_targets: {
-        folders: [{ path: 'D:\\Codes\\ripple', label: 'ripple', source: 'explorer' }],
-        recent_files: [{ path: 'C:\\Users\\Me\\Downloads\\shot.png', name: 'shot.png', source: 'Screenshots' }],
+        folders: [
+          { path: 'D:\\Codes\\ripple', label: 'ripple', source: 'explorer' },
+        ],
+        recent_files: [
+          {
+            path: 'C:\\Users\\Me\\Downloads\\shot.png',
+            name: 'shot.png',
+            source: 'Screenshots',
+          },
+        ],
       },
       shelf_items: [],
       dismissed_hwnd: 0,
     };
 
     expect(file_dialog_plugin.match(open_ctx, state)).toBe(true);
-    expect(file_dialog_plugin.match(open_ctx, { ...state, dismissed_hwnd: 444 })).toBe(false);
+    expect(
+      file_dialog_plugin.match(open_ctx, { ...state, dismissed_hwnd: 444 }),
+    ).toBe(false);
 
     const open_panel = file_dialog_plugin.build_panel(open_ctx, state);
     expect(open_panel.files).toHaveLength(1);

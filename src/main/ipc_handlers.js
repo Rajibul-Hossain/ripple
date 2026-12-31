@@ -34,6 +34,7 @@ export function register_ipc_handlers({
   shelf_svc,
   lookup_svc,
   vision_svc = null,
+  dialog_warp_svc = null,
   startup_svc,
   shortcut_svc,
   fullscreen_svc,
@@ -41,6 +42,7 @@ export function register_ipc_handlers({
   win_helper = null,
   get_connectivity_state = null,
   get_privacy_state = null,
+  get_os_context = null,
   open_external_fn = (uri) => shell.openExternal(uri),
 }) {
   ipcMain.on(ipc.set_ignore_mouse, (_event, ignore) => {
@@ -274,6 +276,27 @@ export function register_ipc_handlers({
 
   ipcMain.handle('ripple:get-privacy', () => {
     return get_privacy_state?.() ?? null;
+  });
+
+  ipcMain.handle('ripple:get-os-context', () => {
+    return get_os_context?.() ?? null;
+  });
+
+  ipcMain.handle('ripple:get-dialog-targets', () => {
+    return (
+      dialog_warp_svc?.get_targets() ?? {
+        folders: [],
+        recent_files: [],
+        ts: Date.now(),
+      }
+    );
+  });
+
+  ipcMain.handle('ripple:warp-dialog', (_event, payload) => {
+    const opts = payload && typeof payload === 'object' ? payload : {};
+    return (
+      dialog_warp_svc?.warp(opts) ?? { ok: false, error: 'unavailable' }
+    );
   });
 
   ipcMain.handle('ripple:open-system-panel', async (_event, panel) => {

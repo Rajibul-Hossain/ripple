@@ -34,6 +34,7 @@ import { create_weather_svc } from './main/services/weather_svc.js';
 import { create_launcher_svc } from './main/services/launcher_svc.js';
 import { create_clipboard_svc } from './main/services/clipboard_svc.js';
 import { create_tasks_svc } from './main/services/tasks_svc.js';
+import { create_dialog_warp_svc } from './main/services/dialog_warp_svc.js';
 import { create_gemini_view_svc } from './main/services/gemini_view_svc.js';
 import { create_lens_view_svc } from './main/services/lens_view_svc.js';
 import { create_shelf_svc } from './main/services/shelf_svc.js';
@@ -66,6 +67,7 @@ let is_quitting = false;
 let win_helper = null;
 let media_svc = null;
 let clipboard_svc = null;
+let dialog_warp_svc = null;
 let gemini_view_svc = null;
 let lens_view_svc = null;
 let shelf_svc = null;
@@ -76,6 +78,7 @@ let shortcut_svc = null;
 let fullscreen_svc = null;
 let last_privacy_state = null;
 let last_connectivity_state = null;
+let last_os_context = null;
 
 function resolve_tray_icon_path() {
   if (app.isPackaged) {
@@ -126,6 +129,9 @@ function init_window(
         last_connectivity_state,
       );
     }
+    if (last_os_context) {
+      win.webContents.send('ripple:os-context', last_os_context);
+    }
   });
 
   win.webContents.on('before-input-event', (event, input) => {
@@ -156,9 +162,15 @@ function init_window(
     }
   });
 
+  const hwnd = get_island_hwnd();
   win_helper?.set_drag_watch({
     enabled: true,
-    ripple_hwnd: get_island_hwnd(),
+    ripple_hwnd: hwnd,
+  });
+  win_helper?.set_context_watch({
+    enabled: true,
+    exclude_pid: process.pid,
+    ripple_hwnd: hwnd,
   });
 
   return win;
@@ -224,6 +236,13 @@ app.whenReady().then(async () => {
         win.webContents.send('ripple:connectivity-state', payload);
       }
     });
+    win_helper.on_os_context((payload) => {
+      last_os_context = payload;
+      const win = get_island_window();
+      if (win && !win.isDestroyed()) {
+        win.webContents.send('ripple:os-context', payload);
+      }
+    });
     win_helper.on_audio_meter((payload) => {
       const win = get_island_window();
       if (win && !win.isDestroyed()) {
@@ -231,6 +250,10 @@ app.whenReady().then(async () => {
       }
     });
   }
+
+  dialog_warp_svc = create_dialog_warp_svc({
+    helper_client: win_helper,
+  });
 
   updater_svc = create_updater_svc({
     auto_updater: autoUpdater,
@@ -413,6 +436,7 @@ app.whenReady().then(async () => {
     shelf_svc,
     lookup_svc,
     vision_svc,
+    dialog_warp_svc,
     startup_svc,
     shortcut_svc,
     fullscreen_svc,
@@ -425,6 +449,12 @@ app.whenReady().then(async () => {
       return last_connectivity_state;
     },
     get_privacy_state: () => last_privacy_state,
+    get_os_context: () => {
+      if (!last_os_context) {
+        win_helper?.request_os_context_snap?.();
+      }
+      return last_os_context;
+    },
   });
 
   init_window(saved_settings.display_mode, saved_settings.notch_mode);

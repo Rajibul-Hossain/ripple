@@ -191,6 +191,21 @@ export default function App() {
     window.ripple?.set_ignore_mouse(true);
   }, [set_expanded, set_peeked]);
 
+  const on_open_panel = useCallback(
+    async (panel) => {
+      await window.ripple?.open_system_panel?.(panel);
+      collapse_island();
+    },
+    [collapse_island],
+  );
+
+  const on_connectivity_event = useCallback(
+    (evt) => {
+      trigger_toast(evt, 2800);
+    },
+    [trigger_toast],
+  );
+
   const on_launched = useCallback(
     (label) => {
       collapse_island();
@@ -267,8 +282,9 @@ export default function App() {
     prev_track,
   } = use_media({ expanded, active_tab: active_tab_id === 'media' ? 0 : 1 });
 
-  const { hw_hud, privacy, audio_meter } = use_hardware({
+  const { hw_hud, privacy, connectivity, audio_meter } = use_hardware({
     media_playing: Boolean(media?.active && media?.playing),
+    on_connectivity_event,
   });
 
   useEffect(() => {
@@ -409,6 +425,8 @@ export default function App() {
             battery={battery}
             battery_label={battery_label}
             is_low_battery={is_low_battery}
+            connectivity={connectivity}
+            on_open_panel={on_open_panel}
           />
         );
       }
@@ -515,6 +533,8 @@ export default function App() {
       battery,
       battery_label,
       is_low_battery,
+      connectivity,
+      on_open_panel,
       on_launched,
       on_searched,
       carousel_dragging,
@@ -566,6 +586,7 @@ export default function App() {
       pill_event={power_event || pill_toast}
       hw_hud={active_hw_hud}
       privacy={privacy}
+      connectivity={connectivity}
       audio_meter={audio_meter}
       web_view_active={
         expanded && (active_tab_id === 'ai' || active_tab_id === 'vision')

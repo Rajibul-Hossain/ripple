@@ -9,7 +9,10 @@ const max_recent_files = 4;
 const max_folders = 8;
 
 function norm_key(p) {
-  return path.resolve(p).replace(/[\\/]+$/, '').toLowerCase();
+  return path
+    .resolve(p)
+    .replace(/[\\/]+$/, '')
+    .toLowerCase();
 }
 
 function short_folder_label(dir_path) {

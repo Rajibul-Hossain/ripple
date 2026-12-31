@@ -294,17 +294,19 @@ export function register_ipc_handlers({
 
   ipcMain.handle('ripple:warp-dialog', (_event, payload) => {
     const opts = payload && typeof payload === 'object' ? payload : {};
-    return (
-      dialog_warp_svc?.warp(opts) ?? { ok: false, error: 'unavailable' }
-    );
+    return dialog_warp_svc?.warp(opts) ?? { ok: false, error: 'unavailable' };
   });
 
-  ipcMain.handle('ripple:pair-action', (_event, payload) => {
-    const opts = payload && typeof payload === 'object' ? payload : {};
-    if (!win_helper?.request_pair_action) {
-      return Promise.resolve({ ok: false, error: 'unavailable' });
-    }
-    return win_helper.request_pair_action(opts);
+  ipcMain.handle('ripple:get-changelog-state', () => {
+    return store_svc?.get_changelog_state?.() ?? { last_seen_version: '' };
+  });
+
+  ipcMain.handle('ripple:mark-changelog-seen', (_event, version) => {
+    return (
+      store_svc?.mark_changelog_seen?.(
+        typeof version === 'string' ? version : app.getVersion(),
+      ) ?? { last_seen_version: '' }
+    );
   });
 
   ipcMain.handle('ripple:open-system-panel', async (_event, panel) => {

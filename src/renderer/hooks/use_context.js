@@ -72,18 +72,18 @@ export function use_context({
     };
   }, []);
 
+  const resolved_plugin_state = useMemo(
+    () => ({
+      ...plugin_state,
+      recent_windows,
+      pair_scores: pair_scores_ref.current,
+    }),
+    [plugin_state, recent_windows],
+  );
+
   const active_context = useMemo(
-    () =>
-      registry.resolve(
-        os_context,
-        {
-          ...plugin_state,
-          recent_windows,
-          pair_scores: pair_scores_ref.current,
-        },
-        enabled_map,
-      ),
-    [registry, os_context, plugin_state, recent_windows, enabled_map],
+    () => registry.resolve(os_context, resolved_plugin_state, enabled_map),
+    [registry, os_context, resolved_plugin_state, enabled_map],
   );
 
   return {

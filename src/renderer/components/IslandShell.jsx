@@ -107,7 +107,8 @@ export default function IslandShell({
     (drag_armed || dom_drag_over);
   const context_overlay_open =
     Boolean(context_overlay?.node) && !expanded && !drop_portal_open;
-  const is_shell_expanded = expanded || drop_portal_open || context_overlay_open;
+  const is_shell_expanded =
+    expanded || drop_portal_open || context_overlay_open;
 
   useEffect(() => {
     ai_busy_ref.current = ai_busy;

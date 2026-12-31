@@ -3,6 +3,7 @@ import IslandShell from './components/IslandShell.jsx';
 import BatteryAlert from './components/BatteryAlert.jsx';
 import VisionDrawer from './components/VisionDrawer.jsx';
 import WarpBar from './components/WarpBar.jsx';
+import WhatsNewModal from './components/WhatsNewModal.jsx';
 import MediaTab from './tabs/MediaTab.jsx';
 import DashboardTab from './tabs/DashboardTab.jsx';
 import TimerTab from './tabs/TimerTab.jsx';
@@ -14,6 +15,10 @@ import TasksTab from './tabs/TasksTab.jsx';
 import ShelfTab from './tabs/ShelfTab.jsx';
 import SettingsTab from './tabs/SettingsTab.jsx';
 import { file_dialog_plugin } from './context/file_dialog_plugin.js';
+import {
+  get_release_note,
+  should_show_whats_new,
+} from '../shared/changelog.js';
 import { use_app_store } from './store/use_app_store.js';
 import { use_settings_store } from './store/use_settings_store.js';
 import {
@@ -43,7 +48,11 @@ export default function App() {
   const set_peeked = use_app_store((s) => s.set_peeked);
   const set_tab_by_id = use_app_store((s) => s.set_tab_by_id);
 
-  const active_tab_id = visible_tabs[active_tab]?.id ?? '';
+  const safe_tab_idx =
+    visible_tabs.length > 0
+      ? Math.min(Math.max(0, active_tab), visible_tabs.length - 1)
+      : 0;
+  const active_tab_id = visible_tabs[safe_tab_idx]?.id ?? '';
 
   const settings = use_settings_store((s) => s.settings);
   const loaded = use_settings_store((s) => s.loaded);
@@ -68,6 +77,7 @@ export default function App() {
   const [dismissed_dialog_hwnd, set_dismissed_dialog_hwnd] = useState(0);
   const [warping_dialog, set_warping_dialog] = useState(false);
   const [warp_status, set_warp_status] = useState(null);
+  const [whats_new_note, set_whats_new_note] = useState(null);
 
   const toast_timer = useRef(null);
   const hw_hud_timer = useRef(null);
@@ -83,6 +93,33 @@ export default function App() {
   useEffect(() => {
     apply_theme_to_root(settings);
   }, [settings]);
+
+  useEffect(() => {
+    let active = true;
+    const check_post_update_notes = async () => {
+      try {
+        const ver = (await window.ripple?.get_app_version?.()) || '2.0.0';
+        const seen_state = await window.ripple?.get_changelog_state?.();
+        if (!active) return;
+        if (
+          should_show_whats_new({
+            current_version: ver,
+            last_seen_version: seen_state?.last_seen_version || '',
+          })
+        ) {
+          set_whats_new_note(get_release_note(ver));
+          window.ripple?.set_ignore_mouse?.(false);
+          set_expanded(true);
+        }
+      } catch {
+        // Ignore changelog read errors on startup.
+      }
+    };
+    check_post_update_notes();
+    return () => {
+      active = false;
+    };
+  }, [set_expanded]);
 
   useEffect(() => {
     return () => {
@@ -200,10 +237,33 @@ export default function App() {
 
   const collapse_island = useCallback(() => {
     window.ripple?.vision_sync_lens?.({ visible: false });
+    set_whats_new_note(null);
     set_expanded(false);
     set_peeked(false);
     window.ripple?.set_ignore_mouse(true);
   }, [set_expanded, set_peeked]);
+
+  const handle_dismiss_whats_new = useCallback(
+    async (version) => {
+      const target_ver = version || whats_new_note?.version || '2.0.0';
+      set_whats_new_note(null);
+      try {
+        await window.ripple?.mark_changelog_seen?.(target_ver);
+      } catch {
+        // Ignore persistence failure on dismiss.
+      }
+      set_expanded(false);
+      set_peeked(false);
+      window.ripple?.set_ignore_mouse(true);
+    },
+    [whats_new_note, set_expanded, set_peeked],
+  );
+
+  const handle_open_whats_new = useCallback(() => {
+    set_whats_new_note(get_release_note(whats_new_note?.version || '2.0.0'));
+    window.ripple?.set_ignore_mouse?.(false);
+    set_expanded(true);
+  }, [whats_new_note?.version, set_expanded]);
 
   const on_open_panel = useCallback(
     async (panel) => {
@@ -490,6 +550,20 @@ export default function App() {
   }, []);
 
   const context_overlay = useMemo(() => {
+    if (whats_new_note) {
+      return {
+        width: 412,
+        height: 216,
+        radius: 26,
+        node: (
+          <WhatsNewModal
+            note={whats_new_note}
+            on_dismiss={handle_dismiss_whats_new}
+          />
+        ),
+      };
+    }
+
     if (active_context?.id !== 'file_dialog' || !active_context.panel) {
       return null;
     }
@@ -510,6 +584,8 @@ export default function App() {
       ),
     };
   }, [
+    whats_new_note,
+    handle_dismiss_whats_new,
     active_context,
     warping_dialog,
     warp_status,
@@ -627,7 +703,7 @@ export default function App() {
         );
       }
       if (tab.id === 'settings') {
-        return <SettingsTab />;
+        return <SettingsTab on_open_whats_new={handle_open_whats_new} />;
       }
       if (tab.id === 'vision') {
         return (
@@ -687,6 +763,7 @@ export default function App() {
       reveal_shelf_item,
       copy_shelf_text,
       mark_drag_out_start,
+      handle_open_whats_new,
       vision_result,
       collapse_island,
       expanded,

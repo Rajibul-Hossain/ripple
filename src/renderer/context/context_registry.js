@@ -26,8 +26,7 @@ export function normalize_os_context(raw) {
     pid: Number.isFinite(Number(raw.pid)) ? Number(raw.pid) : 0,
     proc: typeof raw.proc === 'string' ? raw.proc.trim().toLowerCase() : '',
     title: typeof raw.title === 'string' ? raw.title.trim() : '',
-    class_name:
-      typeof raw.class_name === 'string' ? raw.class_name.trim() : '',
+    class_name: typeof raw.class_name === 'string' ? raw.class_name.trim() : '',
     is_file_dialog: Boolean(raw.is_file_dialog),
     dialog_kind:
       raw.dialog_kind === 'open' || raw.dialog_kind === 'save'

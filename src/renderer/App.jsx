@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import IslandShell from './components/IslandShell.jsx';
 import BatteryAlert from './components/BatteryAlert.jsx';
 import VisionDrawer from './components/VisionDrawer.jsx';
+import WarpBar from './components/WarpBar.jsx';
 import MediaTab from './tabs/MediaTab.jsx';
 import DashboardTab from './tabs/DashboardTab.jsx';
 import TimerTab from './tabs/TimerTab.jsx';
@@ -12,6 +13,7 @@ import ClipboardTab from './tabs/ClipboardTab.jsx';
 import TasksTab from './tabs/TasksTab.jsx';
 import ShelfTab from './tabs/ShelfTab.jsx';
 import SettingsTab from './tabs/SettingsTab.jsx';
+import { file_dialog_plugin } from './context/file_dialog_plugin.js';
 import { use_app_store } from './store/use_app_store.js';
 import { use_settings_store } from './store/use_settings_store.js';
 import {
@@ -23,11 +25,15 @@ import { format_temp_badge, use_weather } from './hooks/use_weather.js';
 import { use_battery } from './hooks/use_battery.js';
 import { use_media } from './hooks/use_media.js';
 import { use_hardware } from './hooks/use_hardware.js';
+import { use_context } from './hooks/use_context.js';
 import { use_clipboard } from './hooks/use_clipboard.js';
 import { use_tasks } from './hooks/use_tasks.js';
 import { use_shelf } from './hooks/use_shelf.js';
 import { apply_theme_to_root } from './utils/theme_utils.js';
 import { play_timer_chime } from './utils/timer_sound.js';
+
+const context_plugins = Object.freeze([file_dialog_plugin]);
+const empty_dialog_targets = Object.freeze({ folders: [], recent_files: [] });
 
 export default function App() {
   const expanded = use_app_store((s) => s.expanded);
@@ -57,8 +63,15 @@ export default function App() {
   const [active_hw_hud, set_active_hw_hud] = useState(null);
   const [carousel_dragging, set_carousel_dragging] = useState(false);
   const [vision_result, set_vision_result] = useState(null);
+  const [dialog_targets, set_dialog_targets] = useState(empty_dialog_targets);
+  const [dialog_loading, set_dialog_loading] = useState(false);
+  const [dismissed_dialog_hwnd, set_dismissed_dialog_hwnd] = useState(0);
+  const [warping_dialog, set_warping_dialog] = useState(false);
+  const [warp_status, set_warp_status] = useState(null);
+
   const toast_timer = useRef(null);
   const hw_hud_timer = useRef(null);
+  const warp_status_timer = useRef(null);
   const last_track_ref = useRef(null);
   const notified_update_ref = useRef('');
   const last_vision_ts_ref = useRef(0);
@@ -75,6 +88,7 @@ export default function App() {
     return () => {
       clearTimeout(toast_timer.current);
       clearTimeout(hw_hud_timer.current);
+      clearTimeout(warp_status_timer.current);
     };
   }, []);
 
@@ -391,6 +405,119 @@ export default function App() {
     mark_drag_out_start,
   } = use_shelf();
 
+  const context_plugin_state = useMemo(
+    () => ({
+      dialog_targets,
+      dialog_loading,
+      dismissed_hwnd: dismissed_dialog_hwnd,
+      shelf_items,
+    }),
+    [dialog_targets, dialog_loading, dismissed_dialog_hwnd, shelf_items],
+  );
+
+  const { os_context, active_context } = use_context({
+    plugins: context_plugins,
+    plugin_state: context_plugin_state,
+  });
+
+  const refresh_dialog_targets = useCallback(async () => {
+    if (!window.ripple?.get_dialog_targets) return;
+    set_dialog_loading(true);
+    try {
+      const res = await window.ripple.get_dialog_targets();
+      if (res && typeof res === 'object') {
+        set_dialog_targets({
+          folders: Array.isArray(res.folders) ? res.folders : [],
+          recent_files: Array.isArray(res.recent_files) ? res.recent_files : [],
+        });
+      }
+    } catch {
+      // Keep previous targets if scan fails.
+    } finally {
+      set_dialog_loading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (os_context.is_file_dialog && os_context.hwnd > 0) {
+      refresh_dialog_targets();
+    } else {
+      set_dismissed_dialog_hwnd(0);
+      set_warp_status(null);
+      clearTimeout(warp_status_timer.current);
+    }
+  }, [os_context.is_file_dialog, os_context.hwnd, refresh_dialog_targets]);
+
+  const handle_warp_dialog = useCallback(
+    async ({ hwnd, target_path, is_file, dialog_kind }) => {
+      if (!window.ripple?.warp_dialog || warping_dialog) return;
+      set_warping_dialog(true);
+      clearTimeout(warp_status_timer.current);
+      try {
+        const res = await window.ripple.warp_dialog({
+          hwnd,
+          target_path,
+          is_file,
+          dialog_kind,
+        });
+        if (res?.ok) {
+          set_warp_status({
+            ok: true,
+            text: is_file ? 'Attached' : 'Warped',
+          });
+        } else {
+          set_warp_status({
+            ok: false,
+            text:
+              res?.error === 'dialog_closed' ? 'Dialog closed' : 'Warp failed',
+          });
+        }
+      } catch {
+        set_warp_status({ ok: false, text: 'Warp failed' });
+      } finally {
+        set_warping_dialog(false);
+        warp_status_timer.current = setTimeout(() => {
+          set_warp_status(null);
+        }, 1500);
+      }
+    },
+    [warping_dialog],
+  );
+
+  const handle_dismiss_warp = useCallback((hwnd) => {
+    set_dismissed_dialog_hwnd(hwnd || 0);
+    window.ripple?.set_ignore_mouse(true);
+  }, []);
+
+  const context_overlay = useMemo(() => {
+    if (active_context?.id !== 'file_dialog' || !active_context.panel) {
+      return null;
+    }
+    const panel = active_context.panel;
+    return {
+      width: panel.width,
+      height: panel.height,
+      radius: panel.radius,
+      node: (
+        <WarpBar
+          panel={panel}
+          warping={warping_dialog}
+          status={warp_status}
+          on_warp={handle_warp_dialog}
+          on_refresh={refresh_dialog_targets}
+          on_dismiss={handle_dismiss_warp}
+        />
+      ),
+    };
+  }, [
+    active_context,
+    warping_dialog,
+    warp_status,
+    handle_warp_dialog,
+    refresh_dialog_targets,
+    handle_dismiss_warp,
+  ]);
+
   const on_shelf_drop = useCallback(
     async (data_transfer) => {
       set_tab_by_id('shelf');
@@ -580,6 +707,7 @@ export default function App() {
       border_style={settings.border_style}
       notch_mode={settings.notch_mode}
       alert_node={alert_node}
+      context_overlay={context_overlay}
       media={media}
       timer={timer_pill}
       battery={battery}

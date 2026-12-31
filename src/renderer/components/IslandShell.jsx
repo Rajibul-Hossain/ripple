@@ -51,6 +51,7 @@ export default function IslandShell({
   border_style,
   notch_mode = false,
   alert_node = null,
+  context_overlay = null,
   media = null,
   timer = null,
   battery = null,
@@ -104,7 +105,9 @@ export default function IslandShell({
     !dragging_out &&
     !(expanded && on_shelf_tab) &&
     (drag_armed || dom_drag_over);
-  const is_shell_expanded = expanded || drop_portal_open;
+  const context_overlay_open =
+    Boolean(context_overlay?.node) && !expanded && !drop_portal_open;
+  const is_shell_expanded = expanded || drop_portal_open || context_overlay_open;
 
   useEffect(() => {
     ai_busy_ref.current = ai_busy;
@@ -119,11 +122,22 @@ export default function IslandShell({
   }, [expanded]);
 
   useEffect(() => {
-    if (drop_portal_open && web_view_active) {
+    if ((drop_portal_open || context_overlay_open) && web_view_active) {
       window.ripple?.sync_gemini_view?.({ visible: false });
       window.ripple?.vision_sync_lens?.({ visible: false });
     }
-  }, [drop_portal_open, web_view_active]);
+  }, [drop_portal_open, context_overlay_open, web_view_active]);
+
+  useEffect(() => {
+    if (
+      !context_overlay_open &&
+      !expanded &&
+      !drop_portal_open &&
+      !hovered_ref.current
+    ) {
+      window.ripple?.set_ignore_mouse(true);
+    }
+  }, [context_overlay_open, expanded, drop_portal_open]);
 
   const activity = resolve_pill_activity({
     alert_active: Boolean(alert_node),
@@ -145,21 +159,27 @@ export default function IslandShell({
 
   const dims = drop_portal_open
     ? { width: 396, height: 144, radius: 26 }
-    : expanded
-      ? get_island_dims({
-          expanded: true,
-          peeked: false,
-          active_tab,
-          standby_mode,
-          large_standby,
-          visible_tabs,
-          show_tab_dock,
-        })
-      : {
-          width: activity.width + privacy_extra_w,
-          height: activity.height,
-          radius: activity.radius,
-        };
+    : context_overlay_open
+      ? {
+          width: context_overlay.width ?? 412,
+          height: context_overlay.height ?? 148,
+          radius: context_overlay.radius ?? 26,
+        }
+      : expanded
+        ? get_island_dims({
+            expanded: true,
+            peeked: false,
+            active_tab,
+            standby_mode,
+            large_standby,
+            visible_tabs,
+            show_tab_dock,
+          })
+        : {
+            width: activity.width + privacy_extra_w,
+            height: activity.height,
+            radius: activity.radius,
+          };
 
   const target_win_h =
     expanded && !drop_portal_open && dims.height > 300
@@ -234,7 +254,11 @@ export default function IslandShell({
   }, [handle_collapse, trigger_blur, set_expanded]);
 
   const { drag_x, dragging, bind } = use_swipe({
-    enabled: expanded && !drop_portal_open && visible_tabs.length > 1,
+    enabled:
+      expanded &&
+      !drop_portal_open &&
+      !context_overlay_open &&
+      visible_tabs.length > 1,
     on_step: handle_step,
     on_escape: handle_collapse,
   });
@@ -249,6 +273,7 @@ export default function IslandShell({
       !hide_inactive ||
       expanded ||
       drop_portal_open ||
+      context_overlay_open ||
       peeked ||
       has_privacy_dot ||
       activity.wake
@@ -268,6 +293,7 @@ export default function IslandShell({
     hide_inactive,
     expanded,
     drop_portal_open,
+    context_overlay_open,
     peeked,
     has_privacy_dot,
     activity.wake,
@@ -301,7 +327,7 @@ export default function IslandShell({
     clearTimeout(leave_timer.current);
     clearTimeout(idle_timer.current);
     window.ripple?.set_ignore_mouse(false);
-    if (!expanded && !drop_portal_open) {
+    if (!expanded && !drop_portal_open && !context_overlay_open) {
       set_peeked(true);
     }
   };
@@ -328,6 +354,11 @@ export default function IslandShell({
 
   const on_mouse_leave = () => {
     hovered_ref.current = false;
+    if (context_overlay_open) {
+      clearTimeout(leave_timer.current);
+      window.ripple?.set_ignore_mouse(true);
+      return;
+    }
     if (
       dragging ||
       drop_portal_open ||
@@ -353,7 +384,7 @@ export default function IslandShell({
   };
 
   const on_box_click = () => {
-    if (expanded || drop_portal_open) return;
+    if (expanded || drop_portal_open || context_overlay_open) return;
     clearTimeout(leave_timer.current);
     if (
       activity.mode === 'toast' &&
@@ -416,11 +447,12 @@ export default function IslandShell({
     hidden &&
     !expanded &&
     !drop_portal_open &&
+    !context_overlay_open &&
     !peeked &&
     !has_privacy_dot &&
     !activity.wake;
   const glow_cls =
-    !expanded && !drop_portal_open
+    !expanded && !drop_portal_open && !context_overlay_open
       ? activity.glow === 'green_full'
         ? 'has_glow_full'
         : activity.glow === 'green_loop'
@@ -531,6 +563,8 @@ export default function IslandShell({
 
           {drop_portal_open ? (
             <DropPortal item_count={shelf_count} on_drop={handle_portal_drop} />
+          ) : context_overlay_open ? (
+            context_overlay.node
           ) : expanded ? (
             <TabCarousel
               visible_tabs={visible_tabs}

@@ -1,4 +1,13 @@
-export const valid_themes = ['default', 'invisible', 'sleek_black', 'win95'];
+export const valid_themes = [
+  'default',
+  'invisible',
+  'sleek_black',
+  'win95',
+  'milky_glass',
+  'botanical_frost',
+  'clay_soft',
+  'amber_crt',
+];
 export const valid_time_formats = ['12h', '24h'];
 export const valid_weather_units = ['C', 'F'];
 export const valid_border_styles = [

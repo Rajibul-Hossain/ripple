@@ -8,20 +8,21 @@
   --island-btn-bg: #fafafa;
   --island-btn-text: #000000;
   --island-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
-  --island-blur: blur(26px) saturate(160%);
+  --island-blur: none;
+  --tab-blur-amount: 8px;
   --island-font:
     'Product Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --ease-spring: linear(
     0,
-    0.115 5%,
-    0.365 11%,
-    0.685 18%,
-    0.955 26%,
-    1.115 36%,
-    1.135 47%,
-    1.055 61%,
-    0.99 76%,
-    0.996 88%,
+    0.096 6%,
+    0.315 12%,
+    0.603 19%,
+    0.871 27%,
+    1.036 35%,
+    1.113 47%,
+    1.064 62%,
+    1.007 77%,
+    0.989 88%,
     1
   );
   --ease-spring-soft: linear(
@@ -39,39 +40,26 @@
   );
   --ease-jelly: linear(
     0,
-    0.14 5%,
-    0.42 11%,
-    0.76 18%,
-    1.04 26%,
-    1.145 36%,
-    1.11 48%,
-    1.02 62%,
-    0.988 76%,
-    1.004 89%,
+    0.108 6%,
+    0.352 12%,
+    0.662 19%,
+    0.935 26%,
+    1.095 36%,
+    1.124 46%,
+    1.052 60%,
+    0.986 75%,
+    0.996 88%,
     1
   );
   --ease-jelly-snap: linear(
     0,
-    0.18 5%,
-    0.52 12%,
-    0.88 20%,
-    1.08 30%,
-    1.07 42%,
-    1.015 58%,
-    0.995 78%,
-    1
-  );
-  --ease-jelly-wobble: linear(
-    0,
-    0.16 5%,
-    0.48 11%,
-    0.84 18%,
-    1.11 26%,
-    1.15 35%,
-    1.04 46%,
-    0.975 59%,
-    1.022 73%,
-    0.994 86%,
+    0.14 6%,
+    0.44 13%,
+    0.78 21%,
+    1.02 31%,
+    1.09 42%,
+    1.04 58%,
+    0.992 78%,
     1
   );
 }
@@ -121,10 +109,6 @@ textarea {
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
-    --ease-spring-soft: cubic-bezier(0.22, 1, 0.36, 1);
-    --ease-jelly: cubic-bezier(0.22, 1, 0.36, 1);
-    --ease-jelly-snap: cubic-bezier(0.22, 1, 0.36, 1);
-    --ease-jelly-wobble: cubic-bezier(0.22, 1, 0.36, 1);
+    --tab-blur-amount: 0px;
   }
 }

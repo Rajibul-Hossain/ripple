@@ -34,12 +34,23 @@ contextBridge.exposeInMainWorld(
       ipcRenderer.on('ripple:hw-hud', listener);
       return () => ipcRenderer.removeListener('ripple:hw-hud', listener);
     },
+    get_privacy_state: () => ipcRenderer.invoke('ripple:get-privacy'),
     on_privacy_state: (cb) => {
       if (typeof cb !== 'function') return () => {};
       const listener = (_event, payload) => cb(payload);
       ipcRenderer.on('ripple:privacy-state', listener);
       return () => ipcRenderer.removeListener('ripple:privacy-state', listener);
     },
+    get_connectivity_state: () => ipcRenderer.invoke('ripple:get-connectivity'),
+    on_connectivity_state: (cb) => {
+      if (typeof cb !== 'function') return () => {};
+      const listener = (_event, payload) => cb(payload);
+      ipcRenderer.on('ripple:connectivity-state', listener);
+      return () =>
+        ipcRenderer.removeListener('ripple:connectivity-state', listener);
+    },
+    open_system_panel: (panel) =>
+      ipcRenderer.invoke('ripple:open-system-panel', panel),
     on_audio_meter: (cb) => {
       if (typeof cb !== 'function') return () => {};
       const listener = (_event, payload) => cb(payload);

@@ -1,4 +1,4 @@
-import { app, ipcMain } from 'electron';
+import { app, ipcMain, shell } from 'electron';
 import { ipc } from '../shared/constants.js';
 import {
   focus_island_window,
@@ -17,6 +17,11 @@ const gemini_actions = new Set([
   'open_external',
   'reset_session',
 ]);
+const system_panel_uris = Object.freeze({
+  wifi: 'ms-settings:network-wifi',
+  ethernet: 'ms-settings:network-ethernet',
+  bluetooth: 'ms-settings:bluetooth',
+});
 
 export function register_ipc_handlers({
   store_svc,
@@ -34,6 +39,9 @@ export function register_ipc_handlers({
   fullscreen_svc,
   updater_svc,
   win_helper = null,
+  get_connectivity_state = null,
+  get_privacy_state = null,
+  open_external_fn = (uri) => shell.openExternal(uri),
 }) {
   ipcMain.on(ipc.set_ignore_mouse, (_event, ignore) => {
     if (typeof ignore !== 'boolean') return;
@@ -258,5 +266,25 @@ export function register_ipc_handlers({
   ipcMain.on('ripple:set-audio-meter', (_event, enabled) => {
     if (typeof enabled !== 'boolean') return;
     win_helper?.set_audio_meter?.(enabled);
+  });
+
+  ipcMain.handle('ripple:get-connectivity', () => {
+    return get_connectivity_state?.() ?? null;
+  });
+
+  ipcMain.handle('ripple:get-privacy', () => {
+    return get_privacy_state?.() ?? null;
+  });
+
+  ipcMain.handle('ripple:open-system-panel', async (_event, panel) => {
+    if (process.platform !== 'win32') return false;
+    const uri = typeof panel === 'string' ? system_panel_uris[panel] : '';
+    if (!uri) return false;
+    try {
+      await open_external_fn(uri);
+      return true;
+    } catch {
+      return false;
+    }
   });
 }

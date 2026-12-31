@@ -75,6 +75,7 @@ let updater_svc = null;
 let shortcut_svc = null;
 let fullscreen_svc = null;
 let last_privacy_state = null;
+let last_connectivity_state = null;
 
 function resolve_tray_icon_path() {
   if (app.isPackaged) {
@@ -115,8 +116,15 @@ function init_window(
   });
 
   win.webContents.on('did-finish-load', () => {
-    if (last_privacy_state && !win.isDestroyed()) {
+    if (win.isDestroyed()) return;
+    if (last_privacy_state) {
       win.webContents.send('ripple:privacy-state', last_privacy_state);
+    }
+    if (last_connectivity_state) {
+      win.webContents.send(
+        'ripple:connectivity-state',
+        last_connectivity_state,
+      );
     }
   });
 
@@ -207,6 +215,13 @@ app.whenReady().then(async () => {
       const win = get_island_window();
       if (win && !win.isDestroyed()) {
         win.webContents.send('ripple:privacy-state', payload);
+      }
+    });
+    win_helper.on_connectivity_state((payload) => {
+      last_connectivity_state = payload;
+      const win = get_island_window();
+      if (win && !win.isDestroyed()) {
+        win.webContents.send('ripple:connectivity-state', payload);
       }
     });
     win_helper.on_audio_meter((payload) => {
@@ -403,6 +418,13 @@ app.whenReady().then(async () => {
     fullscreen_svc,
     updater_svc,
     win_helper,
+    get_connectivity_state: () => {
+      if (!last_connectivity_state) {
+        win_helper?.set_connectivity_watch(true);
+      }
+      return last_connectivity_state;
+    },
+    get_privacy_state: () => last_privacy_state,
   });
 
   init_window(saved_settings.display_mode, saved_settings.notch_mode);
@@ -410,6 +432,7 @@ app.whenReady().then(async () => {
   vision_svc.start(saved_settings.vision_shortcut ?? default_vision_shortcut);
   win_helper?.set_hw_watch(true);
   win_helper?.set_privacy_watch(true);
+  win_helper?.set_connectivity_watch(true);
   shortcut_svc.apply(saved_settings.global_shortcut);
   fullscreen_svc.set_enabled(saved_settings.hide_fullscreen);
   clipboard_svc.start();

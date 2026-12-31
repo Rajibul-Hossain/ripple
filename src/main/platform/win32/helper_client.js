@@ -42,12 +42,14 @@ export function create_win_helper_client({
   let lookup_listener = null;
   let hw_listener = null;
   let privacy_listener = null;
+  let conn_listener = null;
   let meter_listener = null;
   let fs_cfg = { enabled: false, exclude_pid: 0, ripple_hwnd: '0' };
   let drag_cfg = { enabled: false, ripple_hwnd: '0' };
   let lookup_cfg = { enabled: false, ripple_hwnd: '0' };
   let hw_enabled = false;
   let privacy_enabled = false;
+  let conn_enabled = false;
   let meter_enabled = false;
 
   function settle_media(val) {
@@ -150,6 +152,11 @@ export function create_win_helper_client({
     return write_line(child, privacy_enabled ? 'privacy:on' : 'privacy:off');
   }
 
+  function sync_conn_cmd(child) {
+    if (!child) return false;
+    return write_line(child, conn_enabled ? 'conn:on' : 'conn:off');
+  }
+
   function sync_meter_cmd(child) {
     if (!child) return false;
     return write_line(child, meter_enabled ? 'meter:on' : 'meter:off');
@@ -191,6 +198,11 @@ export function create_win_helper_client({
 
     if (msg.type === 'privacy') {
       privacy_listener?.(msg);
+      return;
+    }
+
+    if (msg.type === 'connectivity') {
+      conn_listener?.(msg);
       return;
     }
 
@@ -236,6 +248,7 @@ export function create_win_helper_client({
     sync_lookup = true,
     sync_hw = true,
     sync_privacy = true,
+    sync_conn = true,
     sync_meter = true,
   } = {}) {
     if (disposed || !exe_path || !exists_sync(exe_path)) return null;
@@ -279,6 +292,9 @@ export function create_win_helper_client({
     }
     if (sync_privacy && privacy_enabled) {
       sync_privacy_cmd(child);
+    }
+    if (sync_conn && conn_enabled) {
+      sync_conn_cmd(child);
     }
     if (sync_meter && meter_enabled) {
       sync_meter_cmd(child);
@@ -394,6 +410,21 @@ export function create_win_helper_client({
     const child = ensure_proc({ sync_privacy: false });
     if (!child) return false;
     return sync_privacy_cmd(child);
+  }
+
+  function on_connectivity_state(cb) {
+    conn_listener = typeof cb === 'function' ? cb : null;
+  }
+
+  function set_connectivity_watch(enabled) {
+    conn_enabled = Boolean(enabled);
+    if (!conn_enabled) {
+      if (proc && !proc.killed) write_line(proc, 'conn:off');
+      return false;
+    }
+    const child = ensure_proc({ sync_conn: false });
+    if (!child) return false;
+    return sync_conn_cmd(child);
   }
 
   function on_audio_meter(cb) {
@@ -525,12 +556,14 @@ export function create_win_helper_client({
     lookup_cfg = { enabled: false, ripple_hwnd: '0' };
     hw_enabled = false;
     privacy_enabled = false;
+    conn_enabled = false;
     meter_enabled = false;
     fs_listener = null;
     drag_listener = null;
     lookup_listener = null;
     hw_listener = null;
     privacy_listener = null;
+    conn_listener = null;
     meter_listener = null;
     const child = proc;
     proc = null;
@@ -565,6 +598,8 @@ export function create_win_helper_client({
     set_hw_watch,
     on_privacy_state,
     set_privacy_watch,
+    on_connectivity_state,
+    set_connectivity_watch,
     on_audio_meter,
     set_audio_meter,
     on_lookup_event,

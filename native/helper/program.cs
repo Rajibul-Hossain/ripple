@@ -30,12 +30,14 @@ namespace RippleHelper {
       AudioMonitor audio = new AudioMonitor(WriteLineSafe);
       BrightnessMonitor brightness = new BrightnessMonitor(WriteLineSafe);
       PrivacyMonitor privacy = new PrivacyMonitor(WriteLineSafe);
+      ConnectivityMonitor connectivity = new ConnectivityMonitor(WriteLineSafe);
 
       fullscreen.Start();
       drag.Start();
       lookup.Start();
       audio.Start();
       privacy.Start();
+      connectivity.Start();
 
       const string visionOcrPrefix = "vision:ocr ";
 
@@ -80,6 +82,16 @@ namespace RippleHelper {
 
         if (line == "privacy:off") {
           privacy.SetEnabled(false);
+          continue;
+        }
+
+        if (line == "conn:on") {
+          connectivity.SetEnabled(true);
+          continue;
+        }
+
+        if (line == "conn:off") {
+          connectivity.SetEnabled(false);
           continue;
         }
 
@@ -186,6 +198,7 @@ namespace RippleHelper {
         }
       }
 
+      connectivity.Shutdown();
       brightness.Shutdown();
       audio.Shutdown();
       privacy.Shutdown();

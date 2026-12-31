@@ -4,12 +4,12 @@ const CROP_PADDING_PX = 8;
 const MAX_PARTICLES = 80;
 
 const SPECTRUM_STOPS = [
-  [56, 189, 248],  // sky cyan
+  [56, 189, 248], // sky cyan
   [129, 140, 248], // indigo
-  [217, 70, 239],  // orchid magenta
+  [217, 70, 239], // orchid magenta
   [251, 113, 133], // coral rose
-  [251, 191, 36],  // warm amber
-  [56, 189, 248],  // loop back
+  [251, 191, 36], // warm amber
+  [56, 189, 248], // loop back
 ];
 
 export function distance_between(a, b) {
@@ -18,7 +18,9 @@ export function distance_between(a, b) {
 
 export function should_record_point(points, next) {
   if (points.length === 0) return true;
-  return distance_between(points[points.length - 1], next) >= MIN_POINT_DISTANCE;
+  return (
+    distance_between(points[points.length - 1], next) >= MIN_POINT_DISTANCE
+  );
 }
 
 function sample_spectrum(t) {
@@ -77,7 +79,15 @@ function build_smooth_spline(points, subdivisions = 4) {
   return out;
 }
 
-export function spawn_sparkles(particles, x, y, vx, vy, count = 2, burst = false) {
+export function spawn_sparkles(
+  particles,
+  x,
+  y,
+  vx,
+  vy,
+  count = 2,
+  burst = false,
+) {
   for (let i = 0; i < count; i += 1) {
     if (particles.length >= MAX_PARTICLES) {
       particles.shift();
@@ -152,7 +162,10 @@ export function render_vision_frame(ctx, state, now_ms, dpr) {
       // Smooth entry taper at tail + energetic swell near active cursor tip
       const tail_taper = Math.min(1, progress * 7);
       const head_boost = 0.85 + 0.35 * Math.pow(progress, 3);
-      const speed_factor = Math.max(0.78, Math.min(1.22, 1.15 - (curr.speed || 0) * 0.008));
+      const speed_factor = Math.max(
+        0.78,
+        Math.min(1.22, 1.15 - (curr.speed || 0) * 0.008),
+      );
       const base_w = tail_taper * head_boost * speed_factor;
 
       const color = sample_spectrum(progress * 1.15 - time_s * 0.55);
@@ -197,7 +210,10 @@ export function render_vision_frame(ctx, state, now_ms, dpr) {
         active_tip.y,
         22 * pulse,
       );
-      grad.addColorStop(0, `rgba(255, 255, 255, ${(0.95 * fade_alpha).toFixed(3)})`);
+      grad.addColorStop(
+        0,
+        `rgba(255, 255, 255, ${(0.95 * fade_alpha).toFixed(3)})`,
+      );
       grad.addColorStop(
         0.35,
         `rgba(${tip_color.r}, ${tip_color.g}, ${tip_color.b}, ${(0.65 * fade_alpha).toFixed(3)})`,
@@ -288,8 +304,14 @@ export function crop_image_region(image_el, rect, viewport_w, viewport_h) {
 
   const sx = Math.max(0, Math.round(rect.x * scale_x));
   const sy = Math.max(0, Math.round(rect.y * scale_y));
-  const sw = Math.min(image_el.naturalWidth - sx, Math.round(rect.width * scale_x));
-  const sh = Math.min(image_el.naturalHeight - sy, Math.round(rect.height * scale_y));
+  const sw = Math.min(
+    image_el.naturalWidth - sx,
+    Math.round(rect.width * scale_x),
+  );
+  const sh = Math.min(
+    image_el.naturalHeight - sy,
+    Math.round(rect.height * scale_y),
+  );
 
   if (sw <= 0 || sh <= 0) return null;
 

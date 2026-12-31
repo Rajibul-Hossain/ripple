@@ -95,7 +95,10 @@ export default function VisionOverlay() {
             spawn_sparkles(particles_ref.current, nx, ny, dx, dy, 2, false);
           }
         }
-      } else if (phase_ref.current === 'snapped' || phase_ref.current === 'flying') {
+      } else if (
+        phase_ref.current === 'snapped' ||
+        phase_ref.current === 'flying'
+      ) {
         fade_alpha_ref.current = Math.max(0, fade_alpha_ref.current - 0.11);
       }
 
@@ -108,7 +111,9 @@ export default function VisionOverlay() {
             particles: particles_ref.current,
             fade_alpha: fade_alpha_ref.current,
             active_tip:
-              phase_ref.current === 'drawing' ? pointer_smooth_ref.current : null,
+              phase_ref.current === 'drawing'
+                ? pointer_smooth_ref.current
+                : null,
           },
           now_ms,
           dpr,
@@ -230,7 +235,10 @@ export default function VisionOverlay() {
     const end_pt = { x: e.clientX, y: e.clientY, speed: 0 };
     if (
       points_ref.current.length === 0 ||
-      distance_between(points_ref.current[points_ref.current.length - 1], end_pt) > 1
+      distance_between(
+        points_ref.current[points_ref.current.length - 1],
+        end_pt,
+      ) > 1
     ) {
       points_ref.current.push(end_pt);
     }
@@ -263,8 +271,24 @@ export default function VisionOverlay() {
 
     // Celebratory corner sparkle burst as the spotlight locks in
     spawn_sparkles(particles_ref.current, rect.x, rect.y, 0, 0, 5, true);
-    spawn_sparkles(particles_ref.current, rect.x + rect.width, rect.y, 0, 0, 5, true);
-    spawn_sparkles(particles_ref.current, rect.x, rect.y + rect.height, 0, 0, 5, true);
+    spawn_sparkles(
+      particles_ref.current,
+      rect.x + rect.width,
+      rect.y,
+      0,
+      0,
+      5,
+      true,
+    );
+    spawn_sparkles(
+      particles_ref.current,
+      rect.x,
+      rect.y + rect.height,
+      0,
+      0,
+      5,
+      true,
+    );
     spawn_sparkles(
       particles_ref.current,
       rect.x + rect.width,

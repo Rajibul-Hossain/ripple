@@ -13,7 +13,7 @@ import { OpenSource } from '@/sections/OpenSource/OpenSource';
 export function HomePage() {
   useDocumentMeta(
     'Ripple — Your desktop. Reimagined.',
-    'A native-feeling Dynamic Island & top-bezel notch overlay for Windows 10 & 11.'
+    'A native-feeling Dynamic Island & top-bezel notch overlay for Windows 10 & 11.',
   );
 
   return (

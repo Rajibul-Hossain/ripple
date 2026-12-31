@@ -28,7 +28,12 @@ const MODES: { id: IslandMode; label: string }[] = [
   { id: 'lookup', label: 'Lookup' },
 ];
 
-const SPRING = { type: 'spring' as const, stiffness: 360, damping: 30, mass: 0.8 };
+const SPRING = {
+  type: 'spring' as const,
+  stiffness: 360,
+  damping: 30,
+  mass: 0.8,
+};
 
 export function InteractiveShowcase() {
   const [mode, set_mode] = useState<IslandMode>('media');
@@ -44,8 +49,8 @@ export function InteractiveShowcase() {
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="type-h2">Fluid by design.</h2>
           <p className="type-lead mt-4">
-            Switch between Pill Mode and Notch Mode, then explore how Ripple adapts across live
-            activities.
+            Switch between Pill Mode and Notch Mode, then explore how Ripple
+            adapts across live activities.
           </p>
         </div>
 
@@ -59,7 +64,9 @@ export function InteractiveShowcase() {
                   type="button"
                   onClick={() => set_shell(st)}
                   className={`relative rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
-                    active ? 'text-[#0b0b0d]' : 'text-[var(--text-secondary)] hover:text-white'
+                    active
+                      ? 'text-[#0b0b0d]'
+                      : 'text-[var(--text-secondary)] hover:text-white'
                   }`}
                 >
                   {active && (
@@ -92,7 +99,9 @@ export function InteractiveShowcase() {
                   aria-selected={active}
                   onClick={() => set_mode(item.id)}
                   className={`relative rounded-full px-4 py-2 text-xs sm:text-sm font-medium transition-colors ${
-                    active ? 'text-[#0b0b0d]' : 'text-[var(--text-secondary)] hover:text-white'
+                    active
+                      ? 'text-[#0b0b0d]'
+                      : 'text-[var(--text-secondary)] hover:text-white'
                   }`}
                 >
                   {active && (
@@ -139,7 +148,9 @@ export function InteractiveShowcase() {
                 >
                   <div className="flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full bg-[#2997ff]" />
-                    <span className="text-xs font-medium text-white/90">Ripple</span>
+                    <span className="text-xs font-medium text-white/90">
+                      Ripple
+                    </span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <span
@@ -174,8 +185,12 @@ export function InteractiveShowcase() {
                       <Music size={20} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold">Now Playing</p>
-                      <p className="truncate text-xs text-white/60">Windows SMTC Session</p>
+                      <p className="truncate text-sm font-semibold">
+                        Now Playing
+                      </p>
+                      <p className="truncate text-xs text-white/60">
+                        Windows SMTC Session
+                      </p>
                     </div>
                     <div className="flex items-center gap-2">
                       <button
@@ -223,7 +238,9 @@ export function InteractiveShowcase() {
                     onChange={(e) => set_vol(Number(e.target.value))}
                     className="h-1.5 flex-1 cursor-pointer accent-[#2997ff]"
                   />
-                  <span className="w-8 text-right font-mono text-xs text-white/80">{vol}%</span>
+                  <span className="w-8 text-right font-mono text-xs text-white/80">
+                    {vol}%
+                  </span>
                 </m.div>
               )}
 
@@ -241,10 +258,18 @@ export function InteractiveShowcase() {
                       <ScanSearch size={14} />
                       Ripple Vision · Alt + Shift + V
                     </span>
-                    <span className="font-mono text-[11px] text-white/50">WinRT OCR</span>
+                    <span className="font-mono text-[11px] text-white/50">
+                      WinRT OCR
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    {['#0B0B0D', '#2997FF', '#6366F1', '#F5F5F7', '#303036'].map((hex) => (
+                    {[
+                      '#0B0B0D',
+                      '#2997FF',
+                      '#6366F1',
+                      '#F5F5F7',
+                      '#303036',
+                    ].map((hex) => (
                       <span
                         key={hex}
                         title={hex}
@@ -254,7 +279,12 @@ export function InteractiveShowcase() {
                     ))}
                   </div>
                   <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
-                    {['Google Lens', 'Ask Gemini', 'Copy OCR', 'Send to Shelf'].map((act) => (
+                    {[
+                      'Google Lens',
+                      'Ask Gemini',
+                      'Copy OCR',
+                      'Send to Shelf',
+                    ].map((act) => (
                       <span
                         key={act}
                         className="rounded-full bg-white/10 px-2.5 py-1 text-white/85"
@@ -304,12 +334,14 @@ export function InteractiveShowcase() {
                       <Search size={14} />
                       Ripple Lookup
                     </span>
-                    <span className="text-[11px] text-white/50">3-Finger Hold</span>
+                    <span className="text-[11px] text-white/50">
+                      3-Finger Hold
+                    </span>
                   </div>
                   <p className="text-sm font-semibold">ephemeral</p>
                   <p className="mt-1 text-xs leading-relaxed text-white/70">
-                    adjective — lasting for a very short time; contextual surfaces that appear only
-                    when needed.
+                    adjective — lasting for a very short time; contextual
+                    surfaces that appear only when needed.
                   </p>
                 </m.div>
               )}

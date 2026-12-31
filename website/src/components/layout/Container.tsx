@@ -12,9 +12,15 @@ const WIDTHS = {
   wide: 'max-w-[1280px]',
 };
 
-export function Container({ children, size = 'wide', className = '' }: ContainerProps) {
+export function Container({
+  children,
+  size = 'wide',
+  className = '',
+}: ContainerProps) {
   return (
-    <div className={`mx-auto w-full px-5 sm:px-8 lg:px-12 ${WIDTHS[size]} ${className}`}>
+    <div
+      className={`mx-auto w-full px-5 sm:px-8 lg:px-12 ${WIDTHS[size]} ${className}`}
+    >
       {children}
     </div>
   );

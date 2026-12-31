@@ -32,13 +32,16 @@ export function MarkdownBody({ source }: { source: string }) {
   const flush_list = (key_prefix: number) => {
     if (list_buf.length === 0) return;
     nodes.push(
-      <ul key={`ul-${key_prefix}`} className="my-3 list-disc space-y-1.5 pl-5 text-sm text-[var(--text-secondary)]">
+      <ul
+        key={`ul-${key_prefix}`}
+        className="my-3 list-disc space-y-1.5 pl-5 text-sm text-[var(--text-secondary)]"
+      >
         {list_buf.map((item, i) => (
           <li key={i} className="leading-relaxed">
             {render_inline(item)}
           </li>
         ))}
-      </ul>
+      </ul>,
     );
     list_buf = [];
   };
@@ -59,21 +62,30 @@ export function MarkdownBody({ source }: { source: string }) {
 
     if (line.startsWith('### ')) {
       nodes.push(
-        <h4 key={idx} className="mt-5 mb-2 text-sm font-semibold text-[var(--text-primary)]">
+        <h4
+          key={idx}
+          className="mt-5 mb-2 text-sm font-semibold text-[var(--text-primary)]"
+        >
           {render_inline(line.slice(4))}
-        </h4>
+        </h4>,
       );
     } else if (line.startsWith('## ')) {
       nodes.push(
-        <h3 key={idx} className="mt-6 mb-2 text-base font-semibold text-[var(--text-primary)]">
+        <h3
+          key={idx}
+          className="mt-6 mb-2 text-base font-semibold text-[var(--text-primary)]"
+        >
           {render_inline(line.slice(3))}
-        </h3>
+        </h3>,
       );
     } else {
       nodes.push(
-        <p key={idx} className="my-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+        <p
+          key={idx}
+          className="my-2 text-sm leading-relaxed text-[var(--text-secondary)]"
+        >
           {render_inline(line)}
-        </p>
+        </p>,
       );
     }
   });

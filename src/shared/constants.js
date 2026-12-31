@@ -83,6 +83,7 @@ export const tabs = [
   { id: 'shelf', label: 'Shelf' },
   { id: 'settings', label: 'Settings' },
   { id: 'vision', label: 'Vision' },
+  { id: 'timer', label: 'Timer' },
 ];
 
 export const default_tab_index = 1;

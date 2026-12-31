@@ -8,6 +8,9 @@ const uia_timeout_ms = 260;
 const copy_timeout_ms = 900;
 const screen_timeout_ms = 2600;
 const vision_ocr_timeout_ms = 2600;
+const dlg_folders_timeout_ms = 1400;
+const dlg_warp_timeout_ms = 1600;
+const pair_timeout_ms = 1200;
 
 const empty_meter = Object.freeze({ peak: 0, left: 0, right: 0 });
 
@@ -37,17 +40,24 @@ export function create_win_helper_client({
   let pending_copy = null;
   let pending_screen = null;
   let pending_vision_ocr = null;
+  let pending_dlg_folders = null;
+  let pending_dlg_warp = null;
+  let pending_pair = null;
   let fs_listener = null;
   let drag_listener = null;
   let lookup_listener = null;
   let hw_listener = null;
   let privacy_listener = null;
+  let conn_listener = null;
   let meter_listener = null;
+  let ctx_listener = null;
   let fs_cfg = { enabled: false, exclude_pid: 0, ripple_hwnd: '0' };
   let drag_cfg = { enabled: false, ripple_hwnd: '0' };
   let lookup_cfg = { enabled: false, ripple_hwnd: '0' };
+  let ctx_cfg = { enabled: false, exclude_pid: 0, ripple_hwnd: '0' };
   let hw_enabled = false;
   let privacy_enabled = false;
+  let conn_enabled = false;
   let meter_enabled = false;
 
   function settle_media(val) {
@@ -90,6 +100,30 @@ export function create_win_helper_client({
     cur.resolve(val);
   }
 
+  function settle_dlg_folders(val) {
+    if (!pending_dlg_folders) return;
+    const cur = pending_dlg_folders;
+    pending_dlg_folders = null;
+    clearTimeout(cur.timer);
+    cur.resolve(val);
+  }
+
+  function settle_dlg_warp(val) {
+    if (!pending_dlg_warp) return;
+    const cur = pending_dlg_warp;
+    pending_dlg_warp = null;
+    clearTimeout(cur.timer);
+    cur.resolve(val);
+  }
+
+  function settle_pair(val) {
+    if (!pending_pair) return;
+    const cur = pending_pair;
+    pending_pair = null;
+    clearTimeout(cur.timer);
+    cur.resolve(val);
+  }
+
   function cleanup_proc() {
     proc = null;
     warm = false;
@@ -99,6 +133,9 @@ export function create_win_helper_client({
     settle_copy(false);
     settle_screen(null);
     settle_vision_ocr(null);
+    settle_dlg_folders([]);
+    settle_dlg_warp({ ok: false, error: 'helper_closed' });
+    settle_pair({ ok: false, error: 'helper_closed' });
     drag_listener?.(false);
     meter_listener?.(empty_meter);
   }
@@ -140,6 +177,17 @@ export function create_win_helper_client({
     return write_line(child, 'lookup:off');
   }
 
+  function sync_ctx_cmd(child) {
+    if (!child) return false;
+    if (ctx_cfg.enabled) {
+      return write_line(
+        child,
+        `ctx:on ${ctx_cfg.exclude_pid} ${ctx_cfg.ripple_hwnd}`,
+      );
+    }
+    return write_line(child, 'ctx:off');
+  }
+
   function sync_hw_cmd(child) {
     if (!child) return false;
     return write_line(child, hw_enabled ? 'hw:on' : 'hw:off');
@@ -148,6 +196,11 @@ export function create_win_helper_client({
   function sync_privacy_cmd(child) {
     if (!child) return false;
     return write_line(child, privacy_enabled ? 'privacy:on' : 'privacy:off');
+  }
+
+  function sync_conn_cmd(child) {
+    if (!child) return false;
+    return write_line(child, conn_enabled ? 'conn:on' : 'conn:off');
   }
 
   function sync_meter_cmd(child) {
@@ -194,8 +247,33 @@ export function create_win_helper_client({
       return;
     }
 
+    if (msg.type === 'connectivity') {
+      conn_listener?.(msg);
+      return;
+    }
+
     if (msg.type === 'audio_meter') {
       meter_listener?.(msg);
+      return;
+    }
+
+    if (msg.type === 'os_context') {
+      ctx_listener?.(msg);
+      return;
+    }
+
+    if (msg.type === 'dlg_folders') {
+      settle_dlg_folders(Array.isArray(msg.folders) ? msg.folders : []);
+      return;
+    }
+
+    if (msg.type === 'dlg_warp') {
+      settle_dlg_warp(msg);
+      return;
+    }
+
+    if (msg.type === 'pair_res') {
+      settle_pair(msg);
       return;
     }
 
@@ -234,8 +312,10 @@ export function create_win_helper_client({
     sync_fs = true,
     sync_drag = true,
     sync_lookup = true,
+    sync_ctx = true,
     sync_hw = true,
     sync_privacy = true,
+    sync_conn = true,
     sync_meter = true,
   } = {}) {
     if (disposed || !exe_path || !exists_sync(exe_path)) return null;
@@ -274,11 +354,17 @@ export function create_win_helper_client({
     if (sync_lookup && lookup_cfg.enabled) {
       sync_lookup_cmd(child);
     }
+    if (sync_ctx && ctx_cfg.enabled) {
+      sync_ctx_cmd(child);
+    }
     if (sync_hw && hw_enabled) {
       sync_hw_cmd(child);
     }
     if (sync_privacy && privacy_enabled) {
       sync_privacy_cmd(child);
+    }
+    if (sync_conn && conn_enabled) {
+      sync_conn_cmd(child);
     }
     if (sync_meter && meter_enabled) {
       sync_meter_cmd(child);
@@ -366,6 +452,146 @@ export function create_win_helper_client({
     return sync_drag_cmd(child);
   }
 
+  function on_os_context(cb) {
+    ctx_listener = typeof cb === 'function' ? cb : null;
+  }
+
+  function set_context_watch({
+    enabled = false,
+    exclude_pid = 0,
+    ripple_hwnd = '0',
+  } = {}) {
+    ctx_cfg = {
+      enabled: Boolean(enabled),
+      exclude_pid: Number.isFinite(Number(exclude_pid))
+        ? Math.trunc(Number(exclude_pid))
+        : 0,
+      ripple_hwnd: String(ripple_hwnd || '0'),
+    };
+
+    if (!ctx_cfg.enabled) {
+      if (proc && !proc.killed) {
+        write_line(proc, 'ctx:off');
+      }
+      return false;
+    }
+
+    const child = ensure_proc({ sync_ctx: false });
+    if (!child) return false;
+    return sync_ctx_cmd(child);
+  }
+
+  function request_os_context_snap() {
+    if (!proc || proc.killed) return false;
+    return write_line(proc, 'ctx:snap');
+  }
+
+  function request_explorer_folders() {
+    if (disposed) return Promise.resolve([]);
+    return new Promise((resolve) => {
+      const child = ensure_proc();
+      if (!child || !child.stdin?.writable) {
+        resolve([]);
+        return;
+      }
+      settle_dlg_folders([]);
+      const timer = setTimeout(
+        () => settle_dlg_folders([]),
+        dlg_folders_timeout_ms,
+      );
+      pending_dlg_folders = { resolve, timer };
+      if (!write_line(child, 'dlg:folders')) {
+        settle_dlg_folders([]);
+      }
+    });
+  }
+
+  function request_dialog_warp({
+    hwnd = 0,
+    target_path = '',
+    is_file = false,
+    preserve_name = false,
+  } = {}) {
+    const clean_path =
+      typeof target_path === 'string' ? target_path.trim() : '';
+    const num_hwnd = Number(hwnd);
+    if (
+      disposed ||
+      !clean_path ||
+      !Number.isFinite(num_hwnd) ||
+      num_hwnd <= 0
+    ) {
+      return Promise.resolve({ ok: false, error: 'invalid_args' });
+    }
+
+    return new Promise((resolve) => {
+      const child = ensure_proc();
+      if (!child || !child.stdin?.writable) {
+        resolve({ ok: false, error: 'helper_unavailable' });
+        return;
+      }
+      settle_dlg_warp({ ok: false, error: 'superseded' });
+      const timer = setTimeout(
+        () => settle_dlg_warp({ ok: false, error: 'timeout' }),
+        dlg_warp_timeout_ms,
+      );
+      pending_dlg_warp = { resolve, timer };
+      const b64 = Buffer.from(clean_path, 'utf8').toString('base64');
+      const cmd = `dlg:warp ${Math.trunc(num_hwnd)} ${is_file ? 1 : 0} ${preserve_name ? 1 : 0} ${b64}`;
+      if (!write_line(child, cmd)) {
+        settle_dlg_warp({ ok: false, error: 'write_failed' });
+      }
+    });
+  }
+
+  function request_pair_action({
+    action = '',
+    primary_hwnd = 0,
+    companion_hwnd = 0,
+  } = {}) {
+    const prim = Number(primary_hwnd);
+    const comp = Number(companion_hwnd);
+    if (disposed || !action) {
+      return Promise.resolve({ ok: false, error: 'invalid_args' });
+    }
+
+    let cmd = '';
+    if (action === 'peek' && Number.isFinite(comp) && comp > 0) {
+      cmd = `pair:peek ${Math.trunc(comp)} ${Number.isFinite(prim) && prim > 0 ? Math.trunc(prim) : 0}`;
+    } else if (action === 'unpeek' && Number.isFinite(comp) && comp > 0) {
+      cmd = `pair:unpeek ${Math.trunc(comp)} ${Number.isFinite(prim) && prim > 0 ? Math.trunc(prim) : 0}`;
+    } else if (
+      action === 'split' &&
+      Number.isFinite(prim) &&
+      prim > 0 &&
+      Number.isFinite(comp) &&
+      comp > 0
+    ) {
+      cmd = `pair:split ${Math.trunc(prim)} ${Math.trunc(comp)}`;
+    } else if (action === 'unsplit' && Number.isFinite(prim) && prim > 0) {
+      cmd = `pair:unsplit ${Math.trunc(prim)}`;
+    } else {
+      return Promise.resolve({ ok: false, error: 'invalid_args' });
+    }
+
+    return new Promise((resolve) => {
+      const child = ensure_proc();
+      if (!child || !child.stdin?.writable) {
+        resolve({ ok: false, error: 'helper_unavailable' });
+        return;
+      }
+      settle_pair({ ok: false, error: 'superseded' });
+      const timer = setTimeout(
+        () => settle_pair({ ok: false, error: 'timeout' }),
+        pair_timeout_ms,
+      );
+      pending_pair = { resolve, timer };
+      if (!write_line(child, cmd)) {
+        settle_pair({ ok: false, error: 'write_failed' });
+      }
+    });
+  }
+
   function on_hw_hud(cb) {
     hw_listener = typeof cb === 'function' ? cb : null;
   }
@@ -394,6 +620,21 @@ export function create_win_helper_client({
     const child = ensure_proc({ sync_privacy: false });
     if (!child) return false;
     return sync_privacy_cmd(child);
+  }
+
+  function on_connectivity_state(cb) {
+    conn_listener = typeof cb === 'function' ? cb : null;
+  }
+
+  function set_connectivity_watch(enabled) {
+    conn_enabled = Boolean(enabled);
+    if (!conn_enabled) {
+      if (proc && !proc.killed) write_line(proc, 'conn:off');
+      return false;
+    }
+    const child = ensure_proc({ sync_conn: false });
+    if (!child) return false;
+    return sync_conn_cmd(child);
   }
 
   function on_audio_meter(cb) {
@@ -523,14 +764,18 @@ export function create_win_helper_client({
     fs_cfg = { enabled: false, exclude_pid: 0, ripple_hwnd: '0' };
     drag_cfg = { enabled: false, ripple_hwnd: '0' };
     lookup_cfg = { enabled: false, ripple_hwnd: '0' };
+    ctx_cfg = { enabled: false, exclude_pid: 0, ripple_hwnd: '0' };
     hw_enabled = false;
     privacy_enabled = false;
+    conn_enabled = false;
     meter_enabled = false;
     fs_listener = null;
     drag_listener = null;
     lookup_listener = null;
+    ctx_listener = null;
     hw_listener = null;
     privacy_listener = null;
+    conn_listener = null;
     meter_listener = null;
     const child = proc;
     proc = null;
@@ -540,6 +785,9 @@ export function create_win_helper_client({
     settle_copy(false);
     settle_screen(null);
     settle_vision_ocr(null);
+    settle_dlg_folders([]);
+    settle_dlg_warp({ ok: false, error: 'disposed' });
+    settle_pair({ ok: false, error: 'disposed' });
 
     if (!child || child.killed) return;
     try {
@@ -561,10 +809,18 @@ export function create_win_helper_client({
     set_fullscreen_watch,
     on_drag_arm,
     set_drag_watch,
+    on_os_context,
+    set_context_watch,
+    request_os_context_snap,
+    request_explorer_folders,
+    request_dialog_warp,
+    request_pair_action,
     on_hw_hud,
     set_hw_watch,
     on_privacy_state,
     set_privacy_watch,
+    on_connectivity_state,
+    set_connectivity_watch,
     on_audio_meter,
     set_audio_meter,
     on_lookup_event,

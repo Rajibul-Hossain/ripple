@@ -1,4 +1,5 @@
 import { format_temp_full } from '../hooks/use_weather.js';
+import { BluetoothGlyph, WifiGlyph } from '../components/ConnIcons.jsx';
 
 function WeatherIcon({ code, is_day }) {
   if (code === 0) {
@@ -130,6 +131,26 @@ function BatteryIcon({ level, charging }) {
   );
 }
 
+function build_wifi_title(wifi) {
+  if (!wifi?.connected) return 'Offline · Open Wi-Fi settings';
+  if (wifi.kind === 'ethernet') {
+    return 'Ethernet connected · Open network settings';
+  }
+  const name = wifi.ssid || 'Wi-Fi';
+  return wifi.signal >= 0
+    ? `${name} · ${wifi.signal}% · Open Wi-Fi settings`
+    : `${name} · Open Wi-Fi settings`;
+}
+
+function build_bt_title(bt) {
+  if (!bt?.on) return 'Bluetooth off · Open Bluetooth settings';
+  if (!bt.devices?.length) return 'Bluetooth on · No devices connected';
+  const lines = bt.devices.map((d) =>
+    d.battery >= 0 ? `${d.name} (${d.battery}%)` : d.name,
+  );
+  return `Bluetooth · ${lines.join(', ')}`;
+}
+
 export default function DashboardTab({
   clock,
   weather,
@@ -138,6 +159,8 @@ export default function DashboardTab({
   battery,
   battery_label,
   is_low_battery,
+  connectivity = null,
+  on_open_panel = null,
 }) {
   const badge_classes = [
     'battery_badge',
@@ -154,9 +177,23 @@ export default function DashboardTab({
       ? meta_parts.join(' · ')
       : weather?.error || '';
 
+  const conn_ready = Boolean(connectivity?.ready);
+  const wifi = connectivity?.wifi;
+  const bt = connectivity?.bt;
+  const bt_devices = bt?.devices ?? [];
+  const primary_bt = bt_devices[0] ?? null;
+
+  const bt_label = primary_bt
+    ? primary_bt.battery >= 0
+      ? `${primary_bt.battery}%`
+      : bt_devices.length > 1
+        ? `${bt_devices.length}`
+        : primary_bt.name
+    : '';
+
   return (
     <div className="dash_wrap">
-      <div className="dash_top">
+      <div className="dash_top" data-no-swipe="true">
         <button
           type="button"
           className="dash_weather_btn"
@@ -168,12 +205,59 @@ export default function DashboardTab({
           <span>{format_temp_full(weather)}</span>
         </button>
 
-        <div
-          className={badge_classes}
-          title={battery?.charging ? 'Charging' : 'On battery'}
-        >
-          <BatteryIcon level={battery?.level} charging={battery?.charging} />
-          <span>{battery_label}</span>
+        <div className="dash_status_group">
+          {conn_ready && (
+            <>
+              <button
+                type="button"
+                className={`dash_conn_btn${wifi.connected ? ' is_online' : ' is_offline'}`}
+                aria-label={build_wifi_title(wifi)}
+                title={build_wifi_title(wifi)}
+                onClick={() =>
+                  on_open_panel?.(
+                    wifi.kind === 'ethernet' ? 'ethernet' : 'wifi',
+                  )
+                }
+              >
+                <WifiGlyph
+                  connected={wifi.connected}
+                  kind={wifi.kind}
+                  signal={wifi.signal}
+                  size={13}
+                />
+                {!wifi.connected && <span className="dash_conn_text">Off</span>}
+              </button>
+
+              <button
+                type="button"
+                className={[
+                  'dash_conn_btn',
+                  bt.on ? 'is_bt_on' : 'is_bt_off',
+                  bt_devices.length > 0 ? 'is_bt_linked' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                aria-label={build_bt_title(bt)}
+                title={build_bt_title(bt)}
+                onClick={() => on_open_panel?.('bluetooth')}
+              >
+                <BluetoothGlyph
+                  on={bt.on}
+                  connected={bt_devices.length > 0}
+                  size={13}
+                />
+                {bt_label && <span className="dash_conn_text">{bt_label}</span>}
+              </button>
+            </>
+          )}
+
+          <div
+            className={badge_classes}
+            title={battery?.charging ? 'Charging' : 'On battery'}
+          >
+            <BatteryIcon level={battery?.level} charging={battery?.charging} />
+            <span>{battery_label}</span>
+          </div>
         </div>
       </div>
 

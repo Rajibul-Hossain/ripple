@@ -12,7 +12,10 @@ const DEMO_VIDEO = '/videos/demo.mp4';
 const DEMO_POSTER = '/screenshots/ripple-vision.png';
 
 export function ShowcasePage() {
-  useDocumentMeta('Showcase — Ripple', 'See Ripple in motion across Windows 10 and 11.');
+  useDocumentMeta(
+    'Showcase — Ripple',
+    'See Ripple in motion across Windows 10 and 11.',
+  );
   const video_ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -27,7 +30,7 @@ export function ShowcasePage() {
           vid.pause();
         }
       },
-      { threshold: 0.25 }
+      { threshold: 0.25 },
     );
 
     obs.observe(vid);
@@ -36,7 +39,10 @@ export function ShowcasePage() {
 
   return (
     <>
-      <section data-surface="dark" className="studio-ambient-stage pt-36 pb-16 md:pt-44 md:pb-24">
+      <section
+        data-surface="dark"
+        className="studio-ambient-stage pt-36 pb-16 md:pt-44 md:pb-24"
+      >
         <Container size="narrow" className="text-center">
           <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
             Showcase
@@ -45,7 +51,8 @@ export function ShowcasePage() {
             Built to be seen in motion.
           </h1>
           <p className="type-lead mt-5">
-            Fluid spring physics, hardware-accelerated glass, and zero-clutter surfaces on Windows.
+            Fluid spring physics, hardware-accelerated glass, and zero-clutter
+            surfaces on Windows.
           </p>
         </Container>
 
@@ -73,10 +80,12 @@ export function ShowcasePage() {
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
               Before &amp; After
             </p>
-            <h2 className="type-h2 mt-2">See what disappears from your desktop.</h2>
+            <h2 className="type-h2 mt-2">
+              See what disappears from your desktop.
+            </h2>
             <p className="type-lead mt-3">
-              Drag the handle to compare a standard Windows desktop against Ripple&apos;s unified
-              top surface.
+              Drag the handle to compare a standard Windows desktop against
+              Ripple&apos;s unified top surface.
             </p>
           </div>
 
@@ -115,7 +124,9 @@ export function ShowcasePage() {
                   aspect="wide"
                 />
                 <figcaption className="mt-4 px-1">
-                  <p className="text-sm font-semibold text-white">{feat.title}</p>
+                  <p className="text-sm font-semibold text-white">
+                    {feat.title}
+                  </p>
                   <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
                     {feat.description}
                   </p>

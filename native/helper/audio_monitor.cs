@@ -21,6 +21,12 @@ namespace RippleHelper {
   [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")]
   internal class MMDeviceEnumeratorCom { }
 
+  [Guid("0BD7A1BE-7A1A-44DB-8397-CC5392387B5E"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+  internal interface IMMDeviceCollection {
+    [PreserveSig] int GetCount(out uint deviceCount);
+    [PreserveSig] int Item(uint deviceIndex, out IMMDevice device);
+  }
+
   [Guid("7991EEC9-7E89-4D85-8390-6C703CEC60C0"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
   internal interface IMMNotificationClient {
     [PreserveSig] int OnDeviceStateChanged([MarshalAs(UnmanagedType.LPWStr)] string deviceId, uint newState);
@@ -32,7 +38,7 @@ namespace RippleHelper {
 
   [Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
   internal interface IMMDeviceEnumerator {
-    [PreserveSig] int EnumAudioEndpoints(int dataFlow, int stateMask, out IntPtr devices);
+    [PreserveSig] int EnumAudioEndpoints(int dataFlow, int stateMask, out IMMDeviceCollection devices);
     [PreserveSig] int GetDefaultAudioEndpoint(int dataFlow, int role, out IMMDevice endpoint);
     [PreserveSig] int GetDevice([MarshalAs(UnmanagedType.LPWStr)] string id, out IMMDevice device);
     [PreserveSig] int RegisterEndpointNotificationCallback(IMMNotificationClient client);
@@ -81,6 +87,7 @@ namespace RippleHelper {
     private const int ERender = 0;
     private const int EConsole = 0;
     private const int ClsCtxAll = 23;
+    private const int DuplicateBurstMs = 35;
     private static readonly Guid IidEndpointVolume = new Guid("5CDF2C82-841E-4546-9722-0CF74078229A");
     private static readonly Guid IidMeterInfo = new Guid("C02216F6-8C67-4B5B-9D00-D008E73E0064");
 
@@ -101,6 +108,7 @@ namespace RippleHelper {
 
     private int _lastVolPct = -1;
     private bool _lastMuted;
+    private int _lastEmitTick;
     private bool _meterSilentSent = true;
 
     public AudioMonitor(Action<string> emit) {
@@ -284,9 +292,13 @@ namespace RippleHelper {
           );
         int pct = Math.Max(0, Math.Min(100, (int)Math.Round(data.fMasterVolume * 100.0)));
         bool muted = data.bMuted != 0;
-        if (pct == _lastVolPct && muted == _lastMuted) return 0;
+        int now = Environment.TickCount;
+        if (pct == _lastVolPct && muted == _lastMuted && unchecked(now - _lastEmitTick) < DuplicateBurstMs) {
+          return 0;
+        }
         _lastVolPct = pct;
         _lastMuted = muted;
+        _lastEmitTick = now;
 
         _emit(string.Format(
           CultureInfo.InvariantCulture,

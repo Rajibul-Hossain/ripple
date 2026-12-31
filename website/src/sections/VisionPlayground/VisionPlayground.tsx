@@ -103,7 +103,12 @@ export function VisionPlayground() {
       ctx.globalCompositeOperation = 'source-over';
     }
 
-    const grad = ctx.createLinearGradient(0, 0, cvs.width / dpr, cvs.height / dpr);
+    const grad = ctx.createLinearGradient(
+      0,
+      0,
+      cvs.width / dpr,
+      cvs.height / dpr,
+    );
     grad.addColorStop(0, '#38bdf8');
     grad.addColorStop(0.5, '#818cf8');
     grad.addColorStop(1, '#2997ff');
@@ -188,8 +193,9 @@ export function VisionPlayground() {
             </p>
             <h2 className="type-h2 mt-2">Circle anything below to test it.</h2>
             <p className="type-lead mt-3">
-              Drag a circle around any card on this canvas to experience Ripple Vision&apos;s lasso
-              cutout, instant hex quantization, and offline WinRT OCR chips.
+              Drag a circle around any card on this canvas to experience Ripple
+              Vision&apos;s lasso cutout, instant hex quantization, and offline
+              WinRT OCR chips.
             </p>
           </div>
           {result && (
@@ -207,9 +213,11 @@ export function VisionPlayground() {
           {/* Background interactive targets */}
           <div className="pointer-events-none absolute inset-0 grid grid-cols-1 gap-4 p-6 sm:grid-cols-2 sm:p-10">
             <div className="rounded-2xl border border-white/10 bg-[#0d1117]/90 p-5 font-mono text-xs text-slate-300">
-              <p className="text-[11px] text-sky-400">native/helper/audio_monitor.cs</p>
+              <p className="text-[11px] text-sky-400">
+                native/helper/audio_monitor.cs
+              </p>
               <pre className="mt-3 overflow-hidden text-[11px] leading-relaxed text-slate-300/90">
-{`class VolumeWatcher : IAudioEndpointVolumeCallback {
+                {`class VolumeWatcher : IAudioEndpointVolumeCallback {
   public void OnNotify(IntPtr data) {
     EmitJson("volume", GetMasterScalar());
   }
@@ -221,8 +229,12 @@ export function VisionPlayground() {
               <div className="flex items-center gap-3">
                 <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600" />
                 <div>
-                  <p className="text-sm font-semibold text-white">SMTC Media Session</p>
-                  <p className="text-xs text-white/55">48kHz Stereo · Peak Metering Active</p>
+                  <p className="text-sm font-semibold text-white">
+                    SMTC Media Session
+                  </p>
+                  <p className="text-xs text-white/55">
+                    48kHz Stereo · Peak Metering Active
+                  </p>
                 </div>
               </div>
               <div className="mt-6 flex items-end gap-1.5 h-8">
@@ -278,8 +290,12 @@ export function VisionPlayground() {
                 className="island-pill absolute bottom-5 left-1/2 z-20 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 rounded-2xl border border-white/15 p-4 text-white"
               >
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-sky-400">{result.label}</span>
-                  <span className="font-mono text-[11px] text-white/55">{result.action}</span>
+                  <span className="font-semibold text-sky-400">
+                    {result.label}
+                  </span>
+                  <span className="font-mono text-[11px] text-white/55">
+                    {result.action}
+                  </span>
                 </div>
 
                 <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -295,7 +311,11 @@ export function VisionPlayground() {
                         style={{ backgroundColor: hex }}
                       />
                       {hex}
-                      {copied === hex ? <Check size={11} className="text-emerald-400" /> : <Copy size={11} className="opacity-50" />}
+                      {copied === hex ? (
+                        <Check size={11} className="text-emerald-400" />
+                      ) : (
+                        <Copy size={11} className="opacity-50" />
+                      )}
                     </button>
                   ))}
                 </div>

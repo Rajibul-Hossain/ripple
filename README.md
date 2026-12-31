@@ -1,6 +1,7 @@
 <div align="center">
 
 # Ripple
+
 [![Website](https://img.shields.io/badge/Website-ripple--v3r.pages.dev-0071E3?style=for-the-badge&logo=cloudflarepages&logoColor=white)](https://ripple-v3r.pages.dev)
 [![Platform](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://ripple-v3r.pages.dev/download)
 
@@ -53,18 +54,18 @@ Instead of keeping heavy background PowerShell processes alive, Ripple compiles 
 
 ### 10-Tab Swipe Carousel
 
-| # | Tab | Capabilities |
-| :---: | :--- | :--- |
-| **1** | **Now Playing** | Native Windows SMTC integration (Spotify, YouTube, browsers, local players), play/pause/skip controls, album art with Deezer artist-art fallback, Spotify badge, real-time audio meter equalizer, and collapsed track-change peeks. |
-| **2** | **Dashboard** | Live 12h/24h clock synced to location timezone, auto or custom-city weather (`°C`/`°F`), battery percentage, charging status, and configurable low-battery alerts. |
-| **3** | **Launchers** | One-click desktop and web URI pins (Discord, Spotify, SMS, Tel, or custom schemes/URLs) with add, remove, reorder, and reset controls. |
-| **4** | **Search** | Instant web search and direct URL launcher from anywhere via global shortcut. |
-| **5** | **Gemini** | Embedded Gemini Web drawer powered by Electron `WebContentsView` with back, reload, open-in-browser, session reset, and direct Ripple Vision image handoff. |
-| **6** | **Clipboard** | Real-time clipboard history tracker with external-copy pill toasts, one-click re-copy, per-item delete, and clear-all. |
-| **7** | **Tasks** | Lightweight inline task manager with completion tracking, live stats, and one-click clear-completed. |
-| **8** | **Shelf** | Magnetic top-edge Drop Shelf for parking local files, folders, screenshots, browser images, links, or text while switching apps—with native Windows file icons and one-drag OS drag-out directly into any window. |
-| **9** | **Settings** | Auto-saving preferences for layout, Notch Mode, themes, animated borders, global & Vision shortcuts, displays, launch-at-startup, weather, and built-in updater controls. |
-| **10** | **Vision** | Expanded **Ripple Vision** workspace showing captured crops, dominant hex color swatches, offline WinRT OCR text, smart detected entities, 1-click Gemini prompts, and embedded Google Lens results. |
+|   #    | Tab             | Capabilities                                                                                                                                                                                                                        |
+| :----: | :-------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1**  | **Now Playing** | Native Windows SMTC integration (Spotify, YouTube, browsers, local players), play/pause/skip controls, album art with Deezer artist-art fallback, Spotify badge, real-time audio meter equalizer, and collapsed track-change peeks. |
+| **2**  | **Dashboard**   | Live 12h/24h clock synced to location timezone, auto or custom-city weather (`°C`/`°F`), battery percentage, charging status, and configurable low-battery alerts.                                                                  |
+| **3**  | **Launchers**   | One-click desktop and web URI pins (Discord, Spotify, SMS, Tel, or custom schemes/URLs) with add, remove, reorder, and reset controls.                                                                                              |
+| **4**  | **Search**      | Instant web search and direct URL launcher from anywhere via global shortcut.                                                                                                                                                       |
+| **5**  | **Gemini**      | Embedded Gemini Web drawer powered by Electron `WebContentsView` with back, reload, open-in-browser, session reset, and direct Ripple Vision image handoff.                                                                         |
+| **6**  | **Clipboard**   | Real-time clipboard history tracker with external-copy pill toasts, one-click re-copy, per-item delete, and clear-all.                                                                                                              |
+| **7**  | **Tasks**       | Lightweight inline task manager with completion tracking, live stats, and one-click clear-completed.                                                                                                                                |
+| **8**  | **Shelf**       | Magnetic top-edge Drop Shelf for parking local files, folders, screenshots, browser images, links, or text while switching apps—with native Windows file icons and one-drag OS drag-out directly into any window.                   |
+| **9**  | **Settings**    | Auto-saving preferences for layout, Notch Mode, themes, animated borders, global & Vision shortcuts, displays, launch-at-startup, weather, and built-in updater controls.                                                           |
+| **10** | **Vision**      | Expanded **Ripple Vision** workspace showing captured crops, dominant hex color swatches, offline WinRT OCR text, smart detected entities, 1-click Gemini prompts, and embedded Google Lens results.                                |
 
 ---
 
@@ -72,14 +73,15 @@ Instead of keeping heavy background PowerShell processes alive, Ripple compiles 
 
 Circle-to-Search built natively for Windows—freeze any monitor, circle or drag over anything on screen, and get instant offline analysis plus live Google Lens and Gemini inside the expanded Island.
 
-| Trigger | Behavior |
-| :--- | :--- |
-| **`Alt + Shift + V`** *(default)* | Freezes the active cursor display inside a pre-warmed transparent fullscreen overlay (configurable or disableable in **Settings → General → Vision Shortcut**). |
-| **System Tray → Ripple Vision** | Launches screen capture directly from the Windows tray menu. |
-| **Circle / Drag** | Draws a 60fps Catmull-Rom spline lasso with iridescent glow and sparkle particles, snaps into a spotlight cutout with a specular scan sweep, and flies the crop into the Island. |
-| **Right-Click / `Esc`** | Cancels capture immediately without disturbing active windows. |
+| Trigger                           | Behavior                                                                                                                                                                         |
+| :-------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`Alt + Shift + V`** _(default)_ | Freezes the active cursor display inside a pre-warmed transparent fullscreen overlay (configurable or disableable in **Settings → General → Vision Shortcut**).                  |
+| **System Tray → Ripple Vision**   | Launches screen capture directly from the Windows tray menu.                                                                                                                     |
+| **Circle / Drag**                 | Draws a 60fps Catmull-Rom spline lasso with iridescent glow and sparkle particles, snaps into a spotlight cutout with a specular scan sweep, and flies the crop into the Island. |
+| **Right-Click / `Esc`**           | Cancels capture immediately without disturbing active windows.                                                                                                                   |
 
 ### 3-Layer Vision Pipeline
+
 - **Instant Local Engine (Offline):** Quantizes the top 5 dominant hex color swatches directly from the cropped bitmap and runs offline Windows WinRT OCR (`vision:ocr` in `ripple_helper.exe`) with smart chips for URLs, emails, hex codes, and code snippets.
 - **Embedded Google Lens:** Smoothly expands the Island into tall mode with a rounded inline `WebContentsView` that automatically uploads your selection for visual product, object, and reverse-image matching.
 - **1-Click Gemini & Shelf Actions:** Copy the crop as an image, drop it straight onto the **Shelf**, or click **Explain**, **Extract Code / Text**, **Solve**, or **Translate** to attach the crop and prompt inside Ripple's **Gemini** tab.
@@ -90,19 +92,21 @@ Circle-to-Search built natively for Windows—freeze any monitor, circle or drag
 
 Inspect words, code symbols, conversions, and on-screen images from any Windows app without stealing focus from your active window.
 
-| Action | Behavior |
-| :--- | :--- |
-| **3-Finger Hold** *(Precision Touchpad)* | Stationary hold smoothly morphs the card from **Quick → Details → Deep** (swipes auto-cancel). |
-| **`Ctrl + Alt + Space`** *(Hold)* | Universal keyboard trigger that works on every mouse, laptop, and desktop setup. |
-| **Scroll / Segmented Pill** | Scrub smoothly between tiers once the card is pinned. |
-| **Click Outside / `Esc`** | Dismiss immediately without interrupting your workflow. |
+| Action                                   | Behavior                                                                                       |
+| :--------------------------------------- | :--------------------------------------------------------------------------------------------- |
+| **3-Finger Hold** _(Precision Touchpad)_ | Stationary hold smoothly morphs the card from **Quick → Details → Deep** (swipes auto-cancel). |
+| **`Ctrl + Alt + Space`** _(Hold)_        | Universal keyboard trigger that works on every mouse, laptop, and desktop setup.               |
+| **Scroll / Segmented Pill**              | Scrub smoothly between tiers once the card is pinned.                                          |
+| **Click Outside / `Esc`**                | Dismiss immediately without interrupting your workflow.                                        |
 
 ### What It Recognizes
+
 - **Words & Concepts:** Parallel Dictionary (phonetics, audio, meanings, clickable synonym/antonym pivots) and Wikipedia context, plus 1-click **Ask Gemini** handoff.
 - **Instant Offline Cards:** Hex colors (`#38bdf8`), unit conversions (`75 kg`, `100 km`, `72 F`, `2 GB`), math expressions (`(24 + 6) * 3`), Unix timestamps, URLs, and code identifiers (`camelCase` / `snake_case`).
 - **Images & Code Canvases (Offline WinRT OCR):** Hover non-selectable text inside screenshots, images, or canvases to look up the word under your cursor locally—or capture a **Visual Lookup** preview with dominant hex palette, image copy, and Gemini handoff.
 
 ### Privacy & Toggle
+
 - Selection fallback preserves your clipboard contents (text, HTML, and images) and never pollutes Ripple's Clipboard History.
 - Turn the feature on or off anytime under **Settings → Features → Ripple Lookup** (disabling immediately unregisters native Win32 hooks).
 
@@ -128,15 +132,15 @@ Inspect words, code symbols, conversions, and on-screen images from any Windows 
 
 ## Controls & Shortcuts
 
-| Input | Action |
-| :--- | :--- |
-| **Hover pill** | Expands into peek state with time & weather (or active track title) |
-| **Click pill** | Opens the active tab (or jumps directly to Media / Dashboard / Clipboard / Settings for live events) |
-| **Click & drag horizontally** | Swipes smoothly across all 10 tabs |
-| **Global Shortcut** (`Ctrl+Shift+Space` default) | Toggles and focuses Ripple from any app |
-| **Vision Shortcut** (`Alt+Shift+V` default) | Triggers Ripple Vision (Circle to Search) on the active monitor |
-| **`Esc` or click outside** | Collapses Ripple or cancels an active Ripple Vision capture |
-| **Tray icon right-click** | Toggle visibility, launch Ripple Vision, reset position, check/install updates, or quit |
+| Input                                            | Action                                                                                               |
+| :----------------------------------------------- | :--------------------------------------------------------------------------------------------------- |
+| **Hover pill**                                   | Expands into peek state with time & weather (or active track title)                                  |
+| **Click pill**                                   | Opens the active tab (or jumps directly to Media / Dashboard / Clipboard / Settings for live events) |
+| **Click & drag horizontally**                    | Swipes smoothly across all 10 tabs                                                                   |
+| **Global Shortcut** (`Ctrl+Shift+Space` default) | Toggles and focuses Ripple from any app                                                              |
+| **Vision Shortcut** (`Alt+Shift+V` default)      | Triggers Ripple Vision (Circle to Search) on the active monitor                                      |
+| **`Esc` or click outside**                       | Collapses Ripple or cancels an active Ripple Vision capture                                          |
+| **Tray icon right-click**                        | Toggle visibility, launch Ripple Vision, reset position, check/install updates, or quit              |
 
 ---
 
@@ -216,14 +220,14 @@ npm start
 
 ### Scripts
 
-| Command | Description |
-| :--- | :--- |
-| `npm start` | Compiles `ripple_helper.exe` (if changed) and starts Ripple in dev mode |
-| `npm run build:helper` | Compiles `native/helper/*.cs` → `build/win32/ripple_helper.exe` |
-| `npm run lint` | Runs `oxlint` and `oxfmt --check` |
-| `npm run lint:fix` | Auto-fixes lint warnings and formats all files |
-| `npm test` | Runs all Vitest unit test suites |
-| `npm run make` | Packages the app and builds the Squirrel Windows installer in `out/make/` |
+| Command                | Description                                                               |
+| :--------------------- | :------------------------------------------------------------------------ |
+| `npm start`            | Compiles `ripple_helper.exe` (if changed) and starts Ripple in dev mode   |
+| `npm run build:helper` | Compiles `native/helper/*.cs` → `build/win32/ripple_helper.exe`           |
+| `npm run lint`         | Runs `oxlint` and `oxfmt --check`                                         |
+| `npm run lint:fix`     | Auto-fixes lint warnings and formats all files                            |
+| `npm test`             | Runs all Vitest unit test suites                                          |
+| `npm run make`         | Packages the app and builds the Squirrel Windows installer in `out/make/` |
 
 ---
 

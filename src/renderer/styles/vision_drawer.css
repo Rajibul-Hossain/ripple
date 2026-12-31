@@ -9,7 +9,11 @@
   overflow: hidden;
   cursor: default;
   color: rgba(255, 255, 255, 0.94);
-  font-family: 'DM Sans', 'Product Sans', -apple-system, sans-serif;
+  font-family:
+    'DM Sans',
+    'Product Sans',
+    -apple-system,
+    sans-serif;
 }
 
 .vision-drawer.is-empty {

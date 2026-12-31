@@ -34,9 +34,16 @@ export function Philosophy() {
 
         <div className="mt-14 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {PRINCIPLES.map((item) => (
-            <div key={item.title} className="border-t border-[var(--border-subtle)] pt-5">
-              <h3 className="text-base font-semibold text-[var(--text-primary)]">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">{item.body}</p>
+            <div
+              key={item.title}
+              className="border-t border-[var(--border-subtle)] pt-5"
+            >
+              <h3 className="text-base font-semibold text-[var(--text-primary)]">
+                {item.title}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                {item.body}
+              </p>
             </div>
           ))}
         </div>

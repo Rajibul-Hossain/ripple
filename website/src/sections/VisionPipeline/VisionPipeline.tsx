@@ -39,7 +39,9 @@ export function VisionPipeline() {
           <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
             3-Layer Pipeline
           </p>
-          <h2 className="type-h2 mt-2">From screen pixels to answers in milliseconds.</h2>
+          <h2 className="type-h2 mt-2">
+            From screen pixels to answers in milliseconds.
+          </h2>
         </div>
 
         <div className="mt-14 grid gap-12 lg:grid-cols-12 lg:items-start">
@@ -59,7 +61,9 @@ export function VisionPipeline() {
                       : 'border-[var(--border-subtle)] bg-transparent opacity-65 hover:opacity-100'
                   }`}
                 >
-                  <span className="font-mono text-xs text-[var(--accent-primary)]">{step.num}</span>
+                  <span className="font-mono text-xs text-[var(--accent-primary)]">
+                    {step.num}
+                  </span>
                   <h3 className="mt-2 text-lg font-semibold text-[var(--text-primary)]">
                     {step.title}
                   </h3>

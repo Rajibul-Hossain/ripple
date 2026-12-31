@@ -21,7 +21,11 @@ export function useLatestRelease(): ReleaseState {
     const cached = sessionStorage.getItem(CACHE_KEY);
     if (cached) {
       try {
-        set_state({ release: JSON.parse(cached), loading: false, error: false });
+        set_state({
+          release: JSON.parse(cached),
+          loading: false,
+          error: false,
+        });
         return;
       } catch {
         sessionStorage.removeItem(CACHE_KEY);
@@ -31,7 +35,10 @@ export function useLatestRelease(): ReleaseState {
     const ctrl = new AbortController();
     const url = `https://api.github.com/repos/${BRAND.repoOwner}/${BRAND.repoName}/releases/latest`;
 
-    fetch(url, { signal: ctrl.signal, headers: { Accept: 'application/vnd.github+json' } })
+    fetch(url, {
+      signal: ctrl.signal,
+      headers: { Accept: 'application/vnd.github+json' },
+    })
       .then((res) => {
         if (!res.ok) throw new Error('release_fetch_failed');
         return res.json() as Promise<GitHubRelease>;

@@ -31,6 +31,12 @@
   min-height: 28px;
 }
 
+.settings_row_actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .settings_label {
   font-size: 12px;
   font-weight: 500;
@@ -146,9 +152,15 @@
   border-radius: 999px;
   background: var(--island-surface);
   cursor: pointer;
+  flex-shrink: 0;
   transition:
     background-color 180ms ease,
     border-color 180ms ease;
+}
+
+.settings_toggle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .settings_toggle::after {
@@ -173,6 +185,107 @@
 .settings_toggle.is_on::after {
   background: var(--island-btn-text);
   transform: translateX(16px);
+}
+
+.settings_tab_list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--island-surface);
+  border: 1px solid var(--island-border);
+}
+
+.settings_tab_item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: 8px;
+  transition:
+    background-color 140ms ease,
+    opacity 160ms ease;
+}
+
+.settings_tab_item:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.settings_tab_item.is_hidden {
+  opacity: 0.52;
+}
+
+.settings_tab_info {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.settings_tab_icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--island-surface);
+  color: var(--island-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.settings_tab_name {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--island-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.settings_tab_lock {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--island-muted);
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.settings_tab_controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.settings_tab_move_btn {
+  width: 22px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--island-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--island-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    opacity 140ms ease;
+}
+
+.settings_tab_move_btn:hover:not(:disabled) {
+  background: var(--island-surface-hover);
+}
+
+.settings_tab_move_btn:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
 }
 
 .settings_key_row {
@@ -216,6 +329,7 @@
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .settings_btn_ghost:hover {
@@ -249,7 +363,11 @@
 [data-theme='win95'] .settings_toggle,
 [data-theme='win95'] .settings_swatch,
 [data-theme='win95'] .settings_btn,
-[data-theme='win95'] .settings_btn_ghost {
+[data-theme='win95'] .settings_btn_ghost,
+[data-theme='win95'] .settings_tab_list,
+[data-theme='win95'] .settings_tab_item,
+[data-theme='win95'] .settings_tab_icon,
+[data-theme='win95'] .settings_tab_move_btn {
   border-radius: 0;
 }
 

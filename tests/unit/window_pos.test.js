@@ -8,12 +8,12 @@ import {
   calc_top_center,
   get_primary_pos,
 } from '../../src/main/platform/win32/window_pos.js';
-
 describe('constants', () => {
-  it('defines 10 tabs with dashboard as default', () => {
-    expect(tabs).toHaveLength(10);
+  it('defines 11 tabs with dashboard as default', () => {
+    expect(tabs).toHaveLength(11);
     expect(tabs[default_tab_index].id).toBe('dashboard');
     expect(tabs.some((tab) => tab.id === 'vision')).toBe(true);
+    expect(tabs.some((tab) => tab.id === 'timer')).toBe(true);
   });
 });
 

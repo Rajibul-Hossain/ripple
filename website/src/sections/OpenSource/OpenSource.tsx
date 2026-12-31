@@ -11,10 +11,13 @@ export function OpenSource() {
           <div className="md:col-span-7">
             <h2 className="type-h3">Built in the open.</h2>
             <p className="mt-3 max-w-xl text-base text-[var(--text-secondary)]">
-              Ripple is developed publicly on GitHub. Inspect the Electron app and native C# helper,
-              report issues, or follow upcoming releases directly from the repository.
+              Ripple is developed publicly on GitHub. Inspect the Electron app
+              and native C# helper, report issues, or follow upcoming releases
+              directly from the repository.
             </p>
-            <p className="mt-3 text-xs text-[var(--text-secondary)]">{BRAND.licenseLabel}</p>
+            <p className="mt-3 text-xs text-[var(--text-secondary)]">
+              {BRAND.licenseLabel}
+            </p>
           </div>
 
           <div className="flex flex-wrap gap-6 md:col-span-5 md:justify-end text-sm font-medium">

@@ -1,7 +1,8 @@
 export const BRAND = {
   name: 'Ripple',
   tagline: 'Your desktop. Reimagined.',
-  subtagline: 'A native-feeling Dynamic Island & top-bezel notch overlay for Windows 10 & 11.',
+  subtagline:
+    'A native-feeling Dynamic Island & top-bezel notch overlay for Windows 10 & 11.',
   repoOwner: 'Rajibul-Hossain',
   repoName: 'ripple',
   githubUrl: 'https://github.com/Rajibul-Hossain/ripple',

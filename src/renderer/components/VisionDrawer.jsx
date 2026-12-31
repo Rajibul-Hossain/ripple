@@ -38,9 +38,7 @@ export default function VisionDrawer({
   on_close,
   on_recapture,
 }) {
-  const vision_shortcut = use_settings_store(
-    (s) => s.settings.vision_shortcut,
-  );
+  const vision_shortcut = use_settings_store((s) => s.settings.vision_shortcut);
   const shortcut_badge = format_shortcut_badge(vision_shortcut);
 
   const [mode, set_mode] = useState('overview');

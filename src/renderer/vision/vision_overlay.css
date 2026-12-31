@@ -21,7 +21,13 @@ body,
   height: 100vh;
   overflow: hidden;
   background: transparent;
-  font-family: 'DM Sans', 'Product Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family:
+    'DM Sans',
+    'Product Sans',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
 }
 
 .vision-root {
@@ -60,7 +66,9 @@ body,
     rgba(8, 11, 19, 0.14) 0%,
     rgba(6, 8, 16, 0.34) 100%
   );
-  transition: background 240ms ease, backdrop-filter 260ms ease;
+  transition:
+    background 240ms ease,
+    backdrop-filter 260ms ease;
   pointer-events: none;
 }
 
@@ -249,7 +257,9 @@ body,
   letter-spacing: -0.01em;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
   pointer-events: none;
-  transition: opacity 180ms ease, transform 180ms ease;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
 }
 
 .vision-hint.is-hidden {

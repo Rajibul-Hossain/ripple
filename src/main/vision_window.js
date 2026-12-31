@@ -44,7 +44,9 @@ export function create_vision_window_mgr({
     ready_promise = new Promise((resolve) => {
       target.webContents.once('did-finish-load', () => resolve(true));
       target.webContents.once('did-fail-load', (_event, code, desc, url) => {
-        console.error(`[vision_window] did-fail-load (${code}: ${desc}) -> ${url}`);
+        console.error(
+          `[vision_window] did-fail-load (${code}: ${desc}) -> ${url}`,
+        );
         resolve(false);
       });
     });

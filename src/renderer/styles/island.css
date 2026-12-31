@@ -45,6 +45,32 @@
   }
 }
 
+@keyframes ripple_notch_aura_amber {
+  0%,
+  100% {
+    filter: drop-shadow(0 3px 8px rgba(245, 158, 11, 0.36));
+  }
+  50% {
+    filter: drop-shadow(0 4px 14px rgba(251, 191, 36, 0.78));
+  }
+}
+
+@keyframes ripple_pill_glow_amber {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 0 0 1.5px rgba(251, 191, 36, 0.65),
+      0 0 14px rgba(245, 158, 11, 0.36),
+      var(--island-shadow);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 1.5px rgba(251, 191, 36, 1),
+      0 0 22px rgba(245, 158, 11, 0.62),
+      var(--island-shadow);
+  }
+}
+
 @keyframes ripple_notch_rim_loop {
   0%,
   100% {
@@ -64,18 +90,6 @@
   }
   100% {
     opacity: 0.5;
-  }
-}
-
-@keyframes ripple_privacy_pulse {
-  0%,
-  100% {
-    opacity: 0.85;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.15);
   }
 }
 
@@ -107,6 +121,10 @@
   animation: ripple_notch_aura_full 1.6s ease-out forwards;
 }
 
+.island_hover_zone.is_notch.is_glow_amber {
+  animation: ripple_notch_aura_amber 1.4s ease-in-out infinite;
+}
+
 .island_notch_ear {
   display: block;
   flex-shrink: 0;
@@ -119,7 +137,7 @@
   z-index: 32;
   transition:
     opacity 220ms ease,
-    transform 380ms var(--ease-spring),
+    transform 460ms var(--ease-jelly),
     color 200ms ease;
 }
 
@@ -162,6 +180,11 @@
   animation: ripple_notch_rim_full 1.6s ease-out forwards;
 }
 
+.island_hover_zone.is_notch.rim_glow_amber .island_notch_ear_stroke {
+  stroke: #fbbf24;
+  animation: ripple_notch_rim_loop 1.4s ease-in-out infinite;
+}
+
 .island_hover_zone.is_wake_zone .island_notch_ear.is_left {
   opacity: 0;
   transform: translateY(-100%);
@@ -181,17 +204,20 @@
   position: relative;
   z-index: 1;
   overflow: hidden;
+  transform-origin: center top;
   background-color: var(--island-bg);
   background-position: center;
   background-size: cover;
+  backdrop-filter: var(--island-blur);
+  -webkit-backdrop-filter: var(--island-blur);
   color: var(--island-text);
   box-shadow: var(--island-shadow);
   transition:
-    width 460ms var(--ease-spring),
-    height 420ms var(--ease-spring-soft),
-    border-radius 440ms var(--ease-spring-soft),
+    width 520ms var(--ease-jelly),
+    height 480ms var(--ease-jelly),
+    border-radius 480ms var(--ease-spring-soft),
     opacity 220ms ease,
-    transform 380ms var(--ease-spring),
+    transform 460ms var(--ease-jelly),
     background-color 200ms ease,
     color 200ms ease;
   will-change: width, height, border-radius, transform;
@@ -203,10 +229,14 @@
     var(--island-shadow);
 }
 
-/* Override any 4-sided glow shadow/animation/pseudo-element in Notch Mode */
+.island_box.has_glow_amber {
+  animation: ripple_pill_glow_amber 1.4s ease-in-out infinite;
+}
+
 .island_box.is_notch.has_border,
 .island_box.is_notch.has_glow_loop,
-.island_box.is_notch.has_glow_full {
+.island_box.is_notch.has_glow_full,
+.island_box.is_notch.has_glow_amber {
   border: none;
   box-shadow: none;
   animation: none;
@@ -215,7 +245,9 @@
 .island_box.is_notch.has_glow_loop::before,
 .island_box.is_notch.has_glow_loop::after,
 .island_box.is_notch.has_glow_full::before,
-.island_box.is_notch.has_glow_full::after {
+.island_box.is_notch.has_glow_full::after,
+.island_box.is_notch.has_glow_amber::before,
+.island_box.is_notch.has_glow_amber::after {
   animation: none;
   opacity: 0;
   content: none;
@@ -256,6 +288,11 @@
 .island_notch_rim.is_glow_full {
   border-color: #4ade80;
   animation: ripple_notch_rim_full 1.6s ease-out forwards;
+}
+
+.island_notch_rim.is_glow_amber {
+  border-color: #fbbf24;
+  animation: ripple_notch_rim_loop 1.4s ease-in-out infinite;
 }
 
 .island_notch_border_clip {
@@ -351,6 +388,12 @@
   cursor: pointer;
 }
 
+.island_box.is_collapsed:not(.is_notch):active {
+  transform: scale(0.97, 0.94);
+  transition-duration: 180ms;
+  transition-timing-function: var(--ease-jelly-snap);
+}
+
 .island_box.is_expanded {
   cursor: grab;
 }
@@ -359,131 +402,37 @@
   cursor: grabbing;
 }
 
-.island_pill_content {
+.island_carousel_shell {
   width: 100%;
   height: 100%;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 16px;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  opacity: 0;
-  transition: opacity 180ms ease;
-}
-
-.island_pill_content.is_large {
-  padding: 0 20px;
-  font-size: 16px;
-}
-
-.island_pill_content.is_visible {
-  opacity: 1;
-}
-
-/* Hardware HUD pill (Volume / Mute / Brightness) */
-.pill_hw_hud {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 14px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.pill_hw_icon {
-  flex-shrink: 0;
-  opacity: 0.92;
-}
-
-.pill_hw_track {
-  position: relative;
-  flex: 1;
-  height: 5px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
+  flex-direction: column;
   overflow: hidden;
-}
-
-.pill_hw_fill {
-  height: 100%;
-  border-radius: inherit;
-  background: currentColor;
-  transition: width 120ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.pill_hw_fill.is_muted {
-  opacity: 0.35;
-}
-
-.pill_hw_pct {
-  flex-shrink: 0;
-  min-width: 34px;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.9;
-}
-
-/* Live Camera & Microphone privacy indicators */
-.pill_privacy_dots {
-  position: absolute;
-  top: 50%;
-  right: 9px;
-  transform: translateY(-50%);
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  pointer-events: none;
-  z-index: 25;
-}
-
-.pill_privacy_dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  animation: ripple_privacy_pulse 2s ease-in-out infinite;
-}
-
-.pill_privacy_dot.is_cam {
-  background: #22c55e;
-  box-shadow: 0 0 6px rgba(34, 197, 94, 0.75);
-}
-
-.pill_privacy_dot.is_mic {
-  background: #f59e0b;
-  box-shadow: 0 0 6px rgba(245, 158, 11, 0.75);
-}
-
-/* Live stereo equalizer bar overrides */
-.eq_bars.is_live_meter .eq_bar {
-  animation: none;
-  transform-origin: bottom;
-  transition: transform 65ms linear;
 }
 
 .island_viewport {
   width: 100%;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
   transition:
-    filter 180ms ease,
-    opacity 180ms ease;
+    filter 210ms var(--ease-spring-soft),
+    opacity 200ms ease,
+    transform 260ms var(--ease-spring-soft);
+  will-change: filter, opacity, transform;
 }
 
 .island_viewport.is_blurring {
-  filter: blur(8px);
+  filter: blur(var(--tab-blur-amount, 8px));
   opacity: 0.72;
+  transform: scale(0.988);
 }
 
 .island_track {
   display: flex;
   width: 100%;
   height: 100%;
-  transition: transform 420ms var(--ease-spring-soft);
+  transition: transform 480ms var(--ease-jelly);
   will-change: transform;
 }
 
@@ -497,6 +446,89 @@
   height: 100%;
   padding: 16px;
   overflow: hidden;
+}
+
+.island_carousel_shell.has_dock .island_slide {
+  padding-bottom: 10px;
+}
+
+.tab_dock {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 12px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+}
+
+.tab_dock_rail {
+  width: 100%;
+  height: 28px;
+  padding: 2px 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 999px;
+  background: var(--island-surface);
+  border: 1px solid var(--island-border);
+  overflow: hidden;
+}
+
+.tab_dock_btn {
+  height: 22px;
+  min-width: 24px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--island-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  flex-shrink: 1;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    padding 340ms var(--ease-jelly-snap),
+    transform 240ms var(--ease-jelly-snap);
+}
+
+.tab_dock_btn svg {
+  flex-shrink: 0;
+}
+
+.tab_dock_btn:hover:not(.is_active) {
+  color: var(--island-text);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.tab_dock_btn:active {
+  transform: scale(0.91);
+}
+
+.tab_dock_btn.is_active {
+  padding: 0 9px;
+  flex-shrink: 0;
+  background: var(--island-btn-bg);
+  color: var(--island-btn-text);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
+}
+
+.tab_dock_label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+[data-theme='win95'] .tab_dock_rail,
+[data-theme='win95'] .tab_dock_btn {
+  border-radius: 0;
 }
 
 .tab_placeholder {
@@ -537,17 +569,19 @@
   .island_box,
   .island_track,
   .island_notch_ear,
-  .pill_hw_fill,
-  .eq_bars.is_live_meter .eq_bar {
+  .tab_dock_btn,
+  .island_viewport {
     transition-duration: 120ms;
     transition-timing-function: ease-out;
   }
 
+  .island_box.has_glow_amber,
   .island_hover_zone.is_notch.is_glow_loop,
   .island_hover_zone.is_notch.is_glow_full,
+  .island_hover_zone.is_notch.is_glow_amber,
   .island_notch_rim.is_glow_loop,
   .island_notch_rim.is_glow_full,
-  .pill_privacy_dot {
+  .island_notch_rim.is_glow_amber {
     animation: none;
   }
 }

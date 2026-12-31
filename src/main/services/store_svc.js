@@ -59,12 +59,24 @@ function sanitize_launchers(items) {
   return valid.length > 0 ? valid : [...default_launchers];
 }
 
+function sanitize_changelog_state(raw) {
+  const obj = raw && typeof raw === 'object' ? raw : {};
+  return {
+    last_seen_version:
+      typeof obj.last_seen_version === 'string'
+        ? obj.last_seen_version.trim().slice(0, 32)
+        : '',
+  };
+}
+
 export function create_store_svc(base_dir) {
   const settings_file = path.join(base_dir, 'settings.json');
   const tasks_file = path.join(base_dir, 'tasks.json');
   const launchers_file = path.join(base_dir, 'launchers.json');
+  const changelog_file = path.join(base_dir, 'changelog_state.json');
 
   let settings_cache = null;
+  let changelog_cache = null;
 
   async function get_settings() {
     if (settings_cache) return settings_cache;
@@ -109,6 +121,22 @@ export function create_store_svc(base_dir) {
     return clean;
   }
 
+  async function get_changelog_state() {
+    if (changelog_cache) return changelog_cache;
+    const raw = await read_json(changelog_file, {});
+    changelog_cache = sanitize_changelog_state(raw);
+    return changelog_cache;
+  }
+
+  async function mark_changelog_seen(version) {
+    const clean_ver =
+      typeof version === 'string' ? version.trim().slice(0, 32) : '';
+    const next = { last_seen_version: clean_ver };
+    changelog_cache = next;
+    await write_json_atomic(changelog_file, next);
+    return next;
+  }
+
   return {
     get_settings,
     update_settings,
@@ -117,5 +145,7 @@ export function create_store_svc(base_dir) {
     save_tasks,
     get_launchers,
     save_launchers,
+    get_changelog_state,
+    mark_changelog_seen,
   };
 }

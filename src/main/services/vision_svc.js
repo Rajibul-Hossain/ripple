@@ -134,7 +134,10 @@ export function create_vision_svc({
 
     try {
       if (typeof helper_client?.request_vision_ocr === 'function') {
-        tmp_path = path.join(os.tmpdir(), `ripple-vision-ocr-${captured_at}.png`);
+        tmp_path = path.join(
+          os.tmpdir(),
+          `ripple-vision-ocr-${captured_at}.png`,
+        );
         await fs.writeFile(tmp_path, png_buffer);
         const res = await helper_client.request_vision_ocr(tmp_path);
         ocr_text = typeof res?.text === 'string' ? res.text.trim() : '';
@@ -208,93 +211,99 @@ export function create_vision_svc({
 
     ipc_main.on(ipc_channels.vision_cancel, on_cancel);
 
-    ipc_main.handle(ipc_channels.vision_submit_crop, async (_event, payload) => {
-      window_mgr.hide();
+    ipc_main.handle(
+      ipc_channels.vision_submit_crop,
+      async (_event, payload) => {
+        window_mgr.hide();
 
-      if (
-        !payload ||
-        typeof payload.data_url !== 'string' ||
-        !payload.data_url.startsWith('data:image/')
-      ) {
-        return { ok: false, error: 'Invalid crop payload' };
-      }
+        if (
+          !payload ||
+          typeof payload.data_url !== 'string' ||
+          !payload.data_url.startsWith('data:image/')
+        ) {
+          return { ok: false, error: 'Invalid crop payload' };
+        }
 
-      const image = native_image.createFromDataURL(payload.data_url);
-      if (image.isEmpty()) {
-        return { ok: false, error: 'Empty crop image' };
-      }
+        const image = native_image.createFromDataURL(payload.data_url);
+        if (image.isEmpty()) {
+          return { ok: false, error: 'Empty crop image' };
+        }
 
-      const captured_at = Date.now();
-      const png_buffer = image.toPNG();
-      const size = image.getSize();
-      const palette = extract_palette_from_image(image, 5);
-      const can_ocr = typeof helper_client?.request_vision_ocr === 'function';
+        const captured_at = Date.now();
+        const png_buffer = image.toPNG();
+        const size = image.getSize();
+        const palette = extract_palette_from_image(image, 5);
+        const can_ocr = typeof helper_client?.request_vision_ocr === 'function';
 
-      lens_view_svc?.reset_crop_cache?.();
+        lens_view_svc?.reset_crop_cache?.();
 
-      last_crop = {
-        data_url: payload.data_url,
-        image,
-        png_buffer,
-        rect: payload.rect || null,
-        size,
-        captured_at,
-        palette,
-        ocr_text: '',
-        entities: [],
-      };
-
-      const island_win = get_island_window?.();
-      if (island_win && !island_win.isDestroyed()) {
-        island_win.webContents.send(ipc_channels.vision_result, {
-          crop_data_url: payload.data_url,
-          rect: last_crop.rect,
+        last_crop = {
+          data_url: payload.data_url,
+          image,
+          png_buffer,
+          rect: payload.rect || null,
           size,
           captured_at,
           palette,
           ocr_text: '',
           entities: [],
-          ocr_loading: can_ocr,
-        });
-        focus_island?.();
-      }
+        };
 
-      if (can_ocr) {
-        void run_background_ocr(png_buffer, captured_at);
-      }
+        const island_win = get_island_window?.();
+        if (island_win && !island_win.isDestroyed()) {
+          island_win.webContents.send(ipc_channels.vision_result, {
+            crop_data_url: payload.data_url,
+            rect: last_crop.rect,
+            size,
+            captured_at,
+            palette,
+            ocr_text: '',
+            entities: [],
+            ocr_loading: can_ocr,
+          });
+          focus_island?.();
+        }
 
-      return { ok: true };
-    });
+        if (can_ocr) {
+          void run_background_ocr(png_buffer, captured_at);
+        }
 
-    ipc_main.handle(ipc_channels.vision_action, async (_event, payload = {}) => {
-      if (!last_crop) return { ok: false, error: 'No active capture' };
-
-      if (payload.type === 'copy_image') {
-        clipboard_api.writeImage(last_crop.image);
         return { ok: true };
-      }
+      },
+    );
 
-      if (payload.type === 'save_temp') {
-        const file_path = path.join(
-          os.tmpdir(),
-          `ripple-vision-${last_crop.captured_at}.png`,
-        );
-        await fs.writeFile(file_path, last_crop.png_buffer);
-        return { ok: true, file_path };
-      }
+    ipc_main.handle(
+      ipc_channels.vision_action,
+      async (_event, payload = {}) => {
+        if (!last_crop) return { ok: false, error: 'No active capture' };
 
-      if (payload.type === 'ask_gemini') {
-        clipboard_api.writeImage(last_crop.image);
-        lens_view_svc?.hide?.();
-        await on_ask_gemini?.({
-          data_url: last_crop.data_url,
-          prompt: typeof payload.prompt === 'string' ? payload.prompt : '',
-        });
-        return { ok: true };
-      }
+        if (payload.type === 'copy_image') {
+          clipboard_api.writeImage(last_crop.image);
+          return { ok: true };
+        }
 
-      return { ok: false, error: 'Unknown vision action' };
-    });
+        if (payload.type === 'save_temp') {
+          const file_path = path.join(
+            os.tmpdir(),
+            `ripple-vision-${last_crop.captured_at}.png`,
+          );
+          await fs.writeFile(file_path, last_crop.png_buffer);
+          return { ok: true, file_path };
+        }
+
+        if (payload.type === 'ask_gemini') {
+          clipboard_api.writeImage(last_crop.image);
+          lens_view_svc?.hide?.();
+          await on_ask_gemini?.({
+            data_url: last_crop.data_url,
+            prompt: typeof payload.prompt === 'string' ? payload.prompt : '',
+          });
+          return { ok: true };
+        }
+
+        return { ok: false, error: 'Unknown vision action' };
+      },
+    );
 
     ipc_main.handle(ipc_channels.vision_lens_sync, (_event, payload = {}) => {
       if (!lens_view_svc) return { ok: false };

@@ -58,7 +58,9 @@ export function Navbar() {
 
         <nav
           className={`hidden md:flex items-center gap-1 rounded-full p-1 ${
-            is_dark ? 'bg-white/[0.05] border border-white/8' : 'bg-black/[0.04] border border-black/[0.05]'
+            is_dark
+              ? 'bg-white/[0.05] border border-white/8'
+              : 'bg-black/[0.04] border border-black/[0.05]'
           }`}
           aria-label="Primary"
         >

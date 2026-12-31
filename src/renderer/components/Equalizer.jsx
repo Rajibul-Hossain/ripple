@@ -22,7 +22,7 @@ export default function Equalizer({
         Math.max(0.2, Math.min(1, l * 1.15)),
         Math.max(0.25, Math.min(1, p * 1.25)),
         Math.max(0.22, Math.min(1, r * 1.18)),
-        Math.max(0.18, Math.min(1, ((l + r) * 0.5) * 1.05)),
+        Math.max(0.18, Math.min(1, (l + r) * 0.5 * 1.05)),
       ]
     : [null, null, null, null];
 

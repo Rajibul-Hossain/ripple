@@ -96,7 +96,11 @@ export function analyze_ocr_text(raw_text = '') {
 
   const email_match = text.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
   if (email_match) {
-    entities.push({ type: 'email', label: email_match[0], value: email_match[0] });
+    entities.push({
+      type: 'email',
+      label: email_match[0],
+      value: email_match[0],
+    });
   }
 
   const hex_match = text.match(/#[0-9a-f]{6}\b/i);

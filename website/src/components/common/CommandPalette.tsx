@@ -1,7 +1,16 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, m } from 'motion/react';
-import { ArrowRight, BookOpen, Check, Copy, Download, ExternalLink, Search, Sparkles } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  Check,
+  Copy,
+  Download,
+  ExternalLink,
+  Search,
+  Sparkles,
+} from 'lucide-react';
 import { BRAND } from '@/config/brand';
 import { DOC_ARTICLES } from '@/config/docs';
 
@@ -18,7 +27,7 @@ export function CommandPalette() {
   const [query, set_query] = useState('');
   const [copied, set_copied] = useState(false);
   const nav = useNavigate();
-useEffect(() => {
+  useEffect(() => {
     const on_key = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -43,11 +52,41 @@ useEffect(() => {
   };
 
   const items: CmdItem[] = [
-    { id: 'home', label: 'Home', group: 'Pages', action: () => go('/'), icon: 'nav' },
-    { id: 'features', label: 'Features & 10-Tab Carousel', group: 'Pages', action: () => go('/features'), icon: 'nav' },
-    { id: 'showcase', label: 'Showcase', group: 'Pages', action: () => go('/showcase'), icon: 'nav' },
-    { id: 'download', label: 'Download Ripple v1.5.0', group: 'Pages', action: () => go('/download'), icon: 'dl' },
-    { id: 'changelog', label: 'Changelog', group: 'Pages', action: () => go('/changelog'), icon: 'nav' },
+    {
+      id: 'home',
+      label: 'Home',
+      group: 'Pages',
+      action: () => go('/'),
+      icon: 'nav',
+    },
+    {
+      id: 'features',
+      label: 'Features & 10-Tab Carousel',
+      group: 'Pages',
+      action: () => go('/features'),
+      icon: 'nav',
+    },
+    {
+      id: 'showcase',
+      label: 'Showcase',
+      group: 'Pages',
+      action: () => go('/showcase'),
+      icon: 'nav',
+    },
+    {
+      id: 'download',
+      label: 'Download Ripple v1.5.0',
+      group: 'Pages',
+      action: () => go('/download'),
+      icon: 'dl',
+    },
+    {
+      id: 'changelog',
+      label: 'Changelog',
+      group: 'Pages',
+      action: () => go('/changelog'),
+      icon: 'nav',
+    },
     ...DOC_ARTICLES.map((doc) => ({
       id: `doc-${doc.slug}`,
       label: `Docs · ${doc.title}`,
@@ -60,7 +99,9 @@ useEffect(() => {
       label: copied ? 'Copied git clone command' : 'Copy git clone command',
       group: 'Actions',
       action: () => {
-        navigator.clipboard?.writeText(`git clone ${BRAND.githubUrl}.git`).catch(() => {});
+        navigator.clipboard
+          ?.writeText(`git clone ${BRAND.githubUrl}.git`)
+          .catch(() => {});
         set_copied(true);
         setTimeout(() => set_copied(false), 1400);
       },
@@ -79,13 +120,20 @@ useEffect(() => {
   ];
 
   const q = query.trim().toLowerCase();
-  const filtered = q ? items.filter((i) => i.label.toLowerCase().includes(q)) : items;
+  const filtered = q
+    ? items.filter((i) => i.label.toLowerCase().includes(q))
+    : items;
 
   const render_icon = (type: CmdItem['icon']) => {
     if (type === 'dl') return <Download size={15} />;
     if (type === 'doc') return <BookOpen size={15} />;
     if (type === 'gh') return <ExternalLink size={15} />;
-    if (type === 'copy') return copied ? <Check size={15} className="text-emerald-600" /> : <Copy size={15} />;
+    if (type === 'copy')
+      return copied ? (
+        <Check size={15} className="text-emerald-600" />
+      ) : (
+        <Copy size={15} />
+      );
     return <Sparkles size={15} />;
   };
 
@@ -126,7 +174,9 @@ useEffect(() => {
 
             <div className="max-h-80 overflow-y-auto p-2">
               {filtered.length === 0 ? (
-                <p className="py-8 text-center text-xs text-[#6e6e73]">No matching commands.</p>
+                <p className="py-8 text-center text-xs text-[#6e6e73]">
+                  No matching commands.
+                </p>
               ) : (
                 filtered.map((item) => (
                   <button
@@ -136,7 +186,9 @@ useEffect(() => {
                     className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm transition-colors hover:bg-black/6"
                   >
                     <span className="flex items-center gap-3">
-                      <span className="text-[#6e6e73]">{render_icon(item.icon)}</span>
+                      <span className="text-[#6e6e73]">
+                        {render_icon(item.icon)}
+                      </span>
                       <span>{item.label}</span>
                     </span>
                     <ArrowRight size={14} className="text-[#6e6e73]" />

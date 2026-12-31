@@ -22,8 +22,14 @@ const METRICS = [
 
 const SHORTCUTS = [
   { keys: ['Ctrl', 'Shift', 'Space'], label: 'Toggle & focus Ripple' },
-  { keys: ['Alt', 'Shift', 'V'], label: 'Launch Ripple Vision (Circle to Search)' },
-  { keys: ['Ctrl', 'Alt', 'Space'], label: 'Hold for Ripple Lookup (or 3-finger hold)' },
+  {
+    keys: ['Alt', 'Shift', 'V'],
+    label: 'Launch Ripple Vision (Circle to Search)',
+  },
+  {
+    keys: ['Ctrl', 'Alt', 'Space'],
+    label: 'Hold for Ripple Lookup (or 3-finger hold)',
+  },
   { keys: ['Ctrl', 'K'], label: 'Open website command palette' },
 ];
 
@@ -66,7 +72,9 @@ export function ArchitectureSection() {
                 key={sc.label}
                 className="flex items-center justify-between gap-4 border-t border-[var(--border-subtle)]/70 pt-4"
               >
-                <span className="text-sm text-[var(--text-secondary)]">{sc.label}</span>
+                <span className="text-sm text-[var(--text-secondary)]">
+                  {sc.label}
+                </span>
                 <div className="flex shrink-0 items-center gap-1.5">
                   {sc.keys.map((k) => (
                     <kbd key={k} className="kbd-key">

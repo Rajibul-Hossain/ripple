@@ -97,7 +97,10 @@ const CLOSE_TRANSITION = {
 };
 
 export function FeaturesPage() {
-  useDocumentMeta('Features — Ripple', 'Explore Ripple Vision, Ripple Lookup, Notch Mode, and all 10 tabs.');
+  useDocumentMeta(
+    'Features — Ripple',
+    'Explore Ripple Vision, Ripple Lookup, Notch Mode, and all 10 tabs.',
+  );
   const [modal, set_modal] = useState<ActiveModal | null>(null);
 
   const open_tab = (tab: TabItem, e: MouseEvent<HTMLButtonElement>) => {
@@ -129,8 +132,8 @@ export function FeaturesPage() {
         <Container size="narrow" className="text-center">
           <h1 className="type-display">Everything in one compact surface.</h1>
           <p className="type-lead mt-5">
-            From Circle-to-Search and 3-finger Lookup to a 10-tab swipe carousel backed by a native
-            C# Win32 helper.
+            From Circle-to-Search and 3-finger Lookup to a 10-tab swipe carousel
+            backed by a native C# Win32 helper.
           </p>
         </Container>
       </section>
@@ -138,7 +141,13 @@ export function FeaturesPage() {
       {VERIFIED_FEATURES.map((feat, idx) => (
         <Section
           key={feat.id}
-          surface={feat.surface === 'dark' ? 'dark' : idx % 2 === 0 ? 'secondary' : 'light'}
+          surface={
+            feat.surface === 'dark'
+              ? 'dark'
+              : idx % 2 === 0
+                ? 'secondary'
+                : 'light'
+          }
         >
           <Container size="wide">
             <m.div
@@ -177,8 +186,8 @@ export function FeaturesPage() {
         <Container size="wide">
           <h2 className="type-h2">10-Tab Swipe Carousel</h2>
           <p className="type-lead mt-3 max-w-2xl">
-            Click any tab below to preview its workspace. Drag horizontally across the expanded
-            island to switch between them.
+            Click any tab below to preview its workspace. Drag horizontally
+            across the expanded island to switch between them.
           </p>
 
           <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -212,7 +221,10 @@ export function FeaturesPage() {
           <m.div
             key="tab-modal-backdrop"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1, transition: { duration: 0.38, ease: [0.16, 1, 0.3, 1] } }}
+            animate={{
+              opacity: 1,
+              transition: { duration: 0.38, ease: [0.16, 1, 0.3, 1] },
+            }}
             exit={{ opacity: 0, transition: CLOSE_TRANSITION }}
             onClick={() => set_modal(null)}
             className="glass-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8"
@@ -223,17 +235,28 @@ export function FeaturesPage() {
               aria-modal="true"
               aria-labelledby="tab-modal-title"
               initial={{ opacity: 0, x: modal.dx, y: modal.dy, scale: 0.24 }}
-              animate={{ opacity: 1, x: 0, y: 0, scale: 1, transition: OPEN_TRANSITION }}
+              animate={{
+                opacity: 1,
+                x: 0,
+                y: 0,
+                scale: 1,
+                transition: OPEN_TRANSITION,
+              }}
               exit={{ opacity: 0, scale: 0.9, transition: CLOSE_TRANSITION }}
               onClick={(e) => e.stopPropagation()}
               className="glass-panel relative w-full max-w-4xl overflow-hidden rounded-[28px] p-5 sm:p-8"
             >
               <div className="mb-5 flex items-start justify-between gap-4">
                 <div>
-                  <h3 id="tab-modal-title" className="text-xl font-semibold text-[#1d1d1f]">
+                  <h3
+                    id="tab-modal-title"
+                    className="text-xl font-semibold text-[#1d1d1f]"
+                  >
                     {modal.tab.name}
                   </h3>
-                  <p className="mt-1 text-sm text-[#6e6e73]">{modal.tab.desc}</p>
+                  <p className="mt-1 text-sm text-[#6e6e73]">
+                    {modal.tab.desc}
+                  </p>
                 </div>
 
                 <button

@@ -8,7 +8,9 @@ export function Footer() {
     <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-primary)] py-12 text-[13px] text-[var(--text-secondary)]">
       <Container className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <span className="font-semibold text-[var(--text-primary)]">{BRAND.name}</span>
+          <span className="font-semibold text-[var(--text-primary)]">
+            {BRAND.name}
+          </span>
           <span>·</span>
           <span>
             © {BRAND.copyrightYear}{' '}
@@ -23,9 +25,16 @@ export function Footer() {
           </span>
         </div>
 
-        <nav className="flex flex-wrap items-center gap-x-6 gap-y-2" aria-label="Footer">
+        <nav
+          className="flex flex-wrap items-center gap-x-6 gap-y-2"
+          aria-label="Footer"
+        >
           {FOOTER_NAV.map((item) => (
-            <Link key={item.to} to={item.to} className="hover:text-[var(--text-primary)] transition-colors">
+            <Link
+              key={item.to}
+              to={item.to}
+              className="hover:text-[var(--text-primary)] transition-colors"
+            >
               {item.label}
             </Link>
           ))}

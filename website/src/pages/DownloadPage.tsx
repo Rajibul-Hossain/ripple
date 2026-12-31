@@ -12,11 +12,17 @@ function format_bytes(bytes: number): string {
 }
 
 export function DownloadPage() {
-  useDocumentMeta('Download — Ripple', 'Download the latest Windows release of Ripple.');
+  useDocumentMeta(
+    'Download — Ripple',
+    'Download the latest Windows release of Ripple.',
+  );
   const { release, loading } = useLatestRelease();
 
   const exe_asset = release?.assets.find((a) => a.name.endsWith('.exe'));
-  const primary_url = exe_asset?.browser_download_url ?? release?.html_url ?? RELEASE_FALLBACK.downloadUrl;
+  const primary_url =
+    exe_asset?.browser_download_url ??
+    release?.html_url ??
+    RELEASE_FALLBACK.downloadUrl;
   const ver = release?.tag_name ?? RELEASE_FALLBACK.version;
   const pub_date = release?.published_at
     ? new Date(release.published_at).toLocaleDateString('en-US', {
@@ -36,15 +42,24 @@ export function DownloadPage() {
           <h1 className="type-display mt-3">Download Ripple.</h1>
           <p className="type-lead mt-4">{RELEASE_FALLBACK.requirements}</p>
           {pub_date && (
-            <p className="mt-2 text-xs text-[var(--text-secondary)]">Released {pub_date}</p>
+            <p className="mt-2 text-xs text-[var(--text-secondary)]">
+              Released {pub_date}
+            </p>
           )}
 
           <div className="mt-8 flex flex-wrap gap-4">
             <Button href={primary_url} target="_blank" rel="noreferrer">
               <Download size={16} />
-              {exe_asset ? `Download ${exe_asset.name}` : 'Download from GitHub Releases'}
+              {exe_asset
+                ? `Download ${exe_asset.name}`
+                : 'Download from GitHub Releases'}
             </Button>
-            <Button variant="secondary" href={BRAND.releasesUrl} target="_blank" rel="noreferrer">
+            <Button
+              variant="secondary"
+              href={BRAND.releasesUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
               All Releases <ExternalLink size={14} />
             </Button>
           </div>
@@ -63,7 +78,10 @@ export function DownloadPage() {
                   className="flex items-center justify-between px-5 py-4 transition-colors hover:bg-[var(--bg-secondary)]"
                 >
                   <span className="flex items-center gap-3 font-mono text-sm">
-                    <FileCode2 size={16} className="text-[var(--text-secondary)]" />
+                    <FileCode2
+                      size={16}
+                      className="text-[var(--text-secondary)]"
+                    />
                     {asset.name}
                   </span>
                   <span className="text-xs text-[var(--text-secondary)]">

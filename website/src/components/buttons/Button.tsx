@@ -1,4 +1,8 @@
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
+import type {
+  AnchorHTMLAttributes,
+  ButtonHTMLAttributes,
+  ReactNode,
+} from 'react';
 import { Link } from 'react-router-dom';
 
 type Variant = 'primary' | 'secondary' | 'ghost';
@@ -10,9 +14,11 @@ interface BaseProps {
   className?: string;
 }
 
-type ButtonAsButton = BaseProps & ButtonHTMLAttributes<HTMLButtonElement> & { to?: never; href?: never };
+type ButtonAsButton = BaseProps &
+  ButtonHTMLAttributes<HTMLButtonElement> & { to?: never; href?: never };
 type ButtonAsLink = BaseProps & { to: string; href?: never };
-type ButtonAsAnchor = BaseProps & AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; to?: never };
+type ButtonAsAnchor = BaseProps &
+  AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; to?: never };
 
 type ButtonProps = ButtonAsButton | ButtonAsLink | ButtonAsAnchor;
 
@@ -30,7 +36,13 @@ const SIZES = {
   md: 'h-11 px-6 text-[15px]',
 };
 
-export function Button({ variant = 'primary', size = 'md', className = '', children, ...rest }: ButtonProps) {
+export function Button({
+  variant = 'primary',
+  size = 'md',
+  className = '',
+  children,
+  ...rest
+}: ButtonProps) {
   const cls = `inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${STYLES[variant]} ${variant === 'ghost' ? '' : SIZES[size]} ${className}`;
 
   if ('to' in rest && rest.to) {
@@ -50,7 +62,10 @@ export function Button({ variant = 'primary', size = 'md', className = '', child
   }
 
   return (
-    <button className={cls} {...(rest as ButtonHTMLAttributes<HTMLButtonElement>)}>
+    <button
+      className={cls}
+      {...(rest as ButtonHTMLAttributes<HTMLButtonElement>)}
+    >
       {children}
     </button>
   );

@@ -45,7 +45,9 @@ export function DesktopFrame({
           <span className="text-xs font-mono uppercase tracking-wider text-[var(--text-secondary)]">
             Asset Pending
           </span>
-          <p className="max-w-md text-sm text-[var(--text-secondary)]">{placeholderNote}</p>
+          <p className="max-w-md text-sm text-[var(--text-secondary)]">
+            {placeholderNote}
+          </p>
         </div>
       )}
     </div>

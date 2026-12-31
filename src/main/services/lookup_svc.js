@@ -418,8 +418,7 @@ export function create_lookup_svc({
       ocr_line && ocr_line.toLowerCase() !== entry.term.toLowerCase()
         ? {
             ...entry,
-            examples:
-              entry.examples?.length > 0 ? entry.examples : [ocr_line],
+            examples: entry.examples?.length > 0 ? entry.examples : [ocr_line],
           }
         : entry;
 

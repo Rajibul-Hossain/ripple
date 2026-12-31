@@ -13,11 +13,14 @@ export function Introduction() {
           whileInView="visible"
           viewport={REVEAL_VIEWPORT}
         >
-          <h2 className="type-h2">Meet a different kind of desktop experience.</h2>
+          <h2 className="type-h2">
+            Meet a different kind of desktop experience.
+          </h2>
           <p className="type-lead mt-6">
-            Ripple brings a compact, contextual surface to the top of your Windows screen. Control
-            media, reach your clipboard, drop files on a temporary shelf, or look up selected text
-            without breaking focus or cluttering your taskbar.
+            Ripple brings a compact, contextual surface to the top of your
+            Windows screen. Control media, reach your clipboard, drop files on a
+            temporary shelf, or look up selected text without breaking focus or
+            cluttering your taskbar.
           </p>
         </m.div>
       </Container>

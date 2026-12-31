@@ -16,7 +16,11 @@ const mode_items = [
 ];
 
 const pomo_phases = [
-  { id: 'focus', label: 'Focus', mins: Math.round(pomo_durations_ms.focus / 60000) },
+  {
+    id: 'focus',
+    label: 'Focus',
+    mins: Math.round(pomo_durations_ms.focus / 60000),
+  },
   {
     id: 'short_break',
     label: 'Short',
@@ -34,7 +38,13 @@ const ring_circumference = 2 * Math.PI * ring_radius;
 
 function PlayIcon({ size = 12 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+    >
       <path d="M7 4.8v14.4a1 1 0 0 0 1.52.85l11.6-7.2a1 1 0 0 0 0-1.7L8.52 3.95A1 1 0 0 0 7 4.8Z" />
     </svg>
   );
@@ -42,7 +52,13 @@ function PlayIcon({ size = 12 }) {
 
 function PauseIcon({ size = 12 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+    >
       <rect x="6" y="4.5" width="4.4" height="15" rx="1.4" />
       <rect x="13.6" y="4.5" width="4.4" height="15" rx="1.4" />
     </svg>
@@ -51,7 +67,13 @@ function PauseIcon({ size = 12 }) {
 
 function ResetIcon({ size = 13 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
       <path
         d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 8.8"
         stroke="currentColor"
@@ -72,7 +94,13 @@ function ResetIcon({ size = 13 }) {
 
 function SkipIcon({ size = 13 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+    >
       <path d="M5.5 6.2v11.6a.9.9 0 0 0 1.4.74l8.3-5.8a.9.9 0 0 0 0-1.48L6.9 5.46a.9.9 0 0 0-1.4.74Z" />
       <rect x="16.8" y="5.5" width="2.4" height="13" rx="1" />
     </svg>
@@ -81,7 +109,13 @@ function SkipIcon({ size = 13 }) {
 
 function FlagIcon({ size = 12 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
       <path
         d="M6 20V5m0 0h10.5l-2.4 4.2L16.5 13H6"
         stroke="currentColor"
@@ -95,7 +129,13 @@ function FlagIcon({ size = 12 }) {
 
 function SoundIcon({ enabled, size = 13 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
       <path
         d="M11 5.5 6.8 9H3.8v6h3L11 18.5v-13Z"
         stroke="currentColor"
@@ -308,7 +348,11 @@ export default function TimerTab() {
           <button
             type="button"
             className={`timer_icon_btn${sound_enabled ? ' is_on' : ''}`}
-            aria-label={sound_enabled ? 'Mute completion chime' : 'Enable completion chime'}
+            aria-label={
+              sound_enabled
+                ? 'Mute completion chime'
+                : 'Enable completion chime'
+            }
             title={sound_enabled ? 'Chime on' : 'Chime muted'}
             onClick={() => set_sound_enabled(!sound_enabled)}
           >
@@ -329,11 +373,26 @@ export default function TimerTab() {
                   ? 'Pause timer'
                   : 'Start timer'
             }
-            title={finished ? 'Dismiss' : running ? 'Click to pause' : 'Click to start'}
+            title={
+              finished
+                ? 'Dismiss'
+                : running
+                  ? 'Click to pause'
+                  : 'Click to start'
+            }
             onClick={handle_ring_click}
           >
-            <svg className="timer_ring_svg" viewBox="0 0 120 120" aria-hidden="true">
-              <circle className="timer_ring_track" cx="60" cy="60" r={ring_radius} />
+            <svg
+              className="timer_ring_svg"
+              viewBox="0 0 120 120"
+              aria-hidden="true"
+            >
+              <circle
+                className="timer_ring_track"
+                cx="60"
+                cy="60"
+                r={ring_radius}
+              />
               <circle
                 className={arc_classes}
                 cx="60"
@@ -344,10 +403,14 @@ export default function TimerTab() {
               />
             </svg>
             <div className="timer_ring_readout">
-              <div className={`timer_ring_digits${ring_compact ? ' is_compact' : ''}`}>
+              <div
+                className={`timer_ring_digits${ring_compact ? ' is_compact' : ''}`}
+              >
                 <span>{main_text}</span>
                 {mode === 'stopwatch' && (
-                  <span className="timer_ring_centis">.{sw_display.centis}</span>
+                  <span className="timer_ring_centis">
+                    .{sw_display.centis}
+                  </span>
                 )}
               </div>
               <span className="timer_ring_sub">{sub_text}</span>
@@ -400,7 +463,10 @@ export default function TimerTab() {
                 >
                   +5m
                 </button>
-                <form className="timer_custom_form" onSubmit={submit_custom_mins}>
+                <form
+                  className="timer_custom_form"
+                  onSubmit={submit_custom_mins}
+                >
                   <input
                     type="number"
                     min="0.1"
@@ -512,12 +578,16 @@ export default function TimerTab() {
                     </button>
                   </div>
                 </div>
-                <div className="timer_cycle_dots" aria-label={`Round ${pomo_cycle} of 4`}>
+                <div
+                  className="timer_cycle_dots"
+                  aria-label={`Round ${pomo_cycle} of 4`}
+                >
                   {[1, 2, 3, 4].map((num) => {
                     const is_done =
                       pomo_phase === 'long_break' ||
                       num < pomo_cycle ||
-                      (num === pomo_cycle && (pomo_phase !== 'focus' || finished));
+                      (num === pomo_cycle &&
+                        (pomo_phase !== 'focus' || finished));
                     const is_curr =
                       !is_done && num === pomo_cycle && pomo_phase === 'focus';
                     return (

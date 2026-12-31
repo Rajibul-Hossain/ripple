@@ -11,7 +11,8 @@ export const DOC_ARTICLES: DocArticle[] = [
     slug: 'introduction',
     group: 'Getting Started',
     title: 'Introduction',
-    summary: 'A native-feeling Dynamic Island & top-bezel notch overlay for Windows 10 & 11.',
+    summary:
+      'A native-feeling Dynamic Island & top-bezel notch overlay for Windows 10 & 11.',
     blocks: [
       {
         heading: 'Architecture Overview',
@@ -43,7 +44,8 @@ export const DOC_ARTICLES: DocArticle[] = [
     slug: 'shortcuts',
     group: 'Guides',
     title: 'Controls & Shortcuts',
-    summary: 'Default triggers for the Island, Ripple Vision, and Ripple Lookup.',
+    summary:
+      'Default triggers for the Island, Ripple Vision, and Ripple Lookup.',
     blocks: [
       {
         heading: 'Global & Vision Shortcuts',

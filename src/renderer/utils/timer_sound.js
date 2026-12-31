@@ -1,8 +1,7 @@
 let shared_ctx = null;
 
 function get_audio_ctx() {
-  const Ctor =
-    globalThis.AudioContext || globalThis.webkitAudioContext || null;
+  const Ctor = globalThis.AudioContext || globalThis.webkitAudioContext || null;
   if (!Ctor) return null;
   if (!shared_ctx || shared_ctx.state === 'closed') {
     shared_ctx = new Ctor();

@@ -8,7 +8,10 @@ import { Button } from '@/components/buttons/Button';
 export function DownloadSection() {
   const { release, loading } = useLatestRelease();
   const exe_asset = release?.assets.find((a) => a.name.endsWith('.exe'));
-  const dl_url = exe_asset?.browser_download_url ?? release?.html_url ?? RELEASE_FALLBACK.downloadUrl;
+  const dl_url =
+    exe_asset?.browser_download_url ??
+    release?.html_url ??
+    RELEASE_FALLBACK.downloadUrl;
   const ver = release?.tag_name ?? RELEASE_FALLBACK.version;
 
   return (
@@ -19,7 +22,9 @@ export function DownloadSection() {
         </span>
 
         <h2 className="type-h2 mt-5">Ready for your desktop.</h2>
-        <p className="mt-4 text-base text-[var(--text-secondary)]">{RELEASE_FALLBACK.requirements}</p>
+        <p className="mt-4 text-base text-[var(--text-secondary)]">
+          {RELEASE_FALLBACK.requirements}
+        </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
           <Button href={dl_url} target="_blank" rel="noreferrer">

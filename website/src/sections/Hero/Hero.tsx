@@ -34,7 +34,7 @@ export function Hero() {
           vid.pause();
         }
       },
-      { threshold: 0.25 }
+      { threshold: 0.25 },
     );
 
     obs.observe(vid);
@@ -57,7 +57,9 @@ export function Hero() {
             </span>
             <span>{BRAND.platformLabel}</span>
             <span className="text-black/20">|</span>
-            <span className="font-mono text-[11px] text-[var(--text-primary)]">v1.5.0</span>
+            <span className="font-mono text-[11px] text-[var(--text-primary)]">
+              v1.5.0
+            </span>
           </m.div>
 
           <m.h1
@@ -101,8 +103,8 @@ export function Hero() {
             className="mt-6 text-xs text-[var(--text-secondary)]"
           >
             Open-source (GPL-3.0) · 0% idle CPU native C# helper · Press{' '}
-            <kbd className="kbd-key mx-0.5">Ctrl</kbd>+<kbd className="kbd-key mx-0.5">K</kbd> to
-            explore
+            <kbd className="kbd-key mx-0.5">Ctrl</kbd>+
+            <kbd className="kbd-key mx-0.5">K</kbd> to explore
           </m.p>
         </Container>
       </section>

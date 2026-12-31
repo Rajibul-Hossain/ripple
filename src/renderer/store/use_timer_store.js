@@ -71,7 +71,8 @@ export function get_timer_pill_state(state) {
 
   if (state.mode === 'pomodoro') {
     if (!state.running && !state.finished) return null;
-    const total = pomo_durations_ms[state.pomo_phase] || pomo_durations_ms.focus;
+    const total =
+      pomo_durations_ms[state.pomo_phase] || pomo_durations_ms.focus;
     const remaining = Math.max(0, state.pomo_remaining_ms);
     const is_break = state.pomo_phase !== 'focus';
     return {
@@ -153,7 +154,10 @@ export const use_timer_store = create((set, get) => ({
   set_timer_seconds: (seconds) => {
     const clamped_sec = Math.max(
       1,
-      Math.min(Math.floor(max_timer_ms / 1000), Math.round(Number(seconds) || 0)),
+      Math.min(
+        Math.floor(max_timer_ms / 1000),
+        Math.round(Number(seconds) || 0),
+      ),
     );
     const ms = clamped_sec * 1000;
     set({

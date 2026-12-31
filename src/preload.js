@@ -59,6 +59,8 @@ contextBridge.exposeInMainWorld(
     get_dialog_targets: () => ipcRenderer.invoke('ripple:get-dialog-targets'),
     warp_dialog: (payload) =>
       ipcRenderer.invoke('ripple:warp-dialog', payload ?? {}),
+    pair_action: (payload) =>
+      ipcRenderer.invoke('ripple:pair-action', payload ?? {}),
     open_system_panel: (panel) =>
       ipcRenderer.invoke('ripple:open-system-panel', panel),
     on_audio_meter: (cb) => {

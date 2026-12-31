@@ -299,6 +299,14 @@ export function register_ipc_handlers({
     );
   });
 
+  ipcMain.handle('ripple:pair-action', (_event, payload) => {
+    const opts = payload && typeof payload === 'object' ? payload : {};
+    if (!win_helper?.request_pair_action) {
+      return Promise.resolve({ ok: false, error: 'unavailable' });
+    }
+    return win_helper.request_pair_action(opts);
+  });
+
   ipcMain.handle('ripple:open-system-panel', async (_event, panel) => {
     if (process.platform !== 'win32') return false;
     const uri = typeof panel === 'string' ? system_panel_uris[panel] : '';

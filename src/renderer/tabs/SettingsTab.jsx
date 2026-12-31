@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react';
 import { tabs } from '../../shared/constants.js';
-import {
-  border_color_presets,
-  locked_tab_ids,
-} from '../../shared/defaults.js';
+import { border_color_presets, locked_tab_ids } from '../../shared/defaults.js';
 import {
   is_safe_https_url,
   is_valid_color,
@@ -19,8 +16,12 @@ const locked_set = new Set(locked_tab_ids);
 
 const theme_options = [
   { value: 'default', label: 'Default' },
-  { value: 'invisible', label: 'Invisible' },
+  { value: 'milky_glass', label: 'Milky Glass' },
+  { value: 'botanical_frost', label: 'Botanical Frost' },
+  { value: 'clay_soft', label: 'Soft Clay' },
+  { value: 'amber_crt', label: 'Amber Terminal' },
   { value: 'sleek_black', label: 'Sleek Black' },
+  { value: 'invisible', label: 'Invisible' },
   { value: 'win95', label: 'Windows 95' },
 ];
 
@@ -108,7 +109,7 @@ function get_update_copy(update_state) {
   }
 }
 
-export default function SettingsTab() {
+export default function SettingsTab({ on_open_whats_new = null }) {
   const settings = use_settings_store((s) => s.settings);
   const error = use_settings_store((s) => s.error);
   const update_setting = use_settings_store((s) => s.update_setting);
@@ -746,18 +747,29 @@ export default function SettingsTab() {
           <span className="settings_label">
             Ripple {app_version ? `v${app_version}` : ''}
           </span>
-          <button
-            type="button"
-            className={
-              update_state?.status === 'ready'
-                ? 'settings_btn'
-                : 'settings_btn_ghost'
-            }
-            disabled={update_copy.busy}
-            onClick={on_update_action}
-          >
-            {update_copy.btn}
-          </button>
+          <div className="settings_row_actions">
+            {typeof on_open_whats_new === 'function' && (
+              <button
+                type="button"
+                className="settings_btn_ghost"
+                onClick={() => on_open_whats_new()}
+              >
+                What&apos;s New
+              </button>
+            )}
+            <button
+              type="button"
+              className={
+                update_state?.status === 'ready'
+                  ? 'settings_btn'
+                  : 'settings_btn_ghost'
+              }
+              disabled={update_copy.busy}
+              onClick={on_update_action}
+            >
+              {update_copy.btn}
+            </button>
+          </div>
         </div>
       </div>
 
